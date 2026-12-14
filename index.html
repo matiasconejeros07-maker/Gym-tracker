@@ -2174,24 +2174,72 @@ function ensureAnatSprite(){
   document.body.appendChild(holder);
   anatSpriteDone = "1";
 }
-function muscleIconGlass(m){
-  ensureAnatSprite();
+/* Cada chapa enfoca solo los músculos del ejercicio: elige la vista (frente o
+   espalda) donde esos músculos se ven, y recorta un cuadrado alrededor de ellos. */
+const ANAT_BACK_PREF = {"upper-back":3,"lower-back":3,"gluteal":3,"hamstring":3,"triceps":2,"trapezius":1,"calves":1};
+const ANAT_FRONT_PREF = {"chest":3,"abs":3,"obliques":3,"biceps":3,"quadriceps":3,"tibialis":2,"deltoids":1,"adductors":1,"forearm":1};
+const anatBoxCache = {};
+function anatBox(sex, side, slugs){
+  const key = sex+side+slugs.join(",");
+  if(anatBoxCache[key]) return anatBoxCache[key];
+  const fig = ANAT_DATA[sex][side];
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox", fig.vb);
+  svg.style.cssText = "position:absolute;left:-9999px;top:0;width:200px;height:400px;visibility:hidden;";
+  const gEl = document.createElementNS(ns,"g");
+  slugs.forEach(sl=>(fig.p[sl]||[]).forEach(d=>{ const pa=document.createElementNS(ns,"path"); pa.setAttribute("d",d); gEl.appendChild(pa); }));
+  svg.appendChild(gEl); document.body.appendChild(svg);
+  let box = null;
+  try{ const bb = gEl.getBBox(); if(bb.width>0) box = {x:bb.x,y:bb.y,w:bb.width,h:bb.height}; }catch(e){}
+  svg.remove();
+  return (anatBoxCache[key] = box);
+}
+function exerciseSlugs(ex, m){
+  const toSlugs = names => {
+    const out = [];
+    names.forEach(n=>Object.entries(ANAT_SLUG).forEach(([sl,mu])=>{ if(mu===n && !out.includes(sl)) out.push(sl); }));
+    return out;
+  };
+  if(ex){ const t = exerciseTargets(ex); const p = toSlugs(t.p); if(p.length) return { p, s:toSlugs(t.s).filter(x=>!p.includes(x)) }; }
   const g = GROUP_ANAT[m] || GROUP_ANAT["Pecho"];
+  return { p:[...g.lit], s:[], side:g.side };
+}
+function muscleIconGlass(m, ex){
+  ensureAnatSprite();
   const sex = anatSex();
-  const fig = ANAT_DATA[sex][g.side];
+  const sl = exerciseSlugs(ex, m);
+  let side = sl.side;
+  if(!side){
+    const sc = t => sl.p.reduce((a,x)=>a+((t==="back"?ANAT_BACK_PREF:ANAT_FRONT_PREF)[x]||0),0);
+    const b = sc("back"), f = sc("front");
+    side = b > f ? "back" : b < f ? "front" : ((ANAT_BACK_PREF[sl.p[0]]||0) > (ANAT_FRONT_PREF[sl.p[0]]||0) ? "back" : "front");
+  }
+  const fig = ANAT_DATA[sex][side];
   const [vx,vy,vw,vh] = fig.vb.split(" ").map(Number);
-  const S = (g.crop[1]-g.crop[0])*vh, cx = vx+vw/2;
-  const vb = `${(cx-S/2).toFixed(0)} ${(vy+g.crop[0]*vh).toFixed(0)} ${S.toFixed(0)} ${S.toFixed(0)}`;
-  const u = slug => `<use href="#as-${sex}-${g.side}-${slug}"/>`;
+  const lit = sl.p.filter(x=>fig.p[x]), sec = sl.s.filter(x=>fig.p[x]);
+  const cx0 = vx+vw/2;
+  let S, x0, y0;
+  const box = lit.length && m !== "Cardio" ? anatBox(sex, side, lit) : null;
+  if(box){
+    S = Math.max(box.w, box.h)*1.22;
+    S = Math.min(Math.max(S, vh*.2), vh*.5);
+    const cy = box.y+box.h/2;
+    x0 = cx0 - S/2;              /* centrado en el eje del cuerpo: simétrico */
+    y0 = Math.min(Math.max(cy - S/2, vy), vy+vh-S);
+  } else { S = vh*.5; x0 = cx0-S/2; y0 = vy+vh*.02; }
+  const vb = `${x0.toFixed(0)} ${y0.toFixed(0)} ${S.toFixed(0)} ${S.toFixed(0)}`;
+  const u = slug => `<use href="#as-${sex}-${side}-${slug}"/>`;
   const all = Object.keys(fig.p);
-  const sw = S/60; /* grosor proporcional al recorte: igual en todas las chapas */
+  const sw = S/60;
   const pulso = m === "Cardio"
-    ? `<g fill="none" stroke="#e6fdff" stroke-width="${(sw*2.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${cx-360} ${vy+vh*.38}) scale(1.6)"><path d="M140 60h60l26-50 38 100 30-60 18 30h90"/></g>` : "";
+    ? `<g fill="none" stroke="#e6fdff" stroke-width="${(sw*2.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${x0+S*.08} ${y0+S*.55}) scale(${(S/440).toFixed(3)})"><path d="M0 60h120l26-50 38 100 30-60 18 30h160"/></g>` : "";
   return `<svg class="mg-anat" viewBox="${vb}" aria-hidden="true">
     <g fill="none" stroke="rgba(200,250,255,.9)" stroke-width="${(sw*1.6).toFixed(1)}" stroke-linejoin="round">${u("rim")}</g>
-    <g fill="url(#agInk)">${all.filter(x=>!g.lit.includes(x)).map(u).join("")}</g>
-    <g fill="url(#agLit)">${g.lit.filter(x=>fig.p[x]).map(u).join("")}</g>
-    <g fill="none" stroke="rgba(120,225,250,.35)" stroke-width="${(sw*.35).toFixed(1)}">${all.filter(x=>ANAT_SLUG[x] && !g.lit.includes(x)).map(u).join("")}</g>
+    <g fill="url(#agInk)">${all.filter(x=>!lit.includes(x)&&!sec.includes(x)).map(u).join("")}</g>
+    <g fill="url(#agLit)" opacity=".5">${sec.map(u).join("")}</g>
+    <g fill="url(#agLit)">${lit.map(u).join("")}</g>
+    <g fill="none" stroke="rgba(120,225,250,.35)" stroke-width="${(sw*.35).toFixed(1)}">${all.filter(x=>ANAT_SLUG[x] && !lit.includes(x)).map(u).join("")}</g>
     ${pulso}
   </svg>`;
 }
@@ -2309,11 +2357,11 @@ function anatHeat(v, c){
    modal se usan los suyos (ex.targets); si no, se deducen del nombre y del grupo.
    Nunca se escribe nada en el ejercicio salvo que el usuario los toque. */
 const TARGET_RULES = [
+  [/jal[oó]n|dominada|pull ?over|pull-?up/i, ["Dorsales"], ["Bíceps","Antebrazos"]],
   [/press (de )?banca|press inclinado|press declinado|pecho|apertura|cruce|pec ?deck|flexion|fondos/i, ["Pectorales"], ["Tríceps","Deltoides"]],
   [/militar|press (de )?hombro|arnold|press sobre la cabeza/i, ["Deltoides"], ["Tríceps","Trapecio"]],
   [/lateral|frontal|pájaro|pajaro|face ?pull|posterior/i, ["Deltoides"], ["Trapecio"]],
   [/encogimiento|shrug/i, ["Trapecio"], ["Antebrazos"]],
-  [/jal[oó]n|dominada|pull ?over|pull-?up/i, ["Dorsales"], ["Bíceps","Antebrazos"]],
   [/remo/i, ["Dorsales","Trapecio"], ["Bíceps","Deltoides","Antebrazos"]],
   [/peso muerto rumano|rumano|curl femoral|femoral|isquio/i, ["Isquiotibiales"], ["Glúteos","Lumbares"]],
   [/peso muerto/i, ["Isquiotibiales","Glúteos","Lumbares"], ["Dorsales","Trapecio","Antebrazos","Cuádriceps"]],
@@ -3898,7 +3946,7 @@ function exerciseCard(e){
     : `<span class="ex-pr ex-pr-empty">Sin registros</span>`;
   return `<article class="ex-card" style="--c:${color}">
     <div class="ex-top">
-      <div class="ex-icon glass" style="--s:48px;${glassFilter(color)}">${muscleIconGlass(e.muscle)}</div>
+      <div class="ex-icon glass" style="--s:48px;${glassFilter(color)}">${muscleIconGlass(e.muscle, e)}</div>
       <button class="card-kebab" data-action="card-menu" data-kind="exercise" data-id="${e.id}" aria-label="Opciones de ${escapeHtml(e.name)}" aria-haspopup="menu">${ICONS.kebab}</button>
     </div>
     <h4>${escapeHtml(e.name)}${e.custom ? `<span class="custom-dot" title="Ejercicio personalizado"></span>` : ""}</h4>
@@ -4201,7 +4249,7 @@ function renderExercisePicker(){
   }
   el.innerHTML = state.exercises.map(e=>`
     <div class="picker-item" data-action="add-ex-to-builder" data-id="${e.id}">
-      <span class="pi-ico glass" style="--s:30px;${glassFilter(muscleColor(e.muscle))}">${muscleIconGlass(e.muscle)}</span>
+      <span class="pi-ico glass" style="--s:30px;${glassFilter(muscleColor(e.muscle))}">${muscleIconGlass(e.muscle, e)}</span>
       ${escapeHtml(e.name)}
       <span style="margin-left:auto;color:var(--text-faint);font-size:11.5px;">${escapeHtml(e.muscle)}</span>
     </div>`).join("");
@@ -4229,7 +4277,7 @@ function renderRoutineBuilderList(){
     return `<div class="builder-row" data-idx="${idx}" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;align-items:center;gap:12px;">
         <button class="br-grip" type="button" aria-label="Arrastrar para cambiar el orden de ${escapeHtml(name)}" title="Arrastra para reordenar">${ICONS.grip}</button>
-        <div class="br-icon glass" style="--s:36px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle) : glassIcon(ICONS.dumbbell)}</div>
+        <div class="br-icon glass" style="--s:36px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>
         <div class="br-name">${escapeHtml(name)}</div>
         <div class="br-actions">
           <button class="btn btn-icon btn-sm" data-action="move-ex-up" data-idx="${idx}" aria-label="Subir ejercicio" ${idx===0?'disabled':''}>${ICONS.up}</button>
@@ -4460,7 +4508,7 @@ function renderSessionView(){
             <button class="btn btn-icon btn-sm" data-action="session-move-down" data-ex="${exIdx}" aria-label="Bajar ${escapeHtml(se.name)}" ${exIdx===total-1?'disabled':''}>${ICONS.down}</button>
           </div>` : "";
       const head = `<div class="session-ex-head">
-          <div class="br-icon glass" style="--s:40px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle) : glassIcon(ICONS.dumbbell)}</div>
+          <div class="br-icon glass" style="--s:40px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>
           <h4>${escapeHtml(se.name)}</h4>
           <div class="prev">${se.cardio
             ? "Se mide en tiempo"

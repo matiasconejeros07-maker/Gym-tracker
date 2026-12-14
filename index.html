@@ -239,7 +239,7 @@ a{color:inherit;}
 }
 .brand-mark svg{width:20px;height:20px;}
 .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:17px;letter-spacing:.06em;color:var(--text);}
-.brand-sub{font-size:10px;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase;margin-top:1px;white-space:nowrap;}
+.brand-sub{font-size:10.5px;line-height:1.3;color:var(--text-faint);letter-spacing:.01em;margin-top:2px;max-width:150px;}
 
 .nav-item{
   display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);
@@ -794,8 +794,8 @@ body.zoomed .anat-lit{animation:none;}
 .splash-word{width:min(56vw,246px);margin-top:20px;opacity:0;}
 .splash-word img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 16px rgba(43,255,168,.26));}
 .splash-tag{
-  margin-top:12px;font-size:10.5px;font-weight:700;letter-spacing:.36em;text-transform:uppercase;
-  color:var(--text-faint);opacity:0;
+  margin-top:14px;font-size:14px;font-weight:600;letter-spacing:.02em;text-align:center;max-width:300px;
+  color:var(--text-dim);opacity:0;
 }
 .splash-skip{
   position:absolute;bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:3;
@@ -1507,6 +1507,21 @@ body{font-feature-settings:"tnum" 1,"cv11" 1;}
 .section-head .btn-primary{gap:0!important;}
 /* Ningún emblema se sale de su chapa: el glifo se recorta al cristal. */
 .glass-glyph{clip-path:inset(0 round 25.5%);}
+
+/* Pulso en el teléfono: hoja a pantalla completa que sigue al teclado. La app de
+   atrás queda congelada (body fijo) mientras está abierta. */
+body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavior:none;}
+@media (max-width:900px){
+  .coach-panel{left:0!important;right:0!important;width:auto!important;border-radius:0!important;border:0!important;
+    top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important;max-height:none!important;
+    padding-top:env(safe-area-inset-top);transform:translateY(24px);transform-origin:bottom center;
+    transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;}
+  .coach-panel.open{transform:none;}
+  body.coach-open .coach-bubble,body.coach-open .bottom-nav{display:none!important;}
+  body.coach-open:not(.kb-open) .coach-panel form{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+  .cp-msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+}
+.coach-panel input:focus{outline:none;border-color:color-mix(in srgb,var(--cyan) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 14%,transparent);}
 </style>
 </head>
 <body>
@@ -1522,7 +1537,7 @@ body{font-feature-settings:"tnum" 1,"cv11" 1;}
       <div class="sp-layer sp-base"><img src="mark.webp" alt="APULSO" width="560" height="420"></div>
     </div>
     <div class="splash-word"><img src="word.webp" alt="" width="480" height="44"></div>
-    <div class="splash-tag">Tu fuerza, medida</div>
+    <div class="splash-tag">Mide tu progreso y verás los resultados</div>
   </div>
   <div class="sp-vignette" aria-hidden="true"></div>
   <button class="splash-skip" data-action="skip-splash">Entrar</button>
@@ -1548,7 +1563,7 @@ body{font-feature-settings:"tnum" 1,"cv11" 1;}
       <img class="brand-logo" src="mark.webp" alt="" width="560" height="420">
       <div>
         <div class="brand-name">APULSO</div>
-        <div class="brand-sub">Tu fuerza, medida</div>
+        <div class="brand-sub">Mide tu progreso y verás los resultados</div>
       </div>
     </div>
     <div class="nav-item" data-nav="dashboard">
@@ -6537,6 +6552,36 @@ function renderCoachBubble(){
   b.innerHTML = `<span class="cb-orb">${COACH_ICON}</span>${unread?'<span class="cb-dot"></span>':""}`;
   b.setAttribute("aria-label", unread ? `${COACH_NAME}: tienes un mensaje nuevo` : `Abrir ${COACH_NAME}`);
 }
+/* Congela la app de atrás y ajusta el panel al área visible (teclado incluido). */
+let coachScrollY = 0, coachVVBound = false;
+function coachFit(){
+  const p = document.getElementById("coachPanel"), vv = window.visualViewport;
+  if(!p) return;
+  const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0;
+  p.style.setProperty("--vvh", h + "px");
+  p.style.setProperty("--vvt", t + "px");
+  document.body.classList.toggle("kb-open", window.innerHeight - h > 120);
+  const m = p.querySelector(".cp-msgs"); if(m) m.scrollTop = m.scrollHeight;
+}
+function coachLock(on){
+  const b = document.body;
+  if(on && !b.classList.contains("coach-open")){
+    coachScrollY = window.scrollY;
+    b.style.top = -coachScrollY + "px";
+    b.classList.add("coach-open");
+    if(window.visualViewport && !coachVVBound){
+      coachVVBound = true;
+      const f = () => { if(b.classList.contains("coach-open")) requestAnimationFrame(coachFit); };
+      visualViewport.addEventListener("resize", f);
+      visualViewport.addEventListener("scroll", f);
+    }
+    coachFit();
+  } else if(!on && b.classList.contains("coach-open")){
+    b.classList.remove("coach-open","kb-open");
+    b.style.top = "";
+    window.scrollTo(0, coachScrollY);
+  }
+}
 function toggleCoach(open){
   coachOpen = open === undefined ? !coachOpen : open;
   let p = document.getElementById("coachPanel");
@@ -6546,6 +6591,7 @@ function toggleCoach(open){
     document.body.appendChild(p);
   }
   p.classList.toggle("open", coachOpen);
+  coachLock(coachOpen);
   if(coachOpen){
     const c = coachStore();
     if(!c.msgs.length) coachPush("ai", `¡Hola${state.profile.name?", "+state.profile.name.split(" ")[0]:""}! Soy ${COACH_NAME}, tu entrenador con IA. Te armo rutinas a medida, sigo tu semana y te aviso si bajas el ritmo. Escríbeme o toca el micrófono.`);

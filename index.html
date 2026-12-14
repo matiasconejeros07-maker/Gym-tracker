@@ -291,6 +291,7 @@ a{color:inherit;}
 .avatar-btn:hover{transform:translateY(-1px);}
 .avatar-btn > svg{width:18px;height:18px;}
 .glass > svg.glass-glyph{width:100%;height:100%;}
+.glass > svg.mg-anat{width:86%;height:86%;position:relative;z-index:1;display:block;overflow:hidden;border-radius:18%;}
 
 .main-col{flex:1;min-width:0;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh;}
 .content{flex:1;padding:24px 26px 100px;max-width:1240px;width:100%;margin:0 auto;}
@@ -2142,26 +2143,55 @@ const MUSCLE_HL = {
    y el músculo trabajado encendido en claro, como la estrella del trofeo o la
    cruz del escudo de la lámina. Los colores van en el marco cian: el filtro de
    la chapa los lleva al color del grupo. */
+/* Chapa de grupo muscular: la anatomía del mapa (hombre o mujer según el
+   perfil) en tinta oscura con filo de luz, y los músculos del grupo encendidos
+   en claro; el filtro de la chapa los lleva al color del grupo. La figura se
+   define una sola vez en la página (ensureAnatSprite) y cada chapa la reutiliza
+   con <use>: decenas de chapas no multiplican los trazados. */
+const GROUP_ANAT = {
+  "Pecho":   { side:"front", lit:["chest"], crop:[.13,.45] },
+  "Espalda": { side:"back",  lit:["upper-back","trapezius","lower-back"], crop:[.1,.5] },
+  "Piernas": { side:"front", lit:["quadriceps","adductors","calves","tibialis"], crop:[.42,.96] },
+  "Hombros": { side:"front", lit:["deltoids","trapezius"], crop:[.11,.43] },
+  "Brazos":  { side:"front", lit:["biceps","triceps","forearm"], crop:[.12,.58] },
+  "Core":    { side:"front", lit:["abs","obliques"], crop:[.2,.54] },
+  "Cardio":  { side:"front", lit:[], crop:[.02,1] }
+};
+let anatSpriteDone = "";
+function ensureAnatSprite(){
+  if(anatSpriteDone) return;
+  let defs = `<linearGradient id="agLit" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9f7ff"/><stop offset="1" stop-color="#4fd8ef"/></linearGradient>
+    <linearGradient id="agInk" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#0c2c39"/><stop offset="1" stop-color="#03121a"/></linearGradient>`;
+  for(const sex of ["m","f"]) for(const side of ["front","back"]){
+    const fig = ANAT_DATA[sex][side];
+    for(const [slug, paths] of Object.entries(fig.p)) defs += `<g id="as-${sex}-${side}-${slug}">${paths.map(x=>`<path d="${x}"/>`).join("")}</g>`;
+    defs += `<g id="as-${sex}-${side}-rim">${fig.b.map(x=>`<path d="${x}"/>`).join("")}</g>`;
+  }
+  const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden","true");
+  holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;";
+  holder.innerHTML = `<svg width="0" height="0" focusable="false"><defs>${defs}</defs></svg>`;
+  document.body.appendChild(holder);
+  anatSpriteDone = "1";
+}
 function muscleIconGlass(m){
-  const hl = MUSCLE_HL[m] || MUSCLE_HL["Pecho"];
-  const id = "mg" + (++muscleSeq);
-  const cuerpo = `<ellipse cx="48" cy="10.5" rx="7.4" ry="8.4"/><path d="M43.4 16.5h9.2v5.6c0 1.2-.8 2.3-2 2.6l-2.6.7-2.6-.7c-1.2-.3-2-1.4-2-2.6v-5.6Z"/>${BMIR(BODY_TORSO)}${BMIR(BODY_ARM)}`;
+  ensureAnatSprite();
+  const g = GROUP_ANAT[m] || GROUP_ANAT["Pecho"];
+  const sex = anatSex();
+  const fig = ANAT_DATA[sex][g.side];
+  const [vx,vy,vw,vh] = fig.vb.split(" ").map(Number);
+  const S = (g.crop[1]-g.crop[0])*vh, cx = vx+vw/2;
+  const vb = `${(cx-S/2).toFixed(0)} ${(vy+g.crop[0]*vh).toFixed(0)} ${S.toFixed(0)} ${S.toFixed(0)}`;
+  const u = slug => `<use href="#as-${sex}-${g.side}-${slug}"/>`;
+  const all = Object.keys(fig.p);
+  const sw = S/60; /* grosor proporcional al recorte: igual en todas las chapas */
   const pulso = m === "Cardio"
-    ? `<g fill="none" stroke="#e6fdff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 71h8l3.5-7 5 13 4-8 2.5 4h12"/></g>` : "";
-  return `<svg viewBox="0 0 96 96" aria-hidden="true">
-    <defs>
-      <radialGradient id="${id}" cx="50%" cy="50%" r="60%">
-        <stop offset="0%" stop-color="#e9feff" stop-opacity=".7"/><stop offset="100%" stop-color="#9ff3ff" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="${id}f" x1="0" y1="0" x2=".3" y2="1">
-        <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#b9f7ff"/><stop offset="100%" stop-color="#5fe3f5"/>
-      </linearGradient>
-    </defs>
-    <g fill="none" stroke="rgba(200,250,255,.92)" stroke-width="4.4" stroke-linejoin="round">${cuerpo}</g>
-    <g fill="#04151d">${cuerpo}</g>
-    <g fill="rgba(110,225,250,.16)"><rect x="47.2" y="31" width="1.6" height="32" rx=".8"/><path d="M37.4 49.6h21.2v1.7H37.4z"/><path d="M38.8 58.4h18.4v1.4H38.8z" opacity=".7"/></g>
-    <g fill="url(#${id})" transform="translate(48 52) scale(1.4) translate(-48 -52)">${hl}</g>
-    <g fill="url(#${id}f)">${hl}</g>
+    ? `<g fill="none" stroke="#e6fdff" stroke-width="${(sw*2.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${cx-360} ${vy+vh*.38}) scale(1.6)"><path d="M140 60h60l26-50 38 100 30-60 18 30h90"/></g>` : "";
+  return `<svg class="mg-anat" viewBox="${vb}" aria-hidden="true">
+    <g fill="none" stroke="rgba(200,250,255,.9)" stroke-width="${(sw*1.6).toFixed(1)}" stroke-linejoin="round">${u("rim")}</g>
+    <g fill="url(#agInk)">${all.filter(x=>!g.lit.includes(x)).map(u).join("")}</g>
+    <g fill="url(#agLit)">${g.lit.filter(x=>fig.p[x]).map(u).join("")}</g>
+    <g fill="none" stroke="rgba(120,225,250,.35)" stroke-width="${(sw*.35).toFixed(1)}">${all.filter(x=>ANAT_SLUG[x] && !g.lit.includes(x)).map(u).join("")}</g>
     ${pulso}
   </svg>`;
 }

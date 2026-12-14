@@ -6485,7 +6485,8 @@ function closeSidebarMobile(){
      en la app.
    - Es función premium; durante el lanzamiento está abierta a todos. */
 const COACH_NAME = "Pulso";
-const COACH_ENDPOINT = "";            /* URL /exec de backend/coach.gs */
+const COACH_ENDPOINT = "";
+const COACH_DAILY_CAP = 30;           /* mensajes a la IA por día; igual que en coach.gs */            /* URL /exec de backend/coach.gs */
 const PREMIUM_OPEN_TO_ALL = true;     /* lanzamiento: premium para todos */
 function isPremium(){ return PREMIUM_OPEN_TO_ALL || !!(state.profile && state.profile.premium); }
 
@@ -6722,7 +6723,7 @@ function coachMotivation(s){
 function coachLocalReply(text){
   /* Sin tildes: «Motívame» y «motivame» son lo mismo. */
   const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), s = coachStats();
-  const fu = coachFollowUp(t, text); if(fu) return fu;
+  const fu = coachFollowUp(t, text); if(fu) return { ...fu, followUp:true };
   const faq = /rutina|arma|crea/.test(t) ? null : coachFAQ(t); if(faq) return faq;
   if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
     const r = coachBuildRoutine(text);
@@ -6743,6 +6744,18 @@ function coachLocalReply(text){
 }
 
 /* Con backend: Claude responde y puede proponer una rutina con nombres de ejercicios. */
+/* Id anónimo del dispositivo para el tope diario del backend. Va en su propia
+   clave: no toca los datos del usuario. */
+function coachDevice(){
+  let id = localStorage.getItem("apulso_device_id");
+  if(!id){ id = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("apulso_device_id", id); }
+  return id;
+}
+function coachUsage(){
+  const hoy = new Date().toISOString().slice(0,10);
+  let u = {}; try{ u = JSON.parse(localStorage.getItem("apulso_coach_usage")||"{}"); }catch(e){}
+  return u.d === hoy ? u : { d:hoy, n:0 };
+}
 async function coachRemote(text){
   const s = coachStats();
   const ctx = { name:state.profile.name||"", gender:state.profile.gender||"", goal:state.profile.goal||"",
@@ -6750,8 +6763,10 @@ async function coachRemote(text){
     routines: state.routines.map(r=>r.name) };
   const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content: m.text + (m.routine ? `\n[Rutina propuesta «${m.routine.name}», descanso ${m.routine.rest}s: ${m.routine.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.weight?` ${x.weight} kg`:""}`).join("; ")}]` : "") }));
   const res = await fetch(COACH_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
-    body: JSON.stringify({ messages: hist, context: ctx }) });
+    body: JSON.stringify({ messages: hist, context: ctx, device: coachDevice() }) });
   const data = await res.json();
+  if(data && data.limit) throw Object.assign(new Error("tope"), { limit:true });
+  const u = coachUsage(); u.n++; localStorage.setItem("apulso_coach_usage", JSON.stringify(u));
   if(!data || typeof data.reply !== "string") throw new Error("respuesta vacía");
   let routine = null;
   if(data.routine && Array.isArray(data.routine.exercises) && data.routine.exercises.length){
@@ -6772,11 +6787,23 @@ async function coachSend(text){
   let out;
   try{
     const t0 = Date.now();
-    out = COACH_ENDPOINT && navigator.onLine !== false ? await coachRemote(text) : coachLocalReply(text);
+    const local = coachLocalReply(text);
+    /* Lo que Pulso resuelve en el teléfono (rutinas, seguimiento, dudas
+       frecuentes) no gasta IA; el resto va al backend mientras quede cupo. */
+    const handled = !/^No te pillé/.test(local.text) &&
+      !(local.routine && !local.followUp && !/rutina|arma|crea|dise[ñn]a|hazme|dame/i.test(text) && COACH_ENDPOINT);
+    out = (COACH_ENDPOINT && navigator.onLine !== false && !handled && coachUsage().n < COACH_DAILY_CAP)
+      ? await coachRemote(text) : local;
+    if(COACH_ENDPOINT && !handled && coachUsage().n >= COACH_DAILY_CAP)
+      out = { text: "Por hoy usaste tus " + COACH_DAILY_CAP + " consultas a la IA completa. Mañana se renuevan; mientras, sigo ayudándote con rutinas, tu progreso y dudas frecuentes." };
     /* Pulso «piensa» al menos ~1 s: la respuesta instantánea se siente falsa. */
     const wait = 900 + Math.random()*400 - (Date.now()-t0);
     if(wait > 0) await new Promise(r=>setTimeout(r, wait));
-  }catch(e){ out = coachLocalReply(text); }
+  }catch(e){
+    out = e && e.limit
+      ? { text: "Por hoy se acabaron las consultas a la IA completa. Mañana se renuevan; mientras, sigo ayudándote con rutinas, tu progreso y dudas frecuentes." }
+      : coachLocalReply(text);
+  }
   coachBusy = false;
   coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);
   renderCoachPanel();

@@ -1,5 +1,5 @@
 /**
- * APULSO — Coach (IA)
+ * APULSO — Pulso (IA)
  * ---------------------------------------------------------------------------
  * Google Apps Script que hace de puente entre la app y la API de Claude.
  * La clave de la API vive aquí (en las propiedades del script), NUNCA en la
@@ -15,7 +15,7 @@
  *     Copia la URL que termina en /exec.
  *  5. Pega esa URL en index.html, en la constante COACH_ENDPOINT, y súbelo.
  *
- * Sin este paso el Coach sigue funcionando en el dispositivo (rutinas, avisos,
+ * Sin este paso Pulso sigue funcionando en el dispositivo (rutinas, avisos,
  * resumen semanal); con él, además responde cualquier pregunta con Claude.
  */
 
@@ -24,7 +24,7 @@ const MAX_MENSAJES = 16;      // historial que se envía
 const MAX_CARACTERES = 2000;  // por mensaje
 
 const SISTEMA = [
-  "Eres el Coach de APULSO, una app de gimnasio para Chile. Hablas español de Chile, cercano y directo, en respuestas cortas (2–5 frases).",
+  "Eres Pulso, el entrenador con IA de APULSO, una app de gimnasio para Chile. Hablas español de Chile, cercano y directo, en respuestas cortas (2–5 frases).",
   "Ayudas a crear rutinas a medida, explicas técnica con prudencia, motivas, y eres franco: si el usuario bajó mucho su volumen respecto a la semana pasada, se lo dices claro y le preguntas qué pasa.",
   "Cuando el usuario pida una rutina (o cuando proponerla sea lo más útil), rellena 'routine' con 3 a 9 ejercicios. Usa nombres EXACTOS de la biblioteca del usuario siempre que existan; solo si falta algo imprescindible, propone un nombre nuevo claro en español.",
   "Si no propones rutina, deja 'routine' en null.",

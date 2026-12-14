@@ -6226,7 +6226,7 @@ function closeSidebarMobile(){
      libres las responde Claude; la clave de la API vive en ese script, nunca
      en la app.
    - Es función premium; durante el lanzamiento está abierta a todos. */
-const COACH_NAME = "Coach";
+const COACH_NAME = "Pulso";
 const COACH_ENDPOINT = "";            /* URL /exec de backend/coach.gs */
 const PREMIUM_OPEN_TO_ALL = true;     /* lanzamiento: premium para todos */
 function isPremium(){ return PREMIUM_OPEN_TO_ALL || !!(state.profile && state.profile.premium); }
@@ -6343,7 +6343,7 @@ function coachLocalReply(text){
   if(/motiv|ganas|cansad|flojera|no puedo/.test(t))
     return { text:"El que se presenta gana. No necesitas el entreno perfecto: necesitas el de hoy. Dime cuántos minutos tienes y te armo algo que puedas terminar." };
   if(/hola|buenas|hey/.test(t))
-    return { text:`¡Hola! Soy tu ${COACH_NAME}. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
+    return { text:`¡Hola! Soy ${COACH_NAME}, tu entrenador con IA. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
   return { text:"Puedo crearte rutinas («arma una rutina de pierna de 45 minutos»), decirte cómo vas («¿cómo voy esta semana?») o motivarte. ¿Qué necesitas?" };
 }
 
@@ -6462,7 +6462,7 @@ function toggleCoach(open){
   p.classList.toggle("open", coachOpen);
   if(coachOpen){
     const c = coachStore();
-    if(!c.msgs.length) coachPush("ai", `¡Hola${state.profile.name?", "+state.profile.name.split(" ")[0]:""}! Soy tu ${COACH_NAME}. Te armo rutinas a medida, sigo tu semana y te aviso si bajas el ritmo. Escríbeme o toca el micrófono.`);
+    if(!c.msgs.length) coachPush("ai", `¡Hola${state.profile.name?", "+state.profile.name.split(" ")[0]:""}! Soy ${COACH_NAME}, tu entrenador con IA. Te armo rutinas a medida, sigo tu semana y te aviso si bajas el ritmo. Escríbeme o toca el micrófono.`);
     c.unread = false; saveState();
     renderCoachPanel();
     setTimeout(()=>{ const i = document.getElementById("coachInput"); if(i && matchMedia("(pointer:fine)").matches) i.focus(); }, 60);

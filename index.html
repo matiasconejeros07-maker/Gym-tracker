@@ -357,6 +357,59 @@ a{color:inherit;}
 .chart-card h3{font-size:15px;font-weight:700;}
 .chart-card .chart-meta{font-size:12px;color:var(--text-dim);margin-top:2px;}
 .chart-wrap{margin-top:14px;position:relative;}
+
+.rs-card{display:flex;gap:18px;align-items:center;margin-bottom:16px;}
+.rs-map{width:170px;flex:none;}
+.rs-map figcaption{display:none;}
+.rs-body h3{font-size:19px;margin:2px 0 4px;}
+.rs-body p{margin:0 0 10px;color:var(--text-dim);font-size:14px;}
+.rs-ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.rs-ex span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);}
+.rs-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.rs-body small{display:block;margin-top:10px;font-size:11px;color:var(--text-dim);}
+@media (max-width:560px){ .rs-card{flex-direction:column;align-items:stretch;} .rs-map{width:150px;margin:0 auto;} }
+/* Mapa muscular anatómico */
+.anat-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px;margin:0 auto;}
+.anat-pair figure{margin:0;text-align:center;}
+.anat-pair figcaption{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);margin-top:2px;}
+.anat{width:100%;height:auto;display:block;}
+@media (prefers-reduced-motion:reduce){.anat-sheen{display:none;}}
+body.zoomed .anat-sheen{display:none;}
+#chartMuscle .anat-pair{max-width:360px;}
+.anat-m{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.anat-m:hover > g:first-child{stroke:rgba(255,255,255,.55);}
+.anat-m.is-sel > g:first-child{stroke:#fff;stroke-width:1.8;}
+.mm-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);margin-bottom:10px;}
+.mm-seg button{border:0;background:none;color:var(--text-dim);font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer;touch-action:manipulation;}
+.mm-seg button[aria-selected="true"]{background:rgba(34,232,255,.16);color:var(--text);}
+.mm-legend{display:flex;align-items:center;gap:8px;justify-content:center;font-size:11px;color:var(--text-dim);margin:8px 0 4px;}
+.mm-legend i{width:120px;height:6px;border-radius:3px;display:block;}
+.mm-info{margin-top:8px;text-align:center;}
+.mm-info > b{font-size:16px;display:block;margin-bottom:6px;}
+.mm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.mm-stats span{display:flex;flex-direction:column;font-size:11px;color:var(--text-dim);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:8px 4px;}
+.mm-stats i{font-style:normal;font-size:17px;font-weight:700;color:var(--text);}
+.mm-stats i.mm-zone{font-size:13px;}
+.mm-top,.mm-missing{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.mm-top button,.mm-missing button{font:inherit;font-size:12px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:5px 10px;cursor:pointer;touch-action:manipulation;display:inline-flex;gap:6px;}
+.mm-top i,.mm-missing i{font-style:normal;color:var(--text-dim);}
+.mm-missing{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+.mm-missing > span{width:100%;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#ffb86b;}
+.mm-missing button{border-color:rgba(255,184,107,.35);}
+.mm-empty{font-size:13px;color:var(--text-dim);}
+.ex-targets .anat-pair{max-width:280px;}
+.tg-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;}
+.tg-chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);}
+.tg-chip.p{background:rgba(34,232,255,.18);border-color:rgba(34,232,255,.55);color:var(--text);}
+.tg-chip.s{color:var(--text-dim);}
+.tg-legend{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--text-dim);margin-top:6px;}
+.tg-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
+.tg-legend i.p{background:#22e8ff;}.tg-legend i.s{background:color-mix(in srgb,#22e8ff 55%,#0d2732);}
+.tg-hint{font-size:11px;color:var(--text-dim);}
+.se-next{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim);margin-top:4px;}
+.se-next svg{width:13px;height:13px;color:#2bffa8;}
+.se-next b{color:var(--text);}
+
 .chart-hero{display:flex;align-items:baseline;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
 .chart-hero b{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1;}
 .chart-hero span{font-size:13px;font-weight:600;color:var(--text-dim);}
@@ -1460,8 +1513,8 @@ a{color:inherit;}
             <div class="chart-wrap" id="chartWeekly"></div>
           </div>
           <div class="card chart-card">
-            <h3>Distribución muscular</h3>
-            <div class="chart-meta">Series por grupo muscular (30 días)</div>
+            <h3>Mapa muscular</h3>
+            <div class="chart-meta" id="chartMuscleMeta">Series por músculo — últimos 7 días</div>
             <div class="chart-wrap" id="chartMuscle"></div>
           </div>
         </div>
@@ -1528,6 +1581,7 @@ a{color:inherit;}
             Nueva rutina
           </button>
         </div>
+        <div id="routineSuggest"></div>
         <div class="routine-grid" id="routineGrid"></div>
       </section>
 
@@ -1732,6 +1786,10 @@ a{color:inherit;}
     <div class="field">
       <label>Equipo</label>
       <input type="text" id="exEquip" maxlength="30" placeholder="Ej: Barra, mancuernas, máquina…">
+    </div>
+    <div class="field">
+      <label>Músculos que trabaja</label>
+      <div class="ex-targets" id="exTargets"></div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" data-action="close-modal">Cancelar</button>
@@ -2069,6 +2127,273 @@ function muscleIcon(m){
     <g fill="url(#${id}f)">${hl}</g>
     ${pulse}
   </svg>`;
+}
+
+/* ===================== ANATOMÍA (mapa muscular realista) ===================== */
+const ANAT_SIL = "M100 6 C88 6 80 16 80 32 C80 44 83 54 89 60 L89 70 C84 76 72 80 60 84 C50 87 44 96 42 110 C40 122 39 136 38 150 C36 166 34 180 33 194 C31 212 28 232 26 252 C24 262 21 272 23 284 C25 291 32 291 33 283 C34 273 36 264 38 256 C42 236 46 214 50 196 C52 184 54 170 56 156 C58 147 62 141 66 141 C68 160 68 178 68 196 C66 210 64 222 64 236 C62 262 64 290 70 318 C72 330 70 342 68 356 C66 376 68 394 70 406 C68 414 64 422 70 426 L90 426 C92 418 90 410 90 404 C92 384 94 362 92 340 C92 330 94 322 96 314 C98 296 99 276 100 258";
+/* Cada músculo: [lado, ángulo de fibra, trazado de la mitad izquierda]. */
+const ANAT = {
+  front: {
+    "Cuello":       [0, 80, "M90 62 C92 68 95 74 98 81 L95 83 C91 77 88 71 88 64Z"],
+    "Trapecio":     [0, 20, "M89 69 C84 75 74 79 63 83 C74 85 84 83 93 79Z"],
+    "Deltoides":    [0, 70, "M62 83 C51 85 43 93 41 108 C40 121 41 133 44 141 C49 135 56 125 62 117 C68 108 71 98 69 89 C68 85 65 83 62 83Z"],
+    "Pectorales":   [0, 15, "M98 86 C88 84 77 86 69 92 C66 100 64 110 64 118 C64 127 68 134 76 138 C84 142 92 142 98 140Z"],
+    "Bíceps":       [0, 85, "M45 143 C40 153 38 165 39 177 C40 186 45 190 50 188 C55 182 58 169 58 157 C58 148 53 140 45 143Z"],
+    "Antebrazos":   [0, 75, "M37 191 C32 206 29 222 27 240 C26 249 31 253 35 249 C42 235 47 219 51 203 C52 194 44 187 37 191Z"],
+    "Oblicuos":     [0, 120,"M68 144 C70 160 70 178 69 196 C68 208 70 220 76 230 C80 232 86 232 87 226 L87 149 C82 146 74 144 68 144Z"],
+    "Serrato":      [0, 160,"M66 142 C70 141 74 142 77 144 L69 150Z M66 152 C70 151 74 152 78 154 L70 160Z M67 162 C71 161 75 162 78 164 L71 170Z"],
+    "Abdominales":  [0, 90, "M89 145 C93 144 96 144 98 145 L98 160 L89 160 C88 155 88 150 89 145Z M89 163 L98 163 L98 179 L89 179Z M89 182 L98 182 L98 198 L89 198Z M89 201 L98 201 L98 232 C94 228 91 220 89 210Z"],
+    "Aductores":    [0, 100,"M88 236 C86 252 86 268 89 282 C94 276 98 264 99 254 L99 240Z"],
+    "Cuádriceps":   [0, 88, "M64 238 C60 258 60 282 64 302 C66 312 71 316 74 310 C72 288 72 264 74 244Z M76 236 C72 256 72 282 76 302 C78 310 86 310 88 302 C90 280 90 258 87 238 C84 232 79 232 76 236Z M88 284 C86 296 86 306 90 314 C94 316 96 310 96 302 C96 294 92 288 88 284Z"],
+    "Tibial":       [0, 92, "M69 332 C66 350 66 372 69 394 L77 396 C79 374 79 350 77 334Z"],
+    "Gemelos":      [0, 92, "M80 334 C88 344 91 360 89 382 C84 374 80 356 80 340Z"]
+  },
+  back: {
+    "Trapecio":     [0, 30, "M100 62 C96 70 90 76 66 84 C76 90 86 100 92 116 C95 130 98 142 100 150Z"],
+    "Deltoides":    [0, 70, "M62 83 C51 85 43 93 41 108 C40 121 41 133 44 141 C49 135 56 125 62 117 C68 108 71 98 69 89 C68 85 65 83 62 83Z"],
+    "Manguito":     [0, 10, "M71 96 C67 104 67 114 71 122 C79 124 87 119 90 111 C84 103 78 98 71 96Z"],
+    "Dorsales":     [0, 55, "M70 125 C66 140 68 160 76 178 C82 191 90 199 98 204 L98 160 C94 150 90 135 85 125 C80 120 74 120 70 125Z"],
+    "Tríceps":      [0, 90, "M43 142 C38 154 38 169 41 181 C46 188 54 187 56 181 C58 168 58 153 56 144 C52 137 46 137 43 142Z"],
+    "Antebrazos":   [0, 75, "M37 191 C32 206 29 222 27 240 C26 249 31 253 35 249 C42 235 47 219 51 203 C52 194 44 187 37 191Z"],
+    "Lumbares":     [0, 90, "M92 172 C88 188 88 204 90 220 L98 222 L98 176Z"],
+    "Glúteos":      [0, 35, "M70 214 C66 222 66 230 68 236 C74 226 84 220 92 218 C84 212 76 210 70 214Z M98 222 C86 218 73 222 68 236 C65 250 70 262 82 264 C92 264 98 256 98 246Z"],
+    "Isquiotibiales":[0, 92,"M65 268 C61 288 63 308 70 320 C76 316 81 302 82 286 L82 266Z M84 266 C84 286 86 304 93 318 C98 306 98 286 96 268Z"],
+    "OblicuosB":    [0, 60, "M68 182 C66 196 66 210 68 220 C76 214 84 212 90 212 C84 204 76 194 70 180Z"],
+    "Sóleo":        [0, 92, "M70 372 C70 386 72 398 76 404 L86 404 C88 396 90 384 90 370 C86 378 76 380 70 372Z"],
+    "Gemelos":      [0, 92, "M70 330 C66 344 66 360 70 372 C74 378 80 374 82 366 C84 352 82 340 78 332 C76 328 72 328 70 330Z M82 334 C88 336 92 348 92 360 C90 370 86 374 84 368Z"]
+  }
+};
+
+/* Proporciones: los trazados se dibujaron en una retícula de 200×432; aquí se
+   deforman a una figura más esbelta (piernas más largas) y, si el perfil dice
+   «mujer», a una silueta femenina: hombros y cintura más estrechos, cadera más
+   ancha. La deformación es por franjas de altura, así sirve para todo trazado. */
+const ANAT_SX = {
+  m: [[0,.9],[90,.92],[150,.9],[200,.86],[240,.9],[330,.88],[440,.88]],
+  f: [[0,.86],[60,.8],[90,.8],[140,.8],[192,.74],[226,.94],[262,.97],[300,.9],[340,.84],[440,.82]]
+};
+function anatSx(sex, y){
+  const k = ANAT_SX[sex];
+  for(let i=1;i<k.length;i++) if(y <= k[i][0]){ const [y0,a]=k[i-1],[y1,b]=k[i]; return a+(b-a)*(y-y0)/(y1-y0); }
+  return k[k.length-1][1];
+}
+function anatWarp(d, sex){
+  return d.replace(/(-?\d*\.?\d+)[ ,](-?\d*\.?\d+)/g, (_,x,y)=>{
+    x=+x; y=+y;
+    const ny = y < 230 ? y*1.02 : 234.6 + (y-230)*1.2;
+    const nx = 100 + (x-100)*anatSx(sex, y);
+    return nx.toFixed(1)+" "+ny.toFixed(1);
+  });
+}
+/* Cambios de forma de la figura femenina (pecho y pelo). */
+const ANAT_F = {
+  front: { "Pectorales":"M98 98 C90 94 80 97 73 104 C67 112 67 125 72 133 C79 141 91 142 98 137Z" },
+  back: {}
+};
+const ANAT_HAIR = {
+  front:"M100 1 C81 1 71 14 72 34 C72 52 75 67 79 78 C83 81 87 79 87 74 C84 61 83 47 86 35 C89 25 94 19 100 18Z",
+  back:"M100 1 C81 1 71 14 72 34 C72 55 76 73 81 88 C88 95 96 97 100 97Z"
+};
+function anatSex(){ return (state && state.profile && state.profile.gender === "mujer") ? "f" : "m"; }
+/* Músculos que cuenta el mapa (los demás son relleno anatómico). */
+const ANAT_MUSCLES = ["Pectorales","Deltoides","Bíceps","Tríceps","Antebrazos","Trapecio","Dorsales","Lumbares","Abdominales","Oblicuos","Glúteos","Cuádriceps","Isquiotibiales","Aductores","Gemelos"];
+const ANAT_ALIAS = { "Serrato":"Abdominales", "Manguito":"Deltoides", "Cuello":"Trapecio", "Tibial":"Gemelos", "Sóleo":"Gemelos", "OblicuosB":"Oblicuos" };
+let anatSeq = 0;
+const anatMir = (d, sex="m") => { const w = anatWarp(d, sex); return `<path d="${w}"/><path d="${w}" transform="translate(200,0) scale(-1,1)"/>`; };
+/* level: nombre → 0..1 (intensidad) | color: color base
+   opts.tap → los músculos llevan data-muscle para poder tocarlos. */
+function anatomySVG(side, level, opts={}){
+  const id = "an" + (++anatSeq);
+  const c = opts.color || "#22e8ff";
+  const sex = opts.sex || anatSex();
+  const set = sex === "f" ? { ...ANAT[side], ...Object.fromEntries(Object.entries(ANAT_F[side]).map(([k,d])=>[k,[0,ANAT[side][k][1],d]])) } : ANAT[side];
+  const angles = [...new Set(Object.values(set).map(v=>v[1]))];
+  let defs = `<linearGradient id="${id}sk" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#16323e"/><stop offset=".6" stop-color="#0a1c25"/><stop offset="1" stop-color="#050f15"/></linearGradient>
+    <linearGradient id="${id}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="${id}hr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a6d7e"/><stop offset=".5" stop-color="#173845"/><stop offset="1" stop-color="#0a1f28"/></linearGradient>
+    <radialGradient id="${id}h" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  angles.forEach(a=>{ defs += `<pattern id="${id}p${a}" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="2.2" height=".55" fill="#000" fill-opacity=".17"/></pattern>`; });
+  let body = "";
+  for(const [name,[_,ang,d]] of Object.entries(set)){
+    const key = ANAT_ALIAS[name] || name;
+    const v = Math.max(0, Math.min(1, (level && level[key]) || 0));
+    const fill = v > 0 ? anatHeat(v, c) : "#21414e";
+    const tap = opts.tap && ANAT_MUSCLES.includes(key) ? ` data-action="anat-pick" data-id="${key}" class="anat-m${opts.sel===key?' is-sel':''}"` : "";
+    body += `<g${tap}><g fill="${fill}" stroke="#02080c" stroke-width="1.1" stroke-linejoin="round">${anatMir(d,sex)}</g><g fill="url(#${id}p${ang})">${anatMir(d,sex)}</g><g fill="url(#${id}v)">${anatMir(d,sex)}</g></g>`;
+  }
+  return `<svg class="anat" viewBox="0 0 200 474" role="img" aria-label="${side==='front'?'Vista frontal':'Vista posterior'}">
+    <defs>${defs}</defs>
+    <ellipse cx="100" cy="236" rx="92" ry="236" fill="url(#${id}h)"/>
+    <g fill="url(#${id}sk)">${anatMir(ANAT_SIL,sex)}</g>
+    <g fill="none" stroke="rgba(170,240,255,.55)" stroke-width="1.3">${anatMir(ANAT_SIL,sex)}</g>
+    ${sex==='f' ? `<g fill="url(#${id}hr)">${anatMir(ANAT_HAIR[side],sex)}</g>` : ""}
+    ${side==='front' ? `` : `<path d="M100 153 V226" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`}
+    ${body}
+    <clipPath id="${id}cl">${anatMir(ANAT_SIL,sex)}</clipPath>
+    <linearGradient id="${id}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <g clip-path="url(#${id}cl)" class="anat-sheen" pointer-events="none"><rect x="-80" y="0" width="60" height="474" fill="url(#${id}sh)" transform="skewX(-18)"><animate attributeName="x" values="-80;300;300" keyTimes="0;.35;1" dur="6s" repeatCount="indefinite"/></rect></g>
+  </svg>`;
+}
+/* Rampa del calor: apagado → color del tema → blanco caliente. */
+function anatHeat(v, c){
+  if(v < .5) return `color-mix(in srgb, ${c} ${Math.round(22 + v*2*70)}%, #0d2732)`;
+  return `color-mix(in srgb, ${c} ${Math.round(100 - (v-.5)*2*55)}%, #ffffff)`;
+}
+
+/* Músculos de cada ejercicio, como en las apps de referencia: principales (se
+   encienden enteros) y secundarios (a media luz). Si el usuario los eligió en el
+   modal se usan los suyos (ex.targets); si no, se deducen del nombre y del grupo.
+   Nunca se escribe nada en el ejercicio salvo que el usuario los toque. */
+const TARGET_RULES = [
+  [/press (de )?banca|press inclinado|press declinado|pecho|apertura|cruce|pec ?deck|flexion|fondos/i, ["Pectorales"], ["Tríceps","Deltoides"]],
+  [/militar|press (de )?hombro|arnold|press sobre la cabeza/i, ["Deltoides"], ["Tríceps","Trapecio"]],
+  [/lateral|frontal|pájaro|pajaro|face ?pull|posterior/i, ["Deltoides"], ["Trapecio"]],
+  [/encogimiento|shrug/i, ["Trapecio"], ["Antebrazos"]],
+  [/jal[oó]n|dominada|pull ?over|pull-?up/i, ["Dorsales"], ["Bíceps","Antebrazos"]],
+  [/remo/i, ["Dorsales","Trapecio"], ["Bíceps","Deltoides","Antebrazos"]],
+  [/peso muerto rumano|rumano|curl femoral|femoral|isquio/i, ["Isquiotibiales"], ["Glúteos","Lumbares"]],
+  [/peso muerto/i, ["Isquiotibiales","Glúteos","Lumbares"], ["Dorsales","Trapecio","Antebrazos","Cuádriceps"]],
+  [/hip ?thrust|puente|patada de gl|gl[uú]teo/i, ["Glúteos"], ["Isquiotibiales"]],
+  [/aductor/i, ["Aductores"], []],
+  [/gemelo|pantorrilla|talones/i, ["Gemelos"], []],
+  [/extensi[oó]n de (cu[aá]driceps|piernas)|cu[aá]driceps/i, ["Cuádriceps"], []],
+  [/sentadilla|prensa|zancada|estocada|bulgara|búlgara|step|hack/i, ["Cuádriceps","Glúteos"], ["Isquiotibiales","Aductores","Lumbares"]],
+  [/tr[ií]ceps|franc[eé]s|copa|patada de tr/i, ["Tríceps"], []],
+  [/martillo|antebrazo|mu[ñn]eca/i, ["Antebrazos"], ["Bíceps"]],
+  [/curl/i, ["Bíceps"], ["Antebrazos"]],
+  [/oblicuo|russian|le[ñn]ador|rotaci/i, ["Oblicuos"], ["Abdominales"]],
+  [/lumbar|hiperextensi|buenos d[ií]as|superman/i, ["Lumbares"], ["Glúteos","Isquiotibiales"]],
+  [/plancha|crunch|abdominal|elevaci[oó]n de piernas|rueda|core/i, ["Abdominales"], ["Oblicuos"]],
+  [/remo erg|remoerg/i, ["Dorsales"], ["Cuádriceps"]]
+];
+const TARGET_BY_GROUP = {
+  "Pecho":[["Pectorales"],["Tríceps","Deltoides"]], "Espalda":[["Dorsales"],["Trapecio","Bíceps"]],
+  "Piernas":[["Cuádriceps","Glúteos"],["Isquiotibiales"]], "Hombros":[["Deltoides"],["Trapecio"]],
+  "Brazos":[["Bíceps","Tríceps"],["Antebrazos"]], "Core":[["Abdominales"],["Oblicuos"]], "Cardio":[[],[]]
+};
+function inferTargets(name, group){
+  if(group === "Cardio") return { p:[], s:[] };
+  for(const [re,p,sec] of TARGET_RULES) if(re.test(name||"")) return { p:[...p], s:[...sec] };
+  const g = TARGET_BY_GROUP[group] || [[],[]];
+  return { p:[...g[0]], s:[...g[1]] };
+}
+function exerciseTargets(ex){
+  if(!ex) return { p:[], s:[] };
+  if(ex.targets && Array.isArray(ex.targets.p)) return { p:[...ex.targets.p], s:[...(ex.targets.s||[])] };
+  return inferTargets(ex.name, ex.muscle);
+}
+/* Carga de los últimos `days` días: una serie hecha vale 1 para los músculos
+   principales y 0,5 para los secundarios. */
+function muscleLoad(days){
+  const cutoff = new Date(); cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate()-(days-1));
+  const load = {}, last = {};
+  state.workouts.forEach(w=>{
+    const d = new Date(w.date+"T00:00:00");
+    (w.exercises||[]).forEach(we=>{
+      const ex = state.exercises.find(e=>e.id===we.exerciseId);
+      const n = (we.sets||[]).filter(s=>s.done).length;
+      if(!ex || !n) return;
+      const t = exerciseTargets(ex);
+      t.p.forEach(m=>{ if(!last[m] || d>last[m]) last[m]=d; });
+      if(d < cutoff) return;
+      t.p.forEach(m=>load[m]=(load[m]||0)+n);
+      t.s.forEach(m=>load[m]=(load[m]||0)+n*.5);
+    });
+  });
+  return { load, last };
+}
+/* 0..1 para el mapa: 16 series semanales (zona alta de hipertrofia) es el tope. */
+function loadLevels(load){ const o={}; for(const k in load) o[k]=Math.min(1, load[k]/16); return o; }
+function anatomyPair(level, opts={}){
+  return `<div class="anat-pair">
+    <figure>${anatomySVG("front", level, opts)}<figcaption>Frente</figcaption></figure>
+    <figure>${anatomySVG("back", level, opts)}<figcaption>Espalda</figcaption></figure>
+  </div>`;
+}
+
+let muscleMapSel = null;
+let muscleMapView = "map";
+function renderMuscleMap(){
+  const el = document.getElementById("chartMuscle");
+  if(!el) return;
+  const meta = document.getElementById("chartMuscleMeta");
+  const seg = `<div class="mm-seg" role="tablist">
+      <button role="tab" aria-selected="${muscleMapView==='map'}" data-action="mm-view" data-id="map">Mapa</button>
+      <button role="tab" aria-selected="${muscleMapView==='donut'}" data-action="mm-view" data-id="donut">Grupos</button></div>`;
+  if(muscleMapView === "donut"){
+    if(meta) meta.textContent = "Series por grupo muscular (30 días)";
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+    const muscleCount = {};
+    state.workouts.filter(w=>new Date(w.date+"T00:00:00")>=cutoff).forEach(w=>{
+      w.exercises.forEach(we=>{
+        const ex = state.exercises.find(e=>e.id===we.exerciseId);
+        const m = ex ? ex.muscle : "Otro";
+        muscleCount[m] = (muscleCount[m]||0) + we.sets.filter(s=>s.done).length;
+      });
+    });
+    const segments = Object.keys(muscleCount).map(m=>({label:m, value:muscleCount[m], color: muscleColor(m)}));
+    el.innerHTML = seg + renderDonutChart(segments, "ms");
+    return;
+  }
+  if(meta) meta.textContent = "Series por músculo — últimos 7 días · toca un músculo";
+  const { load, last } = muscleLoad(7);
+  const color = PALETTE.chartTo || "#22e8ff";
+  const fmt = v => fmtNum(Math.round(v*10)/10);
+  let info;
+  if(muscleMapSel){
+    const v = load[muscleMapSel] || 0;
+    const l = last[muscleMapSel];
+    const ago = l ? Math.round((Date.now()-l.getTime())/864e5) : null;
+    const zone = v >= 10 ? "Zona óptima" : v >= 4 ? "Mantenimiento" : v > 0 ? "Por debajo" : "Sin estímulo";
+    info = `<div class="mm-info"><b>${escapeHtml(muscleMapSel)}</b>
+      <div class="mm-stats"><span><i>${fmt(v)}</i>series</span><span><i>${ago===null?"—":ago===0?"hoy":ago+"d"}</i>${ago===null?"sin registro":"último entreno"}</span><span><i class="mm-zone">${zone}</i>10–20 / semana</span></div></div>`;
+  } else {
+    const top = ANAT_MUSCLES.filter(m=>load[m]).sort((a,b)=>load[b]-load[a]).slice(0,4);
+    info = `<div class="mm-info">${top.length
+      ? `<div class="mm-top">${top.map(m=>`<button data-action="mm-pick" data-id="${m}"><span>${escapeHtml(m)}</span><i>${fmt(load[m])}</i></button>`).join("")}</div>`
+      : `<span class="mm-empty">Entrena esta semana para encender el mapa.</span>`}</div>`;
+  }
+  const big = ["Pectorales","Dorsales","Deltoides","Cuádriceps","Isquiotibiales","Glúteos","Bíceps","Tríceps","Abdominales","Gemelos"];
+  const missing = state.workouts.length ? big.filter(m=>!load[m]) : [];
+  const falta = missing.length ? `<div class="mm-missing"><span>Te falta esta semana</span>${missing.map(m=>{
+      const l = last[m]; const ago = l ? Math.round((Date.now()-l.getTime())/864e5) : null;
+      return `<button data-action="mm-pick" data-id="${m}">${escapeHtml(m)}${ago!==null?` <i>${ago}d</i>`:""}</button>`;
+    }).join("")}</div>` : "";
+  el.innerHTML = seg + `<div class="mm-body">${anatomyPair(loadLevels(load), { tap:true, sel:muscleMapSel, color })}
+    <div class="mm-legend"><span>0</span><i style="background:linear-gradient(90deg,${anatHeat(.05,color)},${anatHeat(.5,color)},${anatHeat(1,color)})"></i><span>16+ series</span></div>
+    ${info}${falta}</div>`;
+}
+
+/* Editor de músculos del modal: tocar un músculo lo pasa de nada → principal →
+   secundario → nada. */
+let exTargetsDraft = null, exTargetsTouched = false;
+function renderExTargets(){
+  const el = document.getElementById("exTargets");
+  if(!el || !exTargetsDraft) return;
+  const lv = {}; exTargetsDraft.s.forEach(m=>lv[m]=.45); exTargetsDraft.p.forEach(m=>lv[m]=1);
+  const chip = (m,k) => `<span class="tg-chip ${k}">${escapeHtml(m)}</span>`;
+  el.innerHTML = anatomyPair(lv, { tap:true, color:PALETTE.chartTo || "#22e8ff" }) +
+    `<div class="tg-list">${exTargetsDraft.p.map(m=>chip(m,"p")).join("")}${exTargetsDraft.s.map(m=>chip(m,"s")).join("")}
+     ${!exTargetsDraft.p.length && !exTargetsDraft.s.length ? `<span class="tg-hint">Toca los músculos que trabaja</span>` : ""}</div>
+     <div class="tg-legend"><span><i class="p"></i>Principal</span><span><i class="s"></i>Secundario</span><span class="tg-hint">Toca para cambiar</span></div>`;
+}
+function cycleExTarget(m){
+  const d = exTargetsDraft; if(!d) return;
+  exTargetsTouched = true;
+  if(d.p.includes(m)){ d.p = d.p.filter(x=>x!==m); d.s.push(m); }
+  else if(d.s.includes(m)){ d.s = d.s.filter(x=>x!==m); }
+  else d.p.push(m);
+  renderExTargets();
+}
+
+/* Sobrecarga progresiva: a partir de la mejor serie de la última vez propone
+   el siguiente paso — una repetición más, o +2,5 kg al llegar a 12. */
+function progressionHint(prevSets){
+  if(!prevSets || !prevSets.length) return "";
+  const top = prevSets.reduce((a,b)=> (b.weight>a.weight || (b.weight===a.weight && b.reps>a.reps)) ? b : a);
+  if(!top.weight || !top.reps) return "";
+  const next = top.reps >= 12 ? { w: top.weight + 2.5, r: Math.max(6, top.reps - 4) } : { w: top.weight, r: top.reps + 1 };
+  return `<div class="se-next">${ICONS.up}<span>Hoy prueba <b>${fmtNum(next.w)} kg × ${next.r}</b></span></div>`;
 }
 
 /* PENDIENTE DE APROBAR — todavía no está enchufado en ninguna pantalla.
@@ -3156,19 +3481,7 @@ function renderDashboard(){
     heroValue: days.reduce((a,d)=>a+d.value,0), heroLabel:"en los últimos 7 días"
   });
 
-  // muscle distribution (30 days)
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
-  const muscleCount = {};
-  state.workouts.filter(w=>new Date(w.date+"T00:00:00")>=cutoff).forEach(w=>{
-    w.exercises.forEach(we=>{
-      const ex = state.exercises.find(e=>e.id===we.exerciseId);
-      const m = ex ? ex.muscle : "Otro";
-      const doneSets = we.sets.filter(s=>s.done).length;
-      muscleCount[m] = (muscleCount[m]||0) + doneSets;
-    });
-  });
-  const segments = Object.keys(muscleCount).map(m=>({label:m, value:muscleCount[m], color: muscleColor(m)}));
-  document.getElementById("chartMuscle").innerHTML = renderDonutChart(segments, "ms");
+  renderMuscleMap();
 
   // suggestion: routine not done in longest time, or first routine
   const suggestionEl = document.getElementById("dashSuggestion");
@@ -3635,7 +3948,52 @@ function moveRoutine(id, delta){
   renderRoutinesView();
 }
 
+
+/* Sugerencia según el perfil: tren superior para hombres, tren inferior para
+   mujeres. Es solo una propuesta: se descarta con un toque y no limita nada. */
+const ROUTINE_SUGGEST = {
+  hombre: { name:"Tren superior", why:"Pecho, espalda, hombros y brazos en una sola sesión.",
+            ex:["Press de banca","Jalón al pecho","Press militar","Remo con barra","Elevaciones laterales","Curl de bíceps","Extensión de tríceps"] },
+  mujer:  { name:"Tren inferior", why:"Glúteos, cuádriceps e isquios: la base de la fuerza.",
+            ex:["Sentadilla","Hip thrust","Peso muerto rumano","Peso muerto","Zancadas","Prensa de piernas","Curl femoral","Elevación de talones"] }
+};
+function routineSuggestion(){
+  const sg = ROUTINE_SUGGEST[state.profile.gender];
+  if(!sg || state.ui.routineSuggestOff) return null;
+  if(state.routines.some(r=>(r.name||"").trim().toLowerCase() === sg.name.toLowerCase())) return null;
+  const ids = sg.ex.map(n=>state.exercises.find(e=>e.name.toLowerCase()===n.toLowerCase())).filter(Boolean).slice(0,6);
+  return ids.length >= 3 ? { ...sg, list:ids } : null;
+}
+function renderRoutineSuggest(){
+  const el = document.getElementById("routineSuggest");
+  if(!el) return;
+  const sg = routineSuggestion();
+  if(!sg){ el.innerHTML = ""; return; }
+  const lv = {}; sg.list.forEach(e=>{ const t = exerciseTargets(e); t.s.forEach(m=>lv[m]=Math.max(lv[m]||0,.45)); t.p.forEach(m=>lv[m]=1); });
+  el.innerHTML = `<div class="card rs-card">
+    <div class="rs-map">${anatomyPair(lv, { color:PALETTE.chartTo || "#22e8ff" })}</div>
+    <div class="rs-body">
+      <div class="eyebrow">Recomendada para ti</div>
+      <h3>${escapeHtml(sg.name)}</h3>
+      <p>${escapeHtml(sg.why)}</p>
+      <div class="rs-ex">${sg.list.map(e=>`<span>${escapeHtml(e.name)}</span>`).join("")}</div>
+      <div class="rs-actions">
+        <button class="btn btn-primary btn-sm" data-action="routine-suggest-create">Crear esta rutina</button>
+        <button class="btn btn-ghost btn-sm" data-action="routine-suggest-off">Ahora no</button>
+      </div>
+      <small>Puedes armar tus rutinas como quieras; esto es solo un punto de partida.</small>
+    </div></div>`;
+}
+function createSuggestedRoutine(){
+  const sg = routineSuggestion(); if(!sg) return;
+  openRoutineModal(null);
+  document.getElementById("routineName").value = sg.name;
+  routineBuilderExercises = sg.list.map(e=>({ exerciseId:e.id, sets:[{reps:10,weight:0},{reps:10,weight:0},{reps:10,weight:0}] }));
+  renderRoutineBuilderList();
+}
+
 function renderRoutinesView(){
+  renderRoutineSuggest();
   const grid = document.getElementById("routineGrid");
   if(!state.routines.length){
     grid.innerHTML = emptyState(ICONS.layers, "Sin rutinas", "Crea tu primera rutina para empezar a entrenar.");
@@ -3699,6 +4057,15 @@ function openExerciseModal(exerciseId){
     document.getElementById("exType").value = "Fuerza";
     document.getElementById("exEquip").value = "";
   }
+  const exNow = exerciseId ? state.exercises.find(e=>e.id===exerciseId) : null;
+  exTargetsTouched = !!(exNow && exNow.targets);
+  exTargetsDraft = exNow ? exerciseTargets(exNow) : inferTargets("", MUSCLES[0]);
+  renderExTargets();
+  const reinfer = ()=>{ if(exTargetsTouched) return;
+    exTargetsDraft = inferTargets(document.getElementById("exName").value, document.getElementById("exMuscle").value);
+    renderExTargets(); };
+  document.getElementById("exName").oninput = reinfer;
+  document.getElementById("exMuscle").onchange = reinfer;
   openModal("modalExercise");
   setTimeout(()=>document.getElementById("exName").focus(), 50);
 }
@@ -3711,9 +4078,12 @@ function saveExerciseFromModal(){
   const equipment = document.getElementById("exEquip").value.trim();
   if(editingExerciseId){
     const ex = state.exercises.find(e=>e.id===editingExerciseId);
-    if(ex){ ex.name=name; ex.muscle=muscle; ex.type=type; ex.equipment=equipment; }
+    if(ex){ ex.name=name; ex.muscle=muscle; ex.type=type; ex.equipment=equipment;
+      if(exTargetsTouched) ex.targets = { p:[...exTargetsDraft.p], s:[...exTargetsDraft.s] }; }
   } else {
-    state.exercises.push({ id:uid(), name, muscle, type, equipment, custom:true });
+    const nex = { id:uid(), name, muscle, type, equipment, custom:true };
+    if(exTargetsTouched) nex.targets = { p:[...exTargetsDraft.p], s:[...exTargetsDraft.s] };
+    state.exercises.push(nex);
   }
   saveState();
   closeModal();
@@ -4027,6 +4397,7 @@ function renderSessionView(){
           <div class="prev">${se.cardio
             ? "Se mide en tiempo"
             : (se.prevBest ? "Mejor marca · "+se.prevBest.weight+" kg × "+se.prevBest.reps : "Sin historial previo")}</div>
+          ${se.cardio ? "" : progressionHint(prevSets)}
           ${mover}
         </div>`;
       if(se.cardio) return renderCardioBlock(se, exIdx, head);
@@ -4909,7 +5280,7 @@ function renderOnboarding(){
     body.innerHTML = `
       <div class="ob-eyebrow">Paso 2 de ${total}</div>
       <h2 class="ob-title">¿Con qué te identificas?</h2>
-      <p class="ob-sub">Lo usamos solo para calcular tu metabolismo basal: la fórmula cambia según el sexo biológico. Si prefieres no decirlo usamos el promedio de ambas.</p>
+      <p class="ob-sub">Lo usamos para calcular tu metabolismo basal (la fórmula cambia según el sexo biológico) y para la figura de tu mapa muscular. Si prefieres no decirlo usamos el promedio de ambas.</p>
       <div class="ob-opts">${opts.map(([v,l])=>`
         <button class="ob-opt ${obDraft.gender===v?"on":""}" data-action="ob-gender" data-value="${v}">
           <b style="margin:0;">${l}</b></button>`).join("")}</div>`;
@@ -5742,6 +6113,12 @@ document.addEventListener("click", function(e){
   switch(action){
     case "open-exercise-modal": openExerciseModal(null); break;
     case "save-exercise": saveExerciseFromModal(); break;
+    case "mm-view": muscleMapView = id; renderMuscleMap(); break;
+    case "mm-pick": muscleMapSel = muscleMapSel===id ? null : id; renderMuscleMap(); break;
+    case "anat-pick":
+      if(actionEl.closest("#exTargets")) cycleExTarget(id);
+      else { muscleMapSel = muscleMapSel===id ? null : id; renderMuscleMap(); }
+      break;
 
     case "card-menu": {
       const kind = actionEl.getAttribute("data-kind");
@@ -5753,6 +6130,8 @@ document.addEventListener("click", function(e){
     }
 
     case "open-routine-modal": openRoutineModal(null); break;
+    case "routine-suggest-create": createSuggestedRoutine(); break;
+    case "routine-suggest-off": state.ui.routineSuggestOff = true; saveState(); renderRoutineSuggest(); break;
     case "save-routine": saveRoutineFromModal(); break;
     case "start-routine": startRoutine(id); break;
     case "toggle-exercise-picker":

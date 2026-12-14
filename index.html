@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#060a10;
@@ -373,8 +373,8 @@ a{color:inherit;}
 
 /* Coach (IA): burbuja y chat */
 .coach-bubble{position:fixed;right:20px;bottom:24px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;
-  background:radial-gradient(circle at 32% 28%,#b9f7ff 0%,#22e8ff 34%,#1677c9 78%,#0b3d6b 100%);
-  box-shadow:0 0 0 1px rgba(190,250,255,.55) inset,0 10px 26px -8px rgba(34,232,255,.75),0 0 0 6px rgba(34,232,255,.08);
+  background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--cyan) 35%,#fff) 0%,var(--cyan) 34%,color-mix(in srgb,var(--blue) 80%,#000) 78%,color-mix(in srgb,var(--blue) 35%,#000) 100%);
+  box-shadow:0 0 0 1px rgba(190,250,255,.55) inset,0 10px 26px -8px var(--cyan-dim),0 0 0 6px color-mix(in srgb,var(--cyan) 8%,transparent);
   color:#04151d;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
 .coach-bubble:hover{transform:translateY(-2px) scale(1.04);}
 .coach-bubble:active{transform:scale(.94);}
@@ -1460,6 +1460,53 @@ body.zoomed .anat-lit{animation:none;}
   #pageSub{display:none;}
   #resumeSessionTxt{display:none;}
 }
+/* ===== Rediseño aprobado: tipografía, menú flotante, filas, luz ===== */
+:root{--fd:'Sora','Space Grotesk',sans-serif;}
+h1,h2,h3,h4,.brand-name,.kpi .kpi-val,.topbar-title,.view-title{font-family:var(--fd)!important;letter-spacing:-.01em!important;}
+body{font-feature-settings:"tnum" 1,"cv11" 1;}
+.section-head h2{font-size:28px!important;font-weight:700;}
+.eyebrow{letter-spacing:.16em!important;font-size:10.5px!important;opacity:.9}
+/* luz desde arriba-izquierda en tarjetas: brillo + filo superior, sin desenfoques */
+.card,.ex-card{background:
+  radial-gradient(120% 80% at 0% 0%, color-mix(in srgb,var(--cyan) 9%,transparent), transparent 55%),
+  linear-gradient(180deg, var(--surf-1), var(--surf-2))!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--cyan) 16%,transparent), 0 14px 30px -22px rgba(0,0,0,.9)!important;}
+@media (max-width:900px){
+  .chip-select{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;mask-image:linear-gradient(90deg,#000 85%,transparent);}
+  .chip-select::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:7px 14px!important;font-size:14px!important;}
+  .section-head .btn-primary{width:46px;height:46px;padding:0!important;border-radius:15px!important;font-size:0!important;justify-content:center;}
+  .section-head .btn-primary svg{width:22px;height:22px;margin:0!important;}
+  .section-head{flex-wrap:nowrap!important;align-items:center!important;}
+  .ex-grid{grid-template-columns:1fr!important;gap:10px!important;}
+  .ex-card{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto auto;column-gap:14px;row-gap:2px;padding:12px 14px!important;align-items:center;}
+  .ex-card:hover{transform:none!important;}
+  .ex-card .ex-top{display:contents!important;}
+  .ex-card .ex-icon{grid-row:1/4;grid-column:1;}
+  .ex-card .ex-top > :not(.ex-icon){grid-column:3;grid-row:1;}
+  .ex-card h4{grid-column:2;grid-row:1;margin:0!important;font-size:16px!important;}
+  .ex-card .ex-meta{grid-column:2;grid-row:2;margin:0!important;}
+  .ex-card .ex-foot{grid-column:2/4;grid-row:3;margin:4px 0 0!important;padding-top:0!important;border:0!important;font-size:12.5px;}
+  .bottom-nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:22px!important;
+    border:1px solid var(--border)!important;background:var(--bg)!important;
+    box-shadow:inset 0 1px 0 rgba(170,240,255,.1),0 18px 40px -12px rgba(0,0,0,.9)!important;padding:6px!important;}
+  .bn-item{position:relative;outline:none!important;border-radius:16px;flex:1;}
+  .bn-item.active{background:radial-gradient(70% 90% at 50% 0%, color-mix(in srgb,var(--cyan) 22%,transparent), color-mix(in srgb,var(--cyan) 5%,transparent) 70%);}
+  .bn-item.active::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--cyan);box-shadow:0 2px 10px var(--cyan);}
+  .bn-item:focus{outline:none!important;box-shadow:none!important;}
+  .coach-bubble{bottom:calc(var(--bottomnav-h) + 34px)!important;}
+}
+@media (max-width:900px){
+  .bottom-nav{background:var(--bg)!important;backdrop-filter:none!important;}
+  .kpi{display:grid!important;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:14px!important;min-height:0!important;}
+  .kpi .kpi-icon{grid-row:1/3;margin:0!important;width:40px!important;height:40px!important;}
+  .kpi .kpi-val{font-size:24px!important;line-height:1;}
+  .kpi .kpi-label{margin:2px 0 0!important;font-size:12px!important;line-height:1.2;}
+}
+
+.section-head .btn-primary{gap:0!important;}
+/* Ningún emblema se sale de su chapa: el glifo se recorta al cristal. */
+.glass-glyph{clip-path:inset(0 round 25.5%);}
 </style>
 </head>
 <body>
@@ -1762,11 +1809,7 @@ body.zoomed .anat-lit{animation:none;}
           <div id="healthPanel"></div>
         </div>
 
-        <div class="card" style="margin-top:16px;">
-          <h3 style="font-size:15px;margin-bottom:4px;">Apariencia</h3>
-          <div class="section-sub" style="margin-bottom:13px;">Elige la paleta de toda la app. Cambia colores, gráficos e iconos, no solo esta pantalla.</div>
-          <div class="theme-grid" id="themeGrid"></div>
-        </div>
+        
 
         <div class="card weigh-notice hidden" id="recoveryNotice" style="margin-top:16px;">
           <div class="wn-ico glass" style="--s:44px"></div>
@@ -1979,12 +2022,12 @@ body.zoomed .anat-lit{animation:none;}
       <div id="avPreview"></div>
       <div class="av-preview-txt">
         <b id="avPreviewName">Atleta</b>
-        <span>Elige un emblema, cambia su color o sube tu propia foto.</span>
+        <span>Elige un emblema y su color: ese color tiñe toda la app.</span>
       </div>
     </div>
     <div class="av-section-label">Emblemas</div>
     <div class="av-grid" id="avGrid"></div>
-    <div class="av-section-label">Color</div>
+    <div class="av-section-label">Color · apariencia de la app</div>
     <div class="av-tones" id="avTones"></div>
     <div class="av-section-label">Tu propia foto</div>
     <div class="av-upload-row">
@@ -2084,7 +2127,50 @@ const THEMES = {
 const THEME_LIST = Object.keys(THEMES);
 let PALETTE = THEMES.neon;
 
+/* La apariencia de la app sale del color del emblema: el tono elegido es el
+   acento principal y sus dos compañeros se sacan girando el matiz, igual que
+   cian/azul/verde en el tema de fábrica. */
+const TONE_VARS = ["--bg","--bg2","--panel","--panel-2","--border","--border-strong","--cyan","--cyan-dim","--blue","--blue-dim",
+  "--green","--green-dim","--mint","--text-dim","--text-faint","--surf-1","--surf-2","--surf-3","--grid-line"];
+function hslHex(h,s,l){
+  h=((h%360)+360)%360; s=Math.max(0,Math.min(1,s)); l=Math.max(0,Math.min(1,l));
+  const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l);
+  const f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,"0");
+  return "#"+f(0)+f(8)+f(4);
+}
+function rgba(hex,a){ const v=hex.replace("#",""); return `rgba(${parseInt(v.slice(0,2),16)},${parseInt(v.slice(2,4),16)},${parseInt(v.slice(4,6),16)},${a})`; }
+function toneTheme(tone){
+  const main = (AVATAR_TONES[tone]||AVATAR_TONES.cyan)[1];
+  const [h,sa,l] = hexToHsl(main);
+  const s = Math.max(sa,.35);
+  const c1 = main, c2 = hslHex(h+30, s, Math.min(l,.62)), c3 = hslHex(h-38, s, Math.max(l,.55));
+  const lite = (hh,dl)=>hslHex(hh, s, Math.min(.86,l+dl));
+  const bgS = Math.min(.55,s*.5);
+  const vars = {
+    "--bg":hslHex(h,bgS,.03), "--bg2":hslHex(h,bgS,.05), "--panel":hslHex(h,bgS*.9,.075), "--panel-2":hslHex(h,bgS*.9,.095),
+    "--border":rgba(lite(h,.15),.17), "--border-strong":rgba(lite(h,.15),.36),
+    "--cyan":c1, "--cyan-dim":rgba(c1,.45), "--blue":c2, "--blue-dim":rgba(c2,.45), "--green":c3, "--green-dim":rgba(c3,.45),
+    "--mint":lite(h-38,.2), "--text-dim":hslHex(h,.25,.8), "--text-faint":hslHex(h,.18,.62),
+    "--surf-1":rgba(hslHex(h,bgS,.11),.95), "--surf-2":rgba(hslHex(h,bgS,.055),.96), "--surf-3":rgba(hslHex(h,bgS,.085),.95),
+    "--grid-line":rgba(c2,.09)
+  };
+  const pal = { name:tone, tag:"", dots:[c1,c2,c3], chartFrom:c2, chartTo:c1, line:c3, area:c1, surface:vars["--panel"],
+    cards:[c1,c2,c3],
+    muscles:{ "Pecho":c1,"Espalda":c2,"Piernas":c3,"Hombros":lite(h,.12),"Brazos":lite(h-38,.12),"Core":lite(h+30,.12),"Cardio":lite(h,.25) } };
+  return { vars, pal };
+}
+function currentTone(){ const av = state && state.profile && state.profile.avatar; return (av && av.tone) || "cyan"; }
 function applyTheme(id){
+  const st = document.body.style;
+  TONE_VARS.forEach(v=>st.removeProperty(v));
+  if(id === "tone" && currentTone() !== "cyan"){
+    const t = toneTheme(currentTone());
+    PALETTE = t.pal;
+    document.body.dataset.theme = "tone";
+    Object.entries(t.vars).forEach(([k,v])=>st.setProperty(k,v));
+    return;
+  }
+  if(id === "tone") id = "neon";
   PALETTE = THEMES[id] || THEMES.neon;
   document.body.dataset.theme = THEMES[id] ? id : "neon";
 }
@@ -3207,7 +3293,7 @@ function loadState(){
     if(!Array.isArray(parsed.profile.weightLog)) parsed.profile.weightLog = [];
     parsed.profile.weightLog.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     if(parsed.profile.weighInSnooze === undefined) parsed.profile.weighInSnooze = null;
-    if(!THEMES[parsed.profile.theme]) parsed.profile.theme = "neon";
+    if(!THEMES[parsed.profile.theme] && parsed.profile.theme !== "tone") parsed.profile.theme = "neon";
     if(parsed.profile.onboarded === undefined) parsed.profile.onboarded = !!(parsed.profile.height && parsed.profile.age);
     parsed.workouts = Array.isArray(parsed.workouts) ? parsed.workouts : [];
     parsed.achievements = parsed.achievements && typeof parsed.achievements==="object" ? parsed.achievements : {};
@@ -3239,7 +3325,7 @@ function migrateState(st){
   if(!Array.isArray(st.profile.weightLog)) st.profile.weightLog = [];
   st.profile.weightLog.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   if(st.profile.weighInSnooze === undefined) st.profile.weighInSnooze = null;
-  if(!THEMES[st.profile.theme]) st.profile.theme = "neon";
+  if(!THEMES[st.profile.theme] && st.profile.theme !== "tone") st.profile.theme = "neon";
   if(st.profile.onboarded === undefined) st.profile.onboarded = !!(st.profile.height && st.profile.age);
   st.workouts = Array.isArray(st.workouts) ? st.workouts : [];
   st.achievements = st.achievements && typeof st.achievements==="object" ? st.achievements : {};
@@ -6611,7 +6697,10 @@ document.addEventListener("click", function(e){
 
     case "open-avatar-modal": openAvatarModal(); break;
     case "set-avatar-emblem": setAvatar({ type:"emblem", id: actionEl.dataset.emblem, picked:true }); break;
-    case "set-avatar-tone": setAvatar({ tone: actionEl.dataset.tone }); break;
+    case "set-avatar-tone":
+      state.profile.theme = "tone";
+      setAvatar({ tone: actionEl.dataset.tone });
+      applyTheme("tone"); glassAnclas = null; renderRoute(); renderAvatarModal(); break;
     case "use-initials": setAvatar({ type:"initials" }); break;
     case "pick-avatar-photo": document.getElementById("avatarFileInput").click(); break;
 

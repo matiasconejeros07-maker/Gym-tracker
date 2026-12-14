@@ -859,6 +859,45 @@ body.zoomed .anat-lit{animation:none;}
   }
 }
 
+/* ---- Inicio: latido → marca → eslogan, con barra de progreso ---- */
+.sp-ecg{position:absolute;left:0;right:0;top:45%;height:120px;transform:translateY(-50%);z-index:1;pointer-events:none;opacity:0}
+.sp-ecg svg{width:100%;height:100%;display:block;overflow:visible}
+.sp-ecg .ln{fill:none;stroke:url(#ecgG);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200}
+.sp-ecg .hd{fill:none;stroke:#eafffb;stroke-width:5;stroke-linecap:round;stroke-dasharray:14 1200;stroke-dashoffset:14}
+#splash.ready .sp-ecg{animation:ecgShow 1.5s ease both}
+#splash.ready .sp-ecg .ln{animation:ecgDraw 1s cubic-bezier(.5,.1,.3,1) .1s both}
+#splash.ready .sp-ecg .hd{animation:ecgHead 1s cubic-bezier(.5,.1,.3,1) .1s both}
+@keyframes ecgShow{0%{opacity:0}8%{opacity:1}52%{opacity:1}70%{opacity:0}100%{opacity:0}}
+@keyframes ecgDraw{to{stroke-dashoffset:0}}
+@keyframes ecgHead{to{stroke-dashoffset:-1186}}
+/* la marca entra justo cuando el latido pasa por el centro */
+#splash.ready .splash-mark{animation:markRise .72s cubic-bezier(.2,.9,.28,1) .8s both, markForce 1.28s cubic-bezier(.36,.06,.24,1) 1.55s both!important}
+#splash.ready .sp-base img{animation:markWipe .9s cubic-bezier(.24,.7,.22,1) .85s both!important}
+#splash.ready .sp-base{animation:markBloom 1.2s cubic-bezier(.3,.8,.3,1) 1.6s both!important}
+#splash.ready .sp-pool{animation:poolPulse 2.1s cubic-bezier(.3,.7,.3,1) 1.1s both!important}
+#splash.ready .splash-word{animation:wordUp .5s cubic-bezier(.2,.85,.25,1) 2.25s both!important}
+.splash-tag{font-size:0!important;opacity:1!important;animation:none!important;margin-top:16px;line-height:1.35;text-align:center}
+.splash-tag .l1,.splash-tag .l2{display:block;font-size:15px;font-weight:600;color:#b9cfdd;letter-spacing:.01em}
+.splash-tag .l2{font:700 21px Sora,sans-serif;letter-spacing:-.01em;margin-top:2px;
+  background:linear-gradient(90deg,#22e8ff,#2bffa8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-tag .w{display:inline-block;opacity:0;margin:0 .14em}
+#splash.ready .splash-tag .w{animation:wordUp .45s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(2.55s + var(--i)*.09s)}
+.splash-tag .ul{display:block;height:2px;margin:8px auto 0;width:150px;border-radius:2px;background:linear-gradient(90deg,transparent,#2bffa8,transparent);transform:scaleX(0)}
+#splash.ready .splash-tag .ul{animation:ulSweep .6s cubic-bezier(.3,.8,.3,1) 3.25s both}
+@keyframes ulSweep{to{transform:scaleX(1)}}
+.sp-bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);width:120px;height:3px;margin-left:-60px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;z-index:3}
+.sp-bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#3f8dff,#22e8ff,#2bffa8)}
+#splash.ready .sp-bar i{animation:barFill 3.5s cubic-bezier(.4,.1,.3,1) both}
+@keyframes barFill{to{transform:scaleX(1)}}
+#splash.ready .splash-skip{animation:wordUp .42s ease 3.3s both!important}
+.splash-tag .l2{background:none;color:inherit}
+.splash-tag .l2 .w{background:linear-gradient(90deg,#22e8ff,#2bffa8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+@media (prefers-reduced-motion:reduce){
+  .sp-ecg{display:none;}
+  #splash.ready .splash-tag .w,#splash.ready .splash-tag .ul,#splash.ready .sp-bar i{animation-duration:.01ms!important;animation-delay:0ms!important;}
+}
+
 /* ---------------- onboarding ---------------- */
 #onboard{
   position:fixed;inset:0;z-index:380;display:none;flex-direction:column;
@@ -1524,10 +1563,48 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
     transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;}
   .coach-panel.open{transform:none;}
   body.coach-open .coach-bubble,body.coach-open .bottom-nav{display:none!important;}
+  body.coach-open:not(.kb-open) .coach-panel{top:0!important;bottom:0!important;height:auto!important;}
   body.coach-open:not(.kb-open) .coach-panel form{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
   .cp-msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 }
 .coach-panel input:focus{outline:none;border-color:color-mix(in srgb,var(--cyan) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 14%,transparent);}
+
+/* ---- Perfil: cabecera de atleta y menú agrupado ---- */
+.profile-hero{flex-direction:column!important;align-items:center!important;text-align:center;gap:10px!important;padding:24px 18px 18px!important;
+  background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--cyan) 16%,transparent),transparent 60%),linear-gradient(180deg,var(--surf-1),var(--surf-2))!important;}
+.profile-hero > div{min-width:0!important;width:100%;}
+.profile-hero .avatar-shell .glass{--s:92px!important;}
+.profile-hero h2{font-size:26px!important;}
+.profile-hero .progress-bar{margin:12px auto 0;max-width:320px;}
+.profile-hero .stat-strip{display:grid!important;grid-template-columns:repeat(4,1fr);width:100%;border-top:1px solid var(--border);padding-top:14px;margin-top:4px;gap:0!important;}
+.profile-hero .stat-strip .s-item{text-align:center;padding:0 4px;}
+.profile-hero .stat-strip .s-item + .s-item{border-left:1px solid var(--border);}
+.pf-g{margin-top:22px;}
+.pf-gl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint);margin:0 6px 8px;}
+.pf-list{border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--surf-1),var(--surf-2));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--cyan) 14%,transparent),0 0 0 1px var(--border);}
+.pf-row{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;position:relative;background:none;border:0;color:var(--text);text-align:left;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s;}
+.pf-row:active{background:color-mix(in srgb,var(--cyan) 7%,transparent);}
+.pf-row + .pf-row::before{content:"";position:absolute;left:63px;right:0;top:0;height:1px;background:var(--border);}
+.pf-ico svg{width:46%!important;height:46%!important;color:#04151d;position:relative;z-index:1;}
+.pf-t{flex:1;min-width:0;}
+.pf-t b{display:block;font-size:15.5px;font-weight:600;}
+.pf-t small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);margin-top:1px;}
+.pf-v{font-size:14px;color:var(--text-dim);font-weight:600;white-space:nowrap;}
+.pf-ch{width:8px;height:8px;border-right:2px solid var(--text-faint);border-top:2px solid var(--text-faint);transform:rotate(45deg);margin:0 4px 0 2px;flex:none;}
+.pf-tg{width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s;}
+.pf-tg::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 6px rgba(0,0,0,.35);}
+.pf-tg.on{background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 12px -2px var(--cyan);}
+.pf-tg.on::after{transform:translateX(18px);}
+.pf-sw{display:inline-flex;gap:5px;vertical-align:middle;}.pf-sw i{width:15px;height:15px;border-radius:5px;display:block;}
+.pf-warn{width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger);flex:none;}
+.pf-danger .pf-t b{color:#ff7d94;}
+.pf-lv{display:inline-flex;margin-top:8px;padding:5px 13px;border-radius:999px;background:color-mix(in srgb,var(--cyan) 13%,transparent);color:var(--cyan);font-weight:700;font-size:13px;}
+.profile-hero #profileXpTxt{font-size:12px!important;color:var(--text-faint)!important;}
+.profile-hero .stat-strip em{display:none;}
+.profile-hero .stat-strip b{font-family:var(--fd,inherit);font-size:22px;}
+#pfBody > .card{margin:0!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;}
+#pfBody > .card > h3:first-child{display:none;}
 </style>
 </head>
 <body>
@@ -1538,14 +1615,16 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
     <div class="sp-orb o2"></div>
     <div class="sp-pool"></div>
   </div>
+  <div class="sp-ecg" aria-hidden="true"><svg viewBox="0 0 390 120" preserveAspectRatio="none"><defs><linearGradient id="ecgG" x1="0" x2="1"><stop offset="0" stop-color="#3f8dff" stop-opacity="0"/><stop offset=".35" stop-color="#22e8ff"/><stop offset=".7" stop-color="#2bffa8"/><stop offset="1" stop-color="#2bffa8" stop-opacity="0"/></linearGradient></defs><path class="ln" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/><path class="hd" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/></svg></div>
   <div class="splash-stage">
     <div class="splash-mark">
       <div class="sp-layer sp-base"><img src="mark.webp" alt="APULSO" width="560" height="420"></div>
     </div>
     <div class="splash-word"><img src="word.webp" alt="" width="480" height="44"></div>
-    <div class="splash-tag">Mide tu progreso y verás los resultados</div>
+    <div class="splash-tag" aria-label="Mide tu progreso y verás los resultados"><span class="l1"><span class="w" style="--i:0">Mide</span><span class="w" style="--i:1">tu</span><span class="w" style="--i:2">progreso</span></span><span class="l2"><span class="w" style="--i:3">y</span><span class="w" style="--i:4">verás</span><span class="w" style="--i:5">los</span><span class="w" style="--i:6">resultados</span></span><span class="ul"></span></div>
   </div>
   <div class="sp-vignette" aria-hidden="true"></div>
+  <div class="sp-bar" aria-hidden="true"><i></i></div>
   <button class="splash-skip" data-action="skip-splash">Entrar</button>
 </div>
 
@@ -1779,8 +1858,8 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
         <div class="card profile-hero">
           <button class="avatar-shell" id="profileAvatarShell" data-action="open-avatar-modal" aria-label="Cambiar foto de perfil"></button>
           <div style="flex:1;min-width:200px;">
-            <div class="eyebrow" style="margin-bottom:2px;">Atleta</div>
             <h2 id="profileName" style="font-size:20px;">—</h2>
+            <div class="pf-lv" id="profileLevel"></div>
             <div class="progress-bar"><div id="profileXpBar" style="width:0%"></div></div>
             <div class="chart-meta" id="profileXpTxt" style="margin-top:6px;"></div>
           </div>
@@ -1798,8 +1877,9 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
           </div>
         </div>
 
-        <div class="grid grid-2" style="margin-top:16px;">
-          <div class="card">
+        <div id="pfMenu"></div>
+        <div id="pfStore" hidden>
+          <div class="card" data-pf="ajustes">
             <h3 style="font-size:15px;margin-bottom:12px;">Ajustes</h3>
             <div class="field">
               <label>Nombre</label>
@@ -1816,32 +1896,19 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
             </div>
             <button class="btn" data-action="save-profile" style="width:100%;justify-content:center;margin-top:6px;">Guardar cambios</button>
           </div>
-          <div class="card chart-card">
+          <div class="card chart-card" data-pf="peso">
             <h3>Peso corporal</h3>
             <div class="chart-meta">Una medición por semana — kilos registrados</div>
             <div class="chart-wrap" id="chartBodyweight"></div>
             <div class="chart-meta" id="weighInNext" style="margin-top:10px;margin-bottom:0;"></div>
           </div>
-        </div>
 
-        <div class="card" style="margin-top:16px;">
+        <div class="card" data-pf="salud">
           <h3 style="font-size:15px;margin-bottom:4px;">Salud y energía</h3>
           <div class="section-sub" style="margin-bottom:13px;">Calculado con tus medidas y tu nivel de actividad.</div>
           <div id="healthPanel"></div>
         </div>
-
-        
-
-        <div class="card weigh-notice hidden" id="recoveryNotice" style="margin-top:16px;">
-          <div class="wn-ico glass" style="--s:44px"></div>
-          <div style="min-width:0;">
-            <b id="recoveryTitle">Copia de seguridad</b>
-            <p id="recoveryMsg"></p>
-            <div class="wn-actions" id="recoveryActions"></div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:16px;">
+        <div class="card" data-pf="copia">
           <h3 style="font-size:15px;margin-bottom:4px;">Copia de seguridad</h3>
           <div class="section-sub" style="margin-bottom:12px;">Tus datos viven en este navegador. Exporta un archivo de vez en cuando: es la única copia que sobrevive si borras los datos del sitio o cambias de teléfono.</div>
           <div class="backup-state" id="backupState"></div>
@@ -1851,6 +1918,16 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
           </div>
           <input type="file" id="importFileInput" accept="application/json,.json" class="hidden">
         </div>
+        </div>
+        <div class="card weigh-notice hidden" id="recoveryNotice" style="margin-top:16px;">
+          <div class="wn-ico glass" style="--s:44px"></div>
+          <div style="min-width:0;">
+            <b id="recoveryTitle">Copia de seguridad</b>
+            <p id="recoveryMsg"></p>
+            <div class="wn-actions" id="recoveryActions"></div>
+          </div>
+        </div>
+
 
         <div class="card hidden" id="shareCard" style="margin-top:16px;">
           <h3 style="font-size:15px;margin-bottom:4px;">Compartir mis datos</h3>
@@ -1867,12 +1944,6 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
           <button class="btn btn-primary" data-nav="admin">Abrir panel</button>
         </div>
 
-        <div class="card" style="margin-top:16px;">
-          <h3 style="font-size:15px;margin-bottom:10px;">Datos</h3>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-danger" data-action="reset-data">Reiniciar todo</button>
-          </div>
-        </div>
       </section>
 
     </main>
@@ -2033,6 +2104,15 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
   </div>
 </div>
 
+<div class="modal-overlay" id="modalPf">
+  <div class="modal pf-sheet">
+    <div class="modal-head">
+      <h3 id="pfTitle"></h3>
+      <button class="modal-close" data-action="close-modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="pfBody"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="modalAvatar">
   <div class="modal">
     <div class="modal-head">
@@ -5137,7 +5217,8 @@ function renderProfileView(){
 
   const pct = clamp(stats.xpIntoLevel/stats.xpNeeded, 0, 1)*100;
   document.getElementById("profileXpBar").style.width = pct+"%";
-  document.getElementById("profileXpTxt").textContent = `Nivel ${stats.level} — ${stats.xpIntoLevel}/${stats.xpNeeded} XP para el siguiente nivel`;
+  document.getElementById("profileXpTxt").textContent = `${stats.xpIntoLevel} / ${stats.xpNeeded} XP para el nivel ${stats.level+1}`;
+  document.getElementById("profileLevel").textContent = `Nivel ${stats.level}`;
 
   document.getElementById("profileStats").innerHTML = `
     <div class="s-item"><b style="color:var(--cyan);">${stats.totalWorkouts}</b><span>Entrenos</span></div>
@@ -5167,6 +5248,7 @@ function renderProfileView(){
 
   renderHealthPanel();
   renderThemePicker();
+  renderProfileMenu();
   renderWeighInNotice();
   renderBackupState();
   renderRecoveryNotice();
@@ -5222,7 +5304,7 @@ function saveProfileSettings(){
     weight = num(raw, null);
     if(weight===null || weight<20 || weight>400){
       showToast(ICONS.x, "Peso inválido", "Ingresa un peso entre 20 y 400 kg, o deja el campo vacío.");
-      return;
+      return false;
     }
   }
   const name = document.getElementById("settingName").value.trim();
@@ -5431,7 +5513,7 @@ let splashTimer = null;
 let obStep = 0;
 let obDraft = null;
 
-const SPLASH_MS = 3250;   /* lo que dura la animación completa */
+const SPLASH_MS = 3900;   /* lo que dura la animación completa */
 
 /* La cuenta no empieza hasta que la marca está decodificada: si arrancara con
    la página, en un móvil lento la animación se vería a medias o nada. */
@@ -6301,12 +6383,81 @@ function duplicateRoutine(id){
   showToast(ICONS.check, "Rutina duplicada", copy.name);
 }
 
+
+/* ===================== MENÚ DEL PERFIL ===================== */
+/* Las tarjetas de siempre (ajustes, peso, salud, copia) viven en #pfStore y se
+   abren de una en una en una hoja; así conservan sus ids y su lógica. */
+const PF_ICON = {
+  user:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/>',
+  pal:'<path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.9 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .9-1.8 2-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
+  scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8.5 10a5 5 0 0 1 7 0M12 13l2.4-3"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 20a2 2 0 0 0 4 0"/>',
+  spark:'<path d="M12 3l1.8 5.5L19.5 10l-5.7 1.6L12 17l-1.8-5.4L4.5 10l5.7-1.5Z"/>',
+  down:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+  trash:'<path d="M4 7h16M9 7V5h6v2m3 0-1 13H7L6 7"/>'
+};
+const PF_TITLES = { ajustes:"Nombre y peso de hoy", peso:"Peso corporal", salud:"Salud y energía", copia:"Copia de seguridad" };
+let pfOpen = null;
+function pfRow(o){
+  const ico = `<span class="glass pf-ico" style="--s:36px;${glassToneStyle(o.tone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${PF_ICON[o.icon]}</svg></span>`;
+  const right = o.toggle !== undefined
+    ? `<span class="pf-tg ${o.toggle?'on':''}" aria-hidden="true"></span>`
+    : `${o.value?`<span class="pf-v">${o.value}</span>`:""}<span class="pf-ch" aria-hidden="true"></span>`;
+  return `<button class="pf-row ${o.danger?'pf-danger':''}" data-action="${o.action}" ${o.id?`data-id="${o.id}"`:""} ${o.toggle!==undefined?`role="switch" aria-checked="${!!o.toggle}"`:""}>
+    ${ico}<span class="pf-t"><b>${o.label}</b>${o.sub?`<small>${o.sub}</small>`:""}</span>${right}</button>`;
+}
+function renderProfileMenu(){
+  const el = document.getElementById("pfMenu");
+  if(!el) return;
+  const log = state.profile.weightLog || [], last = log[log.length-1];
+  const m = healthMetrics();
+  const ws = typeof weighInStatus === "function" ? weighInStatus() : null;
+  const exp = state.profile.lastExport;
+  const tone = currentTone(), dots = toneTheme(tone).pal.dots;
+  const g = (label, rows) => `<div class="pf-g"><div class="pf-gl">${label}</div><div class="pf-list">${rows.join("")}</div></div>`;
+  el.innerHTML =
+    g("Cuenta", [
+      pfRow({icon:"user", tone:"cyan", label:"Nombre", value:escapeHtml(state.profile.name||"Atleta"), action:"pf-open", id:"ajustes"}),
+      pfRow({icon:"pal", tone:"rosa", label:"Emblema y color", sub:"Tiñe toda la app", value:`<span class="pf-sw">${dots.map(c=>`<i style="background:${c}"></i>`).join("")}</span>`, action:"open-avatar-modal"})
+    ]) +
+    g("Cuerpo y salud", [
+      pfRow({icon:"scale", tone:"blue", label:"Peso corporal", sub: ws && ws.nextDate ? `Próxima medición: ${fmtDate(ws.nextDate)}` : "Registra tu peso", value: last ? `${fmtNum(last.weight)} kg` : "", action:"pf-open", id:"peso"}),
+      pfRow({icon:"heart", tone:"coral", label:"Salud y energía", sub:"IMC, metabolismo y calorías", value: m ? `${Math.round(m.tdee).toLocaleString('es-CL')} kcal` : "", action:"pf-open", id:"salud"})
+    ]) +
+    g("Entrenamiento", [
+      pfRow({icon:"bell", tone:"ambar", label:"Sonido del temporizador", toggle: !!state.profile.soundOn, action:"pf-sound"}),
+      pfRow({icon:"spark", tone:"violeta", label:COACH_NAME, sub:"Rutinas, avisos y consejos de tu IA", value:"Abrir", action:"coach-toggle"})
+    ]) +
+    g("Tus datos", [
+      pfRow({icon:"down", tone:"cyan", label:"Copia de seguridad", sub: exp ? `Última exportación: ${fmtDate(String(exp).slice(0,10))}` : `<span class="pf-warn"></span>Aún sin copias exportadas`, action:"pf-open", id:"copia"}),
+      pfRow({icon:"trash", tone:"coral", label:"Reiniciar todo", sub:"Antes se guarda una copia", action:"reset-data", danger:true})
+    ]);
+}
+function openPf(id){
+  const card = document.querySelector(`[data-pf="${id}"]`);
+  if(!card) return;
+  pfRestore();
+  document.getElementById("pfTitle").textContent = PF_TITLES[id] || "";
+  document.getElementById("pfBody").appendChild(card);
+  pfOpen = id;
+  openModal("modalPf");
+  if(id === "peso" || id === "salud") renderProfileView();   /* el gráfico se mide ya visible */
+}
+function pfRestore(){
+  if(!pfOpen) return;
+  const card = document.querySelector(`#pfBody [data-pf="${pfOpen}"]`);
+  if(card) document.getElementById("pfStore").appendChild(card);
+  pfOpen = null;
+}
+
 /* ============================= MODAL HELPERS ============================= */
 function openModal(id){
   document.getElementById(id).classList.add("open");
 }
 function closeModal(){
   document.querySelectorAll(".modal-overlay.open").forEach(m=>m.classList.remove("open"));
+  setTimeout(pfRestore, 220);
 }
 function openConfirm(msg, onYes){
   document.getElementById("confirmMsg").textContent = msg;
@@ -6435,6 +6586,116 @@ function coachBuildRoutine(text){
     exercises: picked.map(e=>({ id:e.id, name:e.name, sets, reps, weight:last(e.id) })) };
 }
 
+
+/* ---------- Memoria de la conversación: la última rutina propuesta ---------- */
+function coachLastRoutine(){
+  const msgs = coachStore().msgs;
+  for(let i=msgs.length-1, k=0; i>=0 && k<10; i--, k++) if(msgs[i].routine) return { r: msgs[i].routine, idx: i };
+  return null;
+}
+/* Minutos estimados: ~40 s por serie + el descanso entre series, ~1 min de
+   cambio entre ejercicios y 5 min de calentamiento. */
+function routineMinutes(r){
+  let sec = 300;
+  r.exercises.forEach(x=>{ sec += x.sets*40 + (x.sets-1)*r.rest + 60; });
+  return Math.round(sec/60);
+}
+function cloneRoutine(r, patch){ return { ...r, ...patch, exercises: (patch&&patch.exercises)||r.exercises.map(x=>({...x})) }; }
+function routineSummary(r){ return `«${r.name}»: ${r.exercises.length} ejercicios, unos ${routineMinutes(r)} minutos.`; }
+function coachFollowUp(t, raw){
+  const L = coachLastRoutine();
+  if(!L) return null;
+  const r = L.r, mins = routineMinutes(r);
+  const series = r.exercises.reduce((a,x)=>a+x.sets,0);
+  if(/cuanto (tiempo|dura|demora|me (toma|demoro|tardo))|duracion|cuanto es|tiempo es|cuantos minutos/.test(t))
+    return { text:`«${r.name}» te toma unos ${mins} minutos: ${series} series de ~40 s, ${r.rest}s de descanso entre series y 5 min de calentamiento. Si tienes menos tiempo, dime «hazla de 30 minutos» y la ajusto.` };
+  const target = (t.match(/(\d{2,3})\s*(min|minutos)/)||[])[1];
+  if(target || /mas cort|mas rapid|menos tiempo|tengo poco tiempo|acortala|resumela/.test(t)){
+    const goal = target ? +target : Math.max(20, Math.round(mins*0.65));
+    let ex = r.exercises.map(x=>({...x})), rest = r.rest, nr = ()=>({ ...r, rest, exercises:ex });
+    while(routineMinutes(nr()) > goal && rest > 60){ rest -= 15; }
+    while(routineMinutes(nr()) > goal && ex.some(x=>x.sets>2)){ const m = ex.reduce((a,x)=>x.sets>a.sets?x:a); m.sets--; }
+    while(routineMinutes(nr()) > goal && ex.length > 3) ex.pop();
+    const out = { ...nr(), name: r.name.replace(/ · \d+ min$/,"") + ` · ${goal} min` };
+    return { text:`Listo, versión de ~${routineMinutes(out)} minutos: ${out.exercises.length} ejercicios y ${rest}s de descanso. Dejé primero los multiarticulares, que son los que más rinden.`, routine: out };
+  }
+  if(/mas largo|mas larga|mas volumen|tengo (mas|harto) tiempo|alargala/.test(t)){
+    const out = cloneRoutine(r); out.exercises.forEach(x=>x.sets = Math.min(x.sets+1, 6));
+    return { text:`Le subí una serie a cada ejercicio: ahora son unos ${routineMinutes(out)} minutos.`, routine: out };
+  }
+  if(/dificil|intens|mas pesad|mas fuerte|avanzad|mas duro|subele/.test(t)){
+    const out = cloneRoutine(r, { name: r.name.replace(/ · (Intensa|Suave)$/,"") + " · Intensa" });
+    out.exercises.forEach(x=>{ x.sets = Math.min(x.sets+1, 6); if(x.weight) x.weight = Math.round(x.weight*1.05/2.5)*2.5; });
+    return { text:`Subí la exigencia: una serie más por ejercicio y +5 % de peso donde ya tienes marca. Dura unos ${routineMinutes(out)} minutos. Si alguna serie sale con la técnica rota, baja el peso: la técnica manda.`, routine: out };
+  }
+  if(/facil|suave|principiante|liviana|mas ligera|bajale|estoy cansad/.test(t)){
+    const out = cloneRoutine(r, { name: r.name.replace(/ · (Intensa|Suave)$/,"") + " · Suave" });
+    out.exercises.forEach(x=>{ x.sets = Math.max(x.sets-1, 2); x.reps = Math.min(x.reps+2, 15); if(x.weight) x.weight = Math.round(x.weight*0.85/2.5)*2.5; });
+    return { text:`Versión suave: una serie menos, un par de repeticiones más y −15 % de peso. Unos ${routineMinutes(out)} minutos. Ideal para volver o para un día cansado.`, routine: out };
+  }
+  const named = r.exercises.find(x=>t.includes(x.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")));
+  if(/cambia|reemplaza|otro (ejercicio|en vez)|en vez de|no (me gusta|puedo hacer)|quita|saca|elimina|sin /.test(t)){
+    if(!named) return { text:`¿Cuál quieres cambiar? Dime por ejemplo «cambia ${r.exercises[r.exercises.length-1].name}» o «quita ${r.exercises[0].name}».` };
+    const out = cloneRoutine(r);
+    const i = out.exercises.findIndex(x=>x.name===named.name);
+    if(/quita|saca|elimina|sin /.test(t)){
+      out.exercises.splice(i,1);
+      return { text:`Saqué ${named.name}. Quedan ${out.exercises.length} ejercicios, unos ${routineMinutes(out)} minutos.`, routine: out };
+    }
+    const orig = state.exercises.find(e=>e.id===named.id || e.name===named.name);
+    const tg = orig ? exerciseTargets(orig).p : [];
+    const used = new Set(out.exercises.map(x=>x.name));
+    const names = new Set(state.exercises.map(e=>e.name));
+    const pool = state.exercises.filter(e=>!used.has(e.name) && e.muscle!=="Cardio")
+      .concat(Object.entries(PLAN_EXERCISES).filter(([n,c])=>!names.has(n) && !used.has(n) && c[0]!=="Cardio")
+      .map(([n,c])=>({ id:null, name:n, muscle:c[0], equipment:c[1], type:c[2] })));
+    const alt = pool.find(e=>exerciseTargets(e).p[0]===tg[0])
+             || pool.find(e=>exerciseTargets(e).p.some(m=>tg.includes(m)))
+             || pool.find(e=>orig && e.muscle===orig.muscle)
+             || pool.find(e=>exerciseTargets(e).s.some(m=>tg.map(x=>x.toLowerCase()).includes(m.toLowerCase())));
+    if(!alt) return { text:`No encuentro en tu biblioteca otro ejercicio para ${tg.join(" y ")||"ese músculo"}. Agrégalo en Ejercicios y te lo propongo.` };
+    const p = alt.id ? lastSessionSets(alt.id) : [];
+    out.exercises[i] = { id:alt.id, name:alt.name, sets:named.sets, reps:named.reps, weight: p.length ? Math.max(...p.map(x=>x.weight)) : 0 };
+    const at = exerciseTargets(alt).p.filter(m=>tg.includes(m));
+    return { text:`Cambié ${named.name} por ${alt.name}: también trabaja ${(at.length?at:tg).join(" y ").toLowerCase()}.`, routine: out };
+  }
+  if(/por que|porque (esos|estos)|explica|para que sirve|que trabaja|que musculos/.test(t)){
+    const lines = r.exercises.map(x=>{ const e = state.exercises.find(y=>y.id===x.id||y.name===x.name); const tg = e ? exerciseTargets(e) : {p:[],s:[]};
+      return `• ${x.name}: ${tg.p.join(", ")||"general"}${tg.s.length?` (y ${tg.s.join(", ").toLowerCase()})`:""}`; });
+    return { text:`Así está pensada «${r.name}»:\n${lines.join("\n")}\nPrimero lo pesado y multiarticular, al final lo más aislado, para que llegues fresco a lo que más carga.` };
+  }
+  if(/peso|kilos|kg|cuanto (levanto|cargo|pongo)/.test(t)){
+    const con = r.exercises.filter(x=>x.weight), sin = r.exercises.filter(x=>!x.weight);
+    return { text:`${con.length?`Los pesos salen de tu última sesión (${con.map(x=>`${x.name} ${fmtNum(x.weight)} kg`).join(", ")}). Si completas todas las reps, la próxima sube 2,5 kg. `:""}${sin.length?`Para ${sin.map(x=>x.name).join(", ")} aún no tengo registro: elige un peso con el que termines las ${sin[0].reps} reps dejando 2 en reserva.`:""}` };
+  }
+  if(/descanso|descansar|entre series/.test(t))
+    return { text:`Descansa ${r.rest} s entre series. Para fuerza (≤6 reps) sube a 2–3 min; para hipertrofia 60–90 s va bien. El temporizador de la app te avisa cuando toca.` };
+  if(/^(si|dale|ok|okey|perfecto|me gusta|guardala|guarda(la)?|listo|vamos|de una)\b/.test(t))
+    return { text:`¡Vamos! Te abro «${r.name}» para que la revises y la guardes.`, apply: L.idx };
+  if(/que ejercicios|cuales son|repite|de nuevo la rutina|muestrame/.test(t))
+    return { text:`Aquí está de nuevo ${routineSummary(r)}`, routine: cloneRoutine(r) };
+  return null;
+}
+/* Preguntas frecuentes de gimnasio: respuestas cortas, generales, sin consejo médico. */
+const COACH_FAQ = [
+  [/protein/, "Para ganar músculo apunta a 1,6–2,2 g de proteína por kilo al día, repartida en 3–5 comidas. Con tu peso registrado son unos PROT g diarios."],
+  [/calent/, "Calienta 5–8 minutos: algo de cardio suave y luego 2–3 series ligeras del primer ejercicio subiendo el peso. Llegas más fuerte y con menos riesgo."],
+  [/agujeta|dolor muscular|adolorid/, "El dolor muscular de 24–72 h es normal tras un estímulo nuevo. Muévete suave, duerme bien y entrena otro grupo. Si es dolor agudo o en una articulación, para y consúltalo con un profesional."],
+  [/cuantas veces|cuantos dias|frecuencia/, "Entrenar cada grupo 2 veces por semana es lo que mejor funciona para la mayoría: 3–4 días a la semana bien hechos rinden más que 6 a medias."],
+  [/cardio/, "El cardio suma salud y ayuda a bajar grasa. 2–3 sesiones de 20–30 min a la semana, idealmente después de las pesas o en otro día, no le quitan a tu fuerza."],
+  [/creatina/, "La creatina monohidrato es el suplemento con más evidencia: 3–5 g al día, todos los días, a cualquier hora. Si tienes algún problema de salud, consúltalo antes con un médico."],
+  [/dormir|sueno|descanso entre dias|recuper/, "El músculo crece descansando: 7–9 horas de sueño y al menos 48 h antes de volver a cargar fuerte el mismo grupo."],
+  [/bajar (de )?peso|perder grasa|definir|adelgaz/, "Para bajar grasa: déficit de ~300–500 kcal, proteína alta y sigue entrenando pesado para no perder músculo. En tu perfil tienes las calorías calculadas."],
+  [/hipertrofia|ganar musculo|crecer/, "Para ganar músculo: 10–20 series por grupo a la semana, entre 6 y 12 reps cerca del fallo, y sube peso o reps cuando puedas. Constancia por sobre todo."],
+  [/tecnica|postura|como se hace/, "Técnica primero: rango completo, control al bajar y espalda neutra. Si dudas, graba una serie y compárala, o pide ayuda a un profesor de la sala."]
+];
+function coachFAQ(t){
+  const hit = COACH_FAQ.find(([re])=>re.test(t));
+  if(!hit) return null;
+  const kg = currentWeight && currentWeight();
+  return { text: hit[1].replace("PROT", kg ? `${Math.round(kg*1.6)}–${Math.round(kg*2.2)}` : "—") };
+}
+
 /* Motivación con datos reales del usuario; varía para no repetirse. */
 function coachMotivation(s){
   const name = (state.profile.name||"").split(" ")[0] || "crack";
@@ -6461,6 +6722,8 @@ function coachMotivation(s){
 function coachLocalReply(text){
   /* Sin tildes: «Motívame» y «motivame» son lo mismo. */
   const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), s = coachStats();
+  const fu = coachFollowUp(t, text); if(fu) return fu;
+  const faq = /rutina|arma|crea/.test(t) ? null : coachFAQ(t); if(faq) return faq;
   if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
     const r = coachBuildRoutine(text);
     if(!r) return { text:"Necesito ejercicios en tu biblioteca para armarte algo. Añade algunos y te propongo una rutina." };
@@ -6473,7 +6736,10 @@ function coachLocalReply(text){
   if(/motiv|animo|ganas|cansad|flojera|no puedo|empuj/.test(t)) return { text: coachMotivation(s) };
   if(/hola|buenas|hey/.test(t))
     return { text:`¡Hola! Soy ${COACH_NAME}, tu entrenador con IA. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
-  return { text:"Puedo crearte rutinas («arma una rutina de pierna de 45 minutos»), decirte cómo vas («¿cómo voy esta semana?») o motivarte. ¿Qué necesitas?" };
+  const L = coachLastRoutine();
+  return { text: L
+    ? `No te pillé del todo. Sobre «${L.r.name}» puedo decirte cuánto dura, hacerla más corta, más intensa o más suave, cambiar un ejercicio o explicarte qué trabaja cada uno. También respondo dudas de proteína, calentamiento, cardio o descanso.`
+    : "No te pillé del todo. Puedo armarte una rutina («pierna de 45 minutos»), decirte cómo vas esta semana, motivarte o responderte de proteína, calentamiento, cardio o descanso. ¿Qué necesitas?" };
 }
 
 /* Con backend: Claude responde y puede proponer una rutina con nombres de ejercicios. */
@@ -6482,7 +6748,7 @@ async function coachRemote(text){
   const ctx = { name:state.profile.name||"", gender:state.profile.gender||"", goal:state.profile.goal||"",
     stats:s, library: state.exercises.map(e=>e.name).slice(0,200),
     routines: state.routines.map(r=>r.name) };
-  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content:m.text }));
+  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content: m.text + (m.routine ? `\n[Rutina propuesta «${m.routine.name}», descanso ${m.routine.rest}s: ${m.routine.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.weight?` ${x.weight} kg`:""}`).join("; ")}]` : "") }));
   const res = await fetch(COACH_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
     body: JSON.stringify({ messages: hist, context: ctx }) });
   const data = await res.json();
@@ -6514,6 +6780,7 @@ async function coachSend(text){
   coachBusy = false;
   coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);
   renderCoachPanel();
+  if(out.apply !== undefined) setTimeout(()=>coachApplyRoutine(out.apply), 700);
 }
 
 /* Abre el editor de rutinas con la propuesta; el usuario revisa y guarda.
@@ -6592,7 +6859,7 @@ function coachFit(){
   const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0;
   p.style.setProperty("--vvh", h + "px");
   p.style.setProperty("--vvt", t + "px");
-  document.body.classList.toggle("kb-open", window.innerHeight - h > 120);
+  document.body.classList.toggle("kb-open", window.innerHeight - h > 120 && document.activeElement && document.activeElement.matches("input,textarea"));
   const m = p.querySelector(".cp-msgs"); if(m) m.scrollTop = m.scrollHeight;
 }
 function coachLock(on){
@@ -6606,6 +6873,8 @@ function coachLock(on){
       const f = () => { if(b.classList.contains("coach-open")) requestAnimationFrame(coachFit); };
       visualViewport.addEventListener("resize", f);
       visualViewport.addEventListener("scroll", f);
+      document.addEventListener("focusout", ()=>setTimeout(f, 300));
+      document.addEventListener("focusin", f);
     }
     coachFit();
   } else if(!on && b.classList.contains("coach-open")){
@@ -6638,7 +6907,7 @@ function renderCoachPanel(){
   if(!p || !coachOpen) return;
   const msgs = coachStore().msgs;
   const card = (r, i) => `<div class="cc-routine">
-      <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ${r.rest}s</span></div>
+      <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ~${routineMinutes(r)} min</span></div>
       <ol>${r.exercises.map(x=>`<li><span>${escapeHtml(x.name)}</span><i>${x.sets}×${x.reps}${x.weight?` · ${fmtNum(x.weight)} kg`:""}</i></li>`).join("")}</ol>
       <button class="btn btn-primary btn-sm" data-action="coach-apply" data-id="${i}">Revisar y guardar</button>
     </div>`;
@@ -6654,6 +6923,12 @@ function renderCoachPanel(){
       ${coachBusy?'<div class="cm ai typing"><p><span></span><span></span><span></span></p></div>':""}
     </div>
     <div class="cp-chips">
+      ${(msgs.length && msgs[msgs.length-1].routine) ? `
+      <button data-action="coach-quick" data-id="¿Cuánto dura?">¿Cuánto dura?</button>
+      <button data-action="coach-quick" data-id="Hazla más corta">Más corta</button>
+      <button data-action="coach-quick" data-id="Hazla más difícil">Más intensa</button>
+      <button data-action="coach-quick" data-id="¿Por qué esos ejercicios?">¿Por qué estos?</button>
+      <button data-action="coach-quick" data-id="Dale, guárdala">Guárdala</button>` : ""}
       <button data-action="coach-quick" data-id="Arma una rutina para hoy">Rutina para hoy</button>
       <button data-action="coach-quick" data-id="¿Cómo voy esta semana?">¿Cómo voy?</button>
       <button data-action="coach-quick" data-id="Arma una rutina de lo que me falta">Lo que me falta</button>
@@ -6782,7 +7057,12 @@ document.addEventListener("click", function(e){
     case "use-initials": setAvatar({ type:"initials" }); break;
     case "pick-avatar-photo": document.getElementById("avatarFileInput").click(); break;
 
-    case "save-profile": saveProfileSettings(); break;
+    case "save-profile": if(saveProfileSettings() !== false) closeModal(); break;
+    case "pf-open": openPf(actionEl.dataset.id); break;
+    case "pf-sound":
+      state.profile.soundOn = !state.profile.soundOn; saveState();
+      document.getElementById("settingSound").checked = state.profile.soundOn;
+      renderProfileMenu(); break;
     case "set-intensity": setIntensity(actionEl.getAttribute("data-level")); break;
     case "skip-intensity": skipIntensity(); break;
     case "admin-refresh": loadAdminRows(); break;

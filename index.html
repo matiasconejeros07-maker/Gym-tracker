@@ -271,11 +271,11 @@ a{color:inherit;}
 }
 .hamburger{display:none;background:none;border:1px solid var(--border);color:var(--text);border-radius:10px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;}
 .hamburger svg{width:19px;height:19px;}
-.page-title{font-size:19px;font-weight:800;letter-spacing:.03em;}
-.page-sub{font-size:12px;color:var(--text-dim);margin-top:1px;font-weight:500;}
+.page-title{font-size:19px;font-weight:800;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.page-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--text-dim);margin-top:1px;font-weight:500;}
 .section-sub{font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.45;max-width:44ch;}
 .topbar-spacer{flex:1;}
-.topbar-title{min-width:0;}
+.topbar-title{min-width:0;flex:0 1 auto;overflow:hidden;}
 .xp-pill{
   display:flex;align-items:center;gap:9px;padding:7px 12px 7px 8px;border-radius:999px;
   border:1px solid var(--border-strong);background:color-mix(in srgb, var(--blue) 7%, transparent);cursor:pointer;
@@ -1137,7 +1137,10 @@ body.zoomed .anat-lit{animation:none;}
 .session-ex{border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:14px;background:linear-gradient(160deg,var(--surf-1),var(--surf-2));}
 .session-ex-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
 .session-ex-head h4{font-size:16px;}
-.session-ex-head .prev{font-size:12px;color:var(--text-dim);margin-left:auto;}
+.session-ex-head .se-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+.session-ex-head h4{line-height:1.2;overflow-wrap:anywhere;}
+.session-ex-head .prev{font-size:12px;color:var(--text-dim);}
+.session-ex-head .se-next{margin-top:0;}
 .session-ex-head .se-move{display:flex;gap:4px;flex:none;}
 .session-ex-head .se-move .btn{width:34px;height:34px;padding:0;}
 .session-ex-head .se-move .btn svg{width:15px;height:15px;}
@@ -1151,7 +1154,7 @@ body.zoomed .anat-lit{animation:none;}
   margin:2px 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
   color:var(--text-dim);
 }
-.set-head span{text-align:center;}
+.set-head span{text-align:center;justify-self:center;white-space:nowrap;}
 
 .set-row{margin-bottom:9px;padding:3px 0;border-radius:12px;transition:background .18s ease;}
 .set-row .sr-n{
@@ -1195,9 +1198,7 @@ body.zoomed .anat-lit{animation:none;}
 @media (max-width:600px){
   .set-head,.set-row{grid-template-columns:30px minmax(0,96px) minmax(0,96px) 44px;gap:7px;justify-content:space-between;}
   .col-prev{display:none;}
-  .session-ex-head{flex-wrap:wrap;}
-  .session-ex-head h4{flex:1;min-width:0;}
-  .session-ex-head .prev{width:100%;margin-left:0;padding-left:48px;margin-top:2px;order:5;}
+
   .sr-field{padding:0 9px;height:46px;}
   .sr-field input{font-size:17px;}
 }
@@ -1494,7 +1495,7 @@ body.zoomed .anat-lit{animation:none;}
   .grid-kpi{grid-template-columns:1fr 1fr;}
 }
 @media (max-width:430px){
-  .topbar{padding:0 13px;gap:10px;}
+  .topbar{padding-left:13px;padding-right:13px;gap:10px;}
   .page-title{font-size:17px;}
   .xp-pill{padding:6px 10px 6px 6px;gap:7px;}
   .xp-pill .lvl-sub{display:none;}
@@ -3687,7 +3688,7 @@ const VIEW_META = {
   progress:{title:"Progreso", sub:"Analítica a largo plazo"},
   achievements:{title:"Logros", sub:"Tu progresión y medallas"},
   profile:{title:"Perfil", sub:"Tu cuenta y ajustes"},
-  workout:{title:"Entrenamiento en curso", sub:"Registra tus series en tiempo real"},
+  workout:{title:"Entrenando", sub:"Registra tus series en tiempo real"},
   admin:{title:"Administración", sub:"Quién usa tu enlace"}
 };
 
@@ -4696,11 +4697,13 @@ function renderSessionView(){
           </div>` : "";
       const head = `<div class="session-ex-head">
           <div class="br-icon glass" style="--s:40px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>
-          <h4>${escapeHtml(se.name)}</h4>
-          <div class="prev">${se.cardio
-            ? "Se mide en tiempo"
-            : (se.prevBest ? "Mejor marca · "+se.prevBest.weight+" kg × "+se.prevBest.reps : "Sin historial previo")}</div>
-          ${se.cardio ? "" : progressionHint(prevSets)}
+          <div class="se-info">
+            <h4>${escapeHtml(se.name)}</h4>
+            <div class="prev">${se.cardio
+              ? "Se mide en tiempo"
+              : (se.prevBest ? "Mejor marca · "+se.prevBest.weight+" kg × "+se.prevBest.reps : "Sin historial previo")}</div>
+            ${se.cardio ? "" : progressionHint(prevSets)}
+          </div>
           ${mover}
         </div>`;
       if(se.cardio) return renderCardioBlock(se, exIdx, head);

@@ -369,6 +369,68 @@ a{color:inherit;}
 .rs-actions{display:flex;gap:8px;flex-wrap:wrap;}
 .rs-body small{display:block;margin-top:10px;font-size:11px;color:var(--text-dim);}
 @media (max-width:560px){ .rs-card{flex-direction:column;align-items:stretch;} .rs-map{width:150px;margin:0 auto;} }
+
+/* Coach (IA): burbuja y chat */
+.coach-bubble{position:fixed;right:20px;bottom:24px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 32% 28%,#b9f7ff 0%,#22e8ff 34%,#1677c9 78%,#0b3d6b 100%);
+  box-shadow:0 0 0 1px rgba(190,250,255,.55) inset,0 10px 26px -8px rgba(34,232,255,.75),0 0 0 6px rgba(34,232,255,.08);
+  color:#04151d;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s ease;}
+.coach-bubble:hover{transform:translateY(-2px) scale(1.04);}
+.coach-bubble:active{transform:scale(.94);}
+.coach-bubble[hidden]{display:none;}
+.cb-orb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;}
+.cb-orb svg{width:28px;height:28px;filter:none;}
+.coach-bubble::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(34,232,255,.45);animation:coachRing 2.6s ease-out infinite;pointer-events:none;}
+@keyframes coachRing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.cb-dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ff5d7a;border:2px solid #061018;}
+@media (prefers-reduced-motion:reduce){.coach-bubble::after{animation:none;opacity:0;}}
+body.zoomed .coach-bubble::after{animation:none;}
+.coach-panel{position:fixed;right:20px;bottom:94px;z-index:61;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100dvh - 130px));
+  display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+  background:linear-gradient(170deg,#0d2230 0%,#08141d 60%,#060f16 100%);border:1px solid rgba(120,230,255,.22);
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04) inset;
+  transform:translateY(16px) scale(.97);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease;transform-origin:bottom right;}
+.coach-panel.open{transform:none;opacity:1;pointer-events:auto;}
+.cp-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.06);}
+.cp-av{display:flex;align-items:center;justify-content:center;color:#04151d;}
+.cp-av svg{width:20px;height:20px;position:relative;z-index:1;}
+.cp-head div{flex:1;min-width:0;}
+.cp-head b{display:block;font-size:15px;}
+.cp-head small{font-size:11px;color:var(--text-dim);}
+.cp-x{border:0;background:rgba(255,255,255,.06);color:var(--text);width:32px;height:32px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;}
+.cp-x svg{width:16px;height:16px;}
+.cp-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;}
+.cm{max-width:86%;}
+.cm p{margin:0;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;}
+.cm.ai{align-self:flex-start;}
+.cm.ai p{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-top-left-radius:6px;}
+.cm.me{align-self:flex-end;}
+.cm.me p{background:linear-gradient(135deg,#22e8ff,#3f8dff);color:#04151d;font-weight:500;border-top-right-radius:6px;}
+.cm.nudge-drop p,.cm.nudge-idle p{border-color:rgba(255,184,107,.45);background:rgba(255,184,107,.08);}
+.cm.nudge-great p{border-color:rgba(43,255,168,.4);background:rgba(43,255,168,.07);}
+.cm.typing p{display:flex;gap:4px;}
+.cm.typing span{width:6px;height:6px;border-radius:50%;background:var(--text-dim);animation:coachDot 1s infinite;}
+.cm.typing span:nth-child(2){animation-delay:.15s}.cm.typing span:nth-child(3){animation-delay:.3s}
+@keyframes coachDot{50%{opacity:.25;transform:translateY(-2px)}}
+.cc-routine{margin-top:8px;padding:12px;border-radius:16px;background:rgba(34,232,255,.06);border:1px solid rgba(34,232,255,.25);}
+.ccr-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;}
+.ccr-head span{font-size:11px;color:var(--text-dim);}
+.cc-routine ol{margin:0 0 10px;padding-left:18px;font-size:13px;}
+.cc-routine li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;}
+.cc-routine li i{font-style:normal;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+.cp-chips{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none;}
+.cp-chips button{flex:none;font:inherit;font-size:12px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:6px 11px;cursor:pointer;touch-action:manipulation;}
+.cp-input{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.06);}
+.cp-input input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:10px 12px;}
+.cp-mic,.cp-send{flex:none;width:42px;height:42px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
+.cp-send{background:linear-gradient(135deg,#22e8ff,#3f8dff);color:#04151d;border:0;}
+.cp-mic svg,.cp-send svg{width:20px;height:20px;}
+.cp-mic.on{background:#ff5d7a;color:#fff;border-color:transparent;animation:coachMicPulse 1.2s ease-in-out infinite;}
+@keyframes coachMicPulse{50%{box-shadow:0 0 0 6px rgba(255,93,122,.25)}}
+@media (max-width:900px){
+  .coach-bubble{bottom:calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 14px);right:14px;width:54px;height:54px;}
+  .coach-panel{right:10px;left:10px;width:auto;bottom:calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 78px);height:min(560px,calc(100dvh - var(--bottomnav-h) - 150px));}
+}
 /* Mapa muscular anatómico */
 .anat-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px;margin:0 auto;}
 .anat-pair figure{margin:0;text-align:center;}
@@ -3372,6 +3434,7 @@ function navigate(view){
 }
 
 function renderRoute(){
+  try{ coachCheckNudge(); renderCoachBubble(); }catch(e){}
   let view = state.ui.currentView;
   if(view === "workout" && !session) view = "dashboard";
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
@@ -6076,6 +6139,300 @@ function closeSidebarMobile(){
   document.getElementById("scrim").classList.remove("show");
 }
 
+/* ============================= COACH (IA) =============================
+   Burbuja flotante con chat y micrófono. Crea rutinas a medida, compara tu
+   semana con la anterior, te avisa si llevas días sin entrenar y te felicita
+   cuando vas bien.
+   - Sin conexión funciona con su propio criterio (todo en el dispositivo).
+   - Si COACH_ENDPOINT apunta al Apps Script de backend/coach.gs, las preguntas
+     libres las responde Claude; la clave de la API vive en ese script, nunca
+     en la app.
+   - Es función premium; durante el lanzamiento está abierta a todos. */
+const COACH_NAME = "Coach";
+const COACH_ENDPOINT = "";            /* URL /exec de backend/coach.gs */
+const PREMIUM_OPEN_TO_ALL = true;     /* lanzamiento: premium para todos */
+function isPremium(){ return PREMIUM_OPEN_TO_ALL || !!(state.profile && state.profile.premium); }
+
+let coachOpen = false, coachBusy = false, coachRec = null, coachListening = false;
+function coachStore(){
+  if(!state.coach || !Array.isArray(state.coach.msgs)) state.coach = { msgs:[], lastNudge:"" };
+  return state.coach;
+}
+function coachPush(role, text, extra){
+  const c = coachStore();
+  c.msgs.push({ role, text, t:Date.now(), ...(extra||{}) });
+  if(c.msgs.length > 80) c.msgs = c.msgs.slice(-80);
+  saveState();
+}
+
+/* ---------- Lo que sabe de ti ---------- */
+function weekStart(d){ const x = new Date(d); x.setHours(0,0,0,0); const k = (x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+function coachStats(){
+  const now = new Date();
+  const w0 = weekStart(now), w1 = new Date(w0); w1.setDate(w1.getDate()-7);
+  let thisSets=0, lastSets=0, thisW=0, lastW=0, lastDate=null;
+  state.workouts.forEach(w=>{
+    const d = new Date(w.date+"T00:00:00");
+    const sets = (w.exercises||[]).reduce((a,e)=>a+(e.sets||[]).filter(s=>s.done).length,0);
+    if(d >= w0){ thisSets+=sets; thisW++; }
+    else if(d >= w1){ lastSets+=sets; lastW++; }
+    if(!lastDate || d > lastDate) lastDate = d;
+  });
+  const today0 = new Date(); today0.setHours(0,0,0,0);
+  const idle = lastDate ? Math.floor((today0 - lastDate)/864e5) : null;
+  const dayOfWeek = (now.getDay()+6)%7 + 1; /* 1 = lunes */
+  const { load } = muscleLoad(7);
+  const big = ["Pectorales","Dorsales","Deltoides","Cuádriceps","Isquiotibiales","Glúteos","Bíceps","Tríceps","Abdominales"];
+  const missing = state.workouts.length ? big.filter(m=>!load[m]) : [];
+  return { thisSets, lastSets, thisW, lastW, idle, dayOfWeek, missing, total: state.workouts.length };
+}
+
+/* Aviso del día: inactividad, bajón respecto a la semana pasada o felicitación. */
+function coachNudge(){
+  const s = coachStats(), name = (state.profile.name||"").split(" ")[0] || "crack";
+  if(!s.total) return null;
+  if(s.idle !== null && s.idle >= 4)
+    return { kind:"idle", text:`${name}, llevas ${s.idle} días sin entrenar. ¿Qué pasó? Dime cuánto tiempo tienes hoy y te armo una sesión corta para volver.` };
+  if(s.lastSets >= 10 && s.dayOfWeek >= 4 && s.thisSets < s.lastSets*0.5)
+    return { kind:"drop", text:`La semana pasada completaste ${s.lastSets} series en ${s.lastW} entrenos. Esta semana llevas ${s.thisSets}. ¿Qué está pasando? Sin excusas: dime qué te frena y lo resolvemos.` };
+  if(s.lastSets > 0 && s.thisSets > s.lastSets)
+    return { kind:"great", text:`¡Vas volando, ${name}! Ya llevas ${s.thisSets} series esta semana, más que las ${s.lastSets} de la anterior. Así se construye el progreso.` };
+  if(s.missing.length >= 3 && s.dayOfWeek >= 3)
+    return { kind:"gap", text:`Esta semana no has trabajado ${s.missing.slice(0,3).join(", ")}. ¿Te armo una rutina que los cubra?` };
+  return null;
+}
+function coachCheckNudge(){
+  if(!isPremium() || !state.profile.onboarded) return;
+  const c = coachStore(), today = todayISO();
+  if(c.lastNudge === today) return;
+  const n = coachNudge();
+  c.lastNudge = today;
+  if(n){ coachPush("ai", n.text, { nudge:n.kind }); c.unread = true; saveState(); }
+  renderCoachBubble();
+}
+
+/* ---------- Creador de rutinas en el dispositivo ---------- */
+const COACH_FOCUS = [
+  [/superior|torso|upper/i, ["Pectorales","Dorsales","Deltoides","Bíceps","Tríceps"], "Tren superior"],
+  [/inferior|pierna|lower|leg/i, ["Cuádriceps","Glúteos","Isquiotibiales","Gemelos","Aductores"], "Tren inferior"],
+  [/gl[uú]teo|cola|pomp/i, ["Glúteos","Isquiotibiales","Cuádriceps"], "Glúteos"],
+  [/pecho|pectoral|push|empuje/i, ["Pectorales","Deltoides","Tríceps"], "Empuje"],
+  [/espalda|pull|tir[oó]n|dorsal/i, ["Dorsales","Trapecio","Bíceps"], "Tirón"],
+  [/brazo|b[ií]ceps|tr[ií]ceps/i, ["Bíceps","Tríceps","Antebrazos"], "Brazos"],
+  [/hombro|deltoid/i, ["Deltoides","Trapecio"], "Hombros"],
+  [/abdom|core|abs|six/i, ["Abdominales","Oblicuos","Lumbares"], "Core"],
+  [/cuerpo completo|full|todo el cuerpo|completo/i, ["Pectorales","Dorsales","Cuádriceps","Glúteos","Deltoides","Abdominales"], "Cuerpo completo"]
+];
+function coachBuildRoutine(text){
+  let focus = COACH_FOCUS.find(([re])=>re.test(text));
+  if(!focus){
+    const s = coachStats();
+    if(s.missing.length >= 2) focus = [null, s.missing.slice(0,5), "Lo que te falta"];
+    else focus = [null, ["Pectorales","Dorsales","Cuádriceps","Glúteos","Deltoides","Abdominales"], "Cuerpo completo"];
+  }
+  const mins = (text.match(/(\d{2,3})\s*(min|minutos)/i)||[])[1];
+  const n = mins ? clamp(Math.round(+mins/9), 3, 9) : 6;
+  const strength = /fuerza|pesad|strength/i.test(text), burn = /grasa|quemar|definir|bajar/i.test(text);
+  const reps = strength ? 5 : burn ? 15 : 10, sets = strength ? 4 : 3, rest = strength ? 150 : burn ? 45 : 90;
+  const pool = state.exercises.filter(e=>e.type!=="Cardio" && e.muscle!=="Cardio");
+  const picked = [], used = new Set();
+  for(let round=0; picked.length<n && round<3; round++){
+    for(const m of focus[1]){
+      if(picked.length>=n) break;
+      const cand = pool.filter(e=>!used.has(e.id) && exerciseTargets(e).p.includes(m))
+        .sort((a,b)=>exerciseUsage(b.id).sessions-exerciseUsage(a.id).sessions);
+      if(cand[0]){ picked.push(cand[0]); used.add(cand[0].id); }
+    }
+  }
+  if(!picked.length) return null;
+  const last = id => { const p = lastSessionSets(id); return p.length ? Math.max(...p.map(s=>s.weight)) : 0; };
+  return { name: focus[2] + (strength?" · Fuerza":burn?" · Quema":""), rest,
+    exercises: picked.map(e=>({ id:e.id, name:e.name, sets, reps, weight:last(e.id) })) };
+}
+
+/* Respuesta local: intención por palabras clave. */
+function coachLocalReply(text){
+  const t = text.toLowerCase(), s = coachStats();
+  if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
+    const r = coachBuildRoutine(text);
+    if(!r) return { text:"Necesito ejercicios en tu biblioteca para armarte algo. Añade algunos y te propongo una rutina." };
+    return { text:`Te propongo «${r.name}»: ${r.exercises.length} ejercicios, ${r.exercises[0].sets} series de ${r.exercises[0].reps} y ${r.rest}s de descanso. Revísala y guárdala si te sirve.`, routine:r };
+  }
+  if(/c[oó]mo voy|progreso|semana|resumen|estad/.test(t)){
+    const cmp = s.lastSets ? (s.thisSets>=s.lastSets ? `vas por encima de la semana pasada (${s.lastSets})` : `la semana pasada hiciste ${s.lastSets}`) : "es tu primera semana con registros";
+    return { text:`Esta semana llevas ${s.thisSets} series en ${s.thisW} entrenos; ${cmp}.${s.missing.length?` Te faltan: ${s.missing.join(", ")}.`:" Has tocado todos los grupos grandes. 💪"}` };
+  }
+  if(/motiv|ganas|cansad|flojera|no puedo/.test(t))
+    return { text:"El que se presenta gana. No necesitas el entreno perfecto: necesitas el de hoy. Dime cuántos minutos tienes y te armo algo que puedas terminar." };
+  if(/hola|buenas|hey/.test(t))
+    return { text:`¡Hola! Soy tu ${COACH_NAME}. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
+  return { text:"Puedo crearte rutinas («arma una rutina de pierna de 45 minutos»), decirte cómo vas («¿cómo voy esta semana?») o motivarte. ¿Qué necesitas?" };
+}
+
+/* Con backend: Claude responde y puede proponer una rutina con nombres de ejercicios. */
+async function coachRemote(text){
+  const s = coachStats();
+  const ctx = { name:state.profile.name||"", gender:state.profile.gender||"", goal:state.profile.goal||"",
+    stats:s, library: state.exercises.map(e=>e.name).slice(0,200),
+    routines: state.routines.map(r=>r.name) };
+  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content:m.text }));
+  const res = await fetch(COACH_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify({ messages: hist, context: ctx }) });
+  const data = await res.json();
+  if(!data || typeof data.reply !== "string") throw new Error("respuesta vacía");
+  let routine = null;
+  if(data.routine && Array.isArray(data.routine.exercises) && data.routine.exercises.length){
+    routine = { name: String(data.routine.name||"Rutina del coach").slice(0,40), rest: clamp(num(data.routine.rest,90),15,600),
+      exercises: data.routine.exercises.slice(0,12).map(x=>{
+        const ex = state.exercises.find(e=>e.name.toLowerCase()===String(x.name||"").toLowerCase());
+        return { id: ex ? ex.id : null, name: String(x.name||"").slice(0,40), sets: clamp(num(x.sets,3),1,10), reps: clamp(num(x.reps,10),1,50), weight:0 };
+      }).filter(x=>x.name) };
+  }
+  return { text:data.reply, routine };
+}
+
+async function coachSend(text){
+  text = (text||"").trim();
+  if(!text || coachBusy) return;
+  coachPush("user", text);
+  coachBusy = true; renderCoachPanel();
+  let out;
+  try{
+    out = COACH_ENDPOINT && navigator.onLine !== false ? await coachRemote(text) : coachLocalReply(text);
+  }catch(e){ out = coachLocalReply(text); }
+  coachBusy = false;
+  coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);
+  renderCoachPanel();
+}
+
+/* Abre el editor de rutinas con la propuesta; el usuario revisa y guarda.
+   Los ejercicios que no estén se crean en la biblioteca (no como propios). */
+function coachApplyRoutine(idx){
+  const m = coachStore().msgs[idx];
+  if(!m || !m.routine) return;
+  const r = m.routine;
+  const items = r.exercises.map(x=>{
+    let ex = x.id && state.exercises.find(e=>e.id===x.id);
+    if(!ex) ex = state.exercises.find(e=>e.name.toLowerCase()===x.name.toLowerCase());
+    if(!ex){
+      const t = inferTargets(x.name, "Pecho"), grp = { Pectorales:"Pecho", Dorsales:"Espalda", Trapecio:"Espalda", Deltoides:"Hombros",
+        Bíceps:"Brazos", Tríceps:"Brazos", Antebrazos:"Brazos", Abdominales:"Core", Oblicuos:"Core", Lumbares:"Core" }[t.p[0]] || "Piernas";
+      ex = { id:uid(), name:x.name, muscle:grp, equipment:"", type:"Fuerza", custom:false };
+      state.exercises.push(ex);
+    }
+    return { exerciseId:ex.id, sets:Array.from({length:x.sets},()=>({ reps:x.reps, weight:x.weight||0 })) };
+  });
+  saveState();
+  toggleCoach(false);
+  openRoutineModal(null);
+  document.getElementById("routineName").value = r.name;
+  document.getElementById("routineRest").value = r.rest;
+  routineBuilderExercises = items;
+  renderRoutineBuilderList();
+}
+
+/* ---------- Micrófono (Web Speech API, es-CL) ---------- */
+function coachMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ showToast(ICONS.x, "Micrófono no disponible", "Tu navegador no permite dictado. Escribe tu mensaje."); return; }
+  if(coachListening && coachRec){ coachRec.stop(); return; }
+  const rec = new SR(); coachRec = rec;
+  rec.lang = "es-CL"; rec.interimResults = true; rec.maxAlternatives = 1;
+  const input = document.getElementById("coachInput");
+  rec.onresult = e=>{
+    let txt = ""; for(const r of e.results) txt += r[0].transcript;
+    input.value = txt;
+    if(e.results[e.results.length-1].isFinal){ rec.stop(); coachSend(txt); input.value = ""; }
+  };
+  rec.onend = ()=>{ coachListening = false; renderCoachMicState(); };
+  rec.onerror = ev=>{ coachListening = false; renderCoachMicState();
+    if(ev.error === "not-allowed") showToast(ICONS.x, "Permiso de micrófono", "Permite el micrófono en el navegador para hablarle al coach."); };
+  coachListening = true; renderCoachMicState();
+  try{ rec.start(); }catch(e){ coachListening = false; renderCoachMicState(); }
+}
+function renderCoachMicState(){
+  const b = document.getElementById("coachMic");
+  if(b){ b.classList.toggle("on", coachListening); b.setAttribute("aria-label", coachListening ? "Detener dictado" : "Hablar"); }
+}
+
+/* ---------- Interfaz ---------- */
+const COACH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 13.9 8.1 19.4 10 13.9 11.9 12 17.4 10.1 11.9 4.6 10 10.1 8.1 12 2.6Z"/><path d="M18.6 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/></svg>';
+const MIC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const SEND_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9Z"/></svg>';
+function renderCoachBubble(){
+  let b = document.getElementById("coachBubble");
+  const show = isPremium() && state.profile.onboarded && state.ui.currentView !== "workout";
+  if(!b){
+    b = document.createElement("button");
+    b.id = "coachBubble"; b.className = "coach-bubble";
+    b.setAttribute("data-action","coach-toggle");
+    document.body.appendChild(b);
+  }
+  b.hidden = !show;
+  const unread = !!coachStore().unread && !coachOpen;
+  b.innerHTML = `<span class="cb-orb">${COACH_ICON}</span>${unread?'<span class="cb-dot"></span>':""}`;
+  b.setAttribute("aria-label", unread ? `${COACH_NAME}: tienes un mensaje nuevo` : `Abrir ${COACH_NAME}`);
+}
+function toggleCoach(open){
+  coachOpen = open === undefined ? !coachOpen : open;
+  let p = document.getElementById("coachPanel");
+  if(!p){
+    p = document.createElement("section");
+    p.id = "coachPanel"; p.className = "coach-panel"; p.setAttribute("role","dialog"); p.setAttribute("aria-label", COACH_NAME);
+    document.body.appendChild(p);
+  }
+  p.classList.toggle("open", coachOpen);
+  if(coachOpen){
+    const c = coachStore();
+    if(!c.msgs.length) coachPush("ai", `¡Hola${state.profile.name?", "+state.profile.name.split(" ")[0]:""}! Soy tu ${COACH_NAME}. Te armo rutinas a medida, sigo tu semana y te aviso si bajas el ritmo. Escríbeme o toca el micrófono.`);
+    c.unread = false; saveState();
+    renderCoachPanel();
+    setTimeout(()=>{ const i = document.getElementById("coachInput"); if(i && matchMedia("(pointer:fine)").matches) i.focus(); }, 60);
+  }
+  renderCoachBubble();
+}
+function renderCoachPanel(){
+  const p = document.getElementById("coachPanel");
+  if(!p || !coachOpen) return;
+  const msgs = coachStore().msgs;
+  const card = (r, i) => `<div class="cc-routine">
+      <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ${r.rest}s</span></div>
+      <ol>${r.exercises.map(x=>`<li><span>${escapeHtml(x.name)}</span><i>${x.sets}×${x.reps}${x.weight?` · ${fmtNum(x.weight)} kg`:""}</i></li>`).join("")}</ol>
+      <button class="btn btn-primary btn-sm" data-action="coach-apply" data-id="${i}">Revisar y guardar</button>
+    </div>`;
+  const keep = p.querySelector(".cp-input input");
+  const draft = keep ? keep.value : "";
+  p.innerHTML = `<header class="cp-head">
+      <span class="cp-av glass" style="--s:36px;">${COACH_ICON}</span>
+      <div><b>${COACH_NAME}</b><small>${COACH_ENDPOINT ? "IA · en línea" : "IA · en tu dispositivo"} · Premium</small></div>
+      <button class="cp-x" data-action="coach-toggle" aria-label="Cerrar">${ICONS.x}</button>
+    </header>
+    <div class="cp-msgs" id="coachMsgs">${msgs.map((m,i)=>`<div class="cm ${m.role==='ai'?'ai':'me'}${m.nudge?' nudge-'+m.nudge:''}">
+        <p>${escapeHtml(m.text)}</p>${m.routine?card(m.routine,i):""}</div>`).join("")}
+      ${coachBusy?'<div class="cm ai typing"><p><span></span><span></span><span></span></p></div>':""}
+    </div>
+    <div class="cp-chips">
+      <button data-action="coach-quick" data-id="Arma una rutina para hoy">Rutina para hoy</button>
+      <button data-action="coach-quick" data-id="¿Cómo voy esta semana?">¿Cómo voy?</button>
+      <button data-action="coach-quick" data-id="Arma una rutina de lo que me falta">Lo que me falta</button>
+      <button data-action="coach-quick" data-id="Motívame">Motívame</button>
+    </div>
+    <form class="cp-input" data-coach-form>
+      <input id="coachInput" type="text" placeholder="Pídele una rutina…" autocomplete="off" enterkeyhint="send" maxlength="500">
+      <button type="button" id="coachMic" class="cp-mic" data-action="coach-mic" aria-label="Hablar">${MIC_ICON}</button>
+      <button type="submit" class="cp-send" aria-label="Enviar">${SEND_ICON}</button>
+    </form>`;
+  const inp = p.querySelector("#coachInput"); if(inp) inp.value = draft;
+  renderCoachMicState();
+  const box = p.querySelector("#coachMsgs"); box.scrollTop = box.scrollHeight;
+}
+document.addEventListener("submit", e=>{
+  if(!e.target.matches("[data-coach-form]")) return;
+  e.preventDefault();
+  const i = document.getElementById("coachInput"); const v = i.value; i.value = "";
+  coachSend(v);
+});
+
 /* ============================= EVENT DELEGATION ============================= */
 document.addEventListener("click", function(e){
   const navEl = e.target.closest("[data-nav]");
@@ -6089,6 +6446,10 @@ document.addEventListener("click", function(e){
   switch(action){
     case "open-exercise-modal": openExerciseModal(null); break;
     case "save-exercise": saveExerciseFromModal(); break;
+    case "coach-toggle": toggleCoach(); break;
+    case "coach-quick": coachSend(id); break;
+    case "coach-mic": coachMic(); break;
+    case "coach-apply": coachApplyRoutine(+id); break;
     case "mm-view": muscleMapView = id; renderMuscleMap(); break;
     case "mm-pick": muscleMapSel = muscleMapSel===id ? null : id; renderMuscleMap(); break;
     case "anat-pick":

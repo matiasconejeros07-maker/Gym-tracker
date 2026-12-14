@@ -6953,22 +6953,26 @@ async function coachRemote(text){
   const ctx = { name:state.profile.name||"", gender:state.profile.gender||"", goal:state.profile.goal||"",
     stats:s, library: state.exercises.map(e=>e.name).slice(0,200),
     routines: state.routines.map(r=>r.name) };
-  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content: m.text + (m.routine ? `\n[Rutina propuesta «${m.routine.name}», descanso ${m.routine.rest}s: ${m.routine.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.weight?` ${x.weight} kg`:""}`).join("; ")}]` : "") }));
+  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content: m.text + (m.plan ? `\n[Plan propuesto: ${m.plan.routines.map(r=>`${r.day} «${r.name}»: ${r.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}`).join("; ")}`).join(" | ")}]` : "") + (m.routine ? `\n[Rutina propuesta «${m.routine.name}», descanso ${m.routine.rest}s: ${m.routine.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.weight?` ${x.weight} kg`:""}`).join("; ")}]` : "") }));
   const res = await fetch(COACH_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
     body: JSON.stringify({ messages: hist, context: ctx, device: coachDevice() }) });
   const data = await res.json();
   if(data && data.limit) throw Object.assign(new Error("tope"), { limit:true });
   const u = coachUsage(); u.n++; localStorage.setItem("apulso_coach_usage", JSON.stringify(u));
   if(!data || typeof data.reply !== "string") throw new Error("respuesta vacía");
-  let routine = null;
-  if(data.routine && Array.isArray(data.routine.exercises) && data.routine.exercises.length){
-    routine = { name: String(data.routine.name||"Rutina del coach").slice(0,40), rest: clamp(num(data.routine.rest,90),15,600),
-      exercises: data.routine.exercises.slice(0,12).map(x=>{
+  /* El backend devuelve una lista de rutinas: una sola → tarjeta de rutina;
+     varias → plan semanal con «Guardar las N rutinas». */
+  const rs = (Array.isArray(data.routines) ? data.routines : (data.routine ? [data.routine] : []))
+    .filter(r=>r && Array.isArray(r.exercises) && r.exercises.length).slice(0,7)
+    .map(r=>({ name: String(r.name||"Rutina de Pulso").slice(0,40), day: String(r.day||"").slice(0,3), rest: clamp(num(r.rest,90),15,600),
+      exercises: r.exercises.slice(0,12).map(x=>{
         const ex = state.exercises.find(e=>e.name.toLowerCase()===String(x.name||"").toLowerCase());
-        return { id: ex ? ex.id : null, name: String(x.name||"").slice(0,40), sets: clamp(num(x.sets,3),1,10), reps: clamp(num(x.reps,10),1,50), weight:0 };
-      }).filter(x=>x.name) };
-  }
-  return { text:data.reply, routine };
+        const prev = ex ? lastSessionSets(ex.id) : [];
+        return { id: ex ? ex.id : null, name: String(x.name||"").slice(0,40), sets: clamp(num(x.sets,3),1,10), reps: clamp(num(x.reps,10),1,50),
+                 weight: prev.length ? Math.max(...prev.map(s=>s.weight)) : 0 };
+      }).filter(x=>x.name) }));
+  if(rs.length > 1) return { text:data.reply, plan:{ type:"", days:rs.length, routines:rs } };
+  return { text:data.reply, routine: rs[0] || null };
 }
 
 async function coachSend(text){
@@ -6982,8 +6986,9 @@ async function coachSend(text){
     const local = coachLocalReply(text);
     /* Lo que Pulso resuelve en el teléfono (rutinas, seguimiento, dudas
        frecuentes) no gasta IA; el resto va al backend mientras quede cupo. */
-    const handled = !/^No te pillé/.test(local.text) &&
-      !(local.routine && !local.followUp && !/rutina|arma|crea|dise[ñn]a|hazme|dame/i.test(text) && COACH_ENDPOINT);
+    /* Con la IA en línea, ella responde todo (piensa de verdad). Solo se
+       resuelve en el teléfono lo trivial: guardar lo ya propuesto. */
+    const handled = local.apply !== undefined || /^Listo: guardé/.test(local.text);
     out = (COACH_ENDPOINT && navigator.onLine !== false && !handled && coachUsage().n < COACH_DAILY_CAP)
       ? await coachRemote(text) : local;
     if(COACH_ENDPOINT && !handled && coachUsage().n >= COACH_DAILY_CAP)

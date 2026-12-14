@@ -2130,7 +2130,7 @@ function muscleIcon(m){
 }
 
 /* ===================== ANATOMÍA (mapa muscular realista) ===================== */
-const ANAT_SIL = "M100 6 C88 6 80 16 80 32 C80 44 83 54 89 60 L89 70 C84 76 72 80 60 84 C50 87 44 96 42 110 C40 122 39 136 38 150 C36 166 34 180 33 194 C31 212 28 232 26 252 C24 262 21 272 23 284 C25 291 32 291 33 283 C34 273 36 264 38 256 C42 236 46 214 50 196 C52 184 54 170 56 156 C58 147 62 141 66 141 C68 160 68 178 68 196 C66 210 64 222 64 236 C62 262 64 290 70 318 C72 330 70 342 68 356 C66 376 68 394 70 406 C68 414 64 422 70 426 L90 426 C92 418 90 410 90 404 C92 384 94 362 92 340 C92 330 94 322 96 314 C98 296 99 276 100 258";
+const ANAT_SIL = "M100 6 C88 6 80 16 80 32 C80 44 83 54 89 60 L89 70 C84 76 72 80 60 84 C50 87 44 96 42 110 C40 122 39 136 38 150 C36 166 34 180 33 194 C31 212 28 232 26 252 C25 260 23 267 24 274 C25 281 32 282 33 275 C34 269 36 262 38 256 C42 236 46 214 50 196 C52 184 54 170 56 156 C58 147 62 141 66 141 C68 160 68 178 68 196 C66 210 64 222 64 236 C62 262 64 290 70 318 C72 330 70 342 68 356 C66 376 68 394 70 406 C68 414 64 422 70 426 L90 426 C92 418 90 410 90 404 C92 384 94 362 92 340 C92 330 94 322 96 314 C98 296 99 276 100 258";
 /* Cada músculo: [lado, ángulo de fibra, trazado de la mitad izquierda]. */
 const ANAT = {
   front: {
@@ -2141,7 +2141,6 @@ const ANAT = {
     "Bíceps":       [0, 85, "M45 143 C40 153 38 165 39 177 C40 186 45 190 50 188 C55 182 58 169 58 157 C58 148 53 140 45 143Z"],
     "Antebrazos":   [0, 75, "M37 191 C32 206 29 222 27 240 C26 249 31 253 35 249 C42 235 47 219 51 203 C52 194 44 187 37 191Z"],
     "Oblicuos":     [0, 120,"M68 144 C70 160 70 178 69 196 C68 208 70 220 76 230 C80 232 86 232 87 226 L87 149 C82 146 74 144 68 144Z"],
-    "Serrato":      [0, 160,"M66 142 C70 141 74 142 77 144 L69 150Z M66 152 C70 151 74 152 78 154 L70 160Z M67 162 C71 161 75 162 78 164 L71 170Z"],
     "Abdominales":  [0, 90, "M89 145 C93 144 96 144 98 145 L98 160 L89 160 C88 155 88 150 89 145Z M89 163 L98 163 L98 179 L89 179Z M89 182 L98 182 L98 198 L89 198Z M89 201 L98 201 L98 232 C94 228 91 220 89 210Z"],
     "Aductores":    [0, 100,"M88 236 C86 252 86 268 89 282 C94 276 98 264 99 254 L99 240Z"],
     "Cuádriceps":   [0, 88, "M64 238 C60 258 60 282 64 302 C66 312 71 316 74 310 C72 288 72 264 74 244Z M76 236 C72 256 72 282 76 302 C78 310 86 310 88 302 C90 280 90 258 87 238 C84 232 79 232 76 236Z M88 284 C86 296 86 306 90 314 C94 316 96 310 96 302 C96 294 92 288 88 284Z"],
@@ -2180,7 +2179,8 @@ function anatSx(sex, y){
 function anatWarp(d, sex){
   return d.replace(/(-?\d*\.?\d+)[ ,](-?\d*\.?\d+)/g, (_,x,y)=>{
     x=+x; y=+y;
-    const ny = y < 230 ? y*1.02 : 234.6 + (y-230)*1.2;
+    const leg = x > 56 && x < 144;
+    const ny = (y < 230 || !leg) ? y*1.02 : 234.6 + (y-230)*1.2;
     const nx = 100 + (x-100)*anatSx(sex, y);
     return nx.toFixed(1)+" "+ny.toFixed(1);
   });
@@ -2208,11 +2208,11 @@ function anatomySVG(side, level, opts={}){
   const sex = opts.sex || anatSex();
   const set = sex === "f" ? { ...ANAT[side], ...Object.fromEntries(Object.entries(ANAT_F[side]).map(([k,d])=>[k,[0,ANAT[side][k][1],d]])) } : ANAT[side];
   const angles = [...new Set(Object.values(set).map(v=>v[1]))];
-  let defs = `<linearGradient id="${id}sk" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#16323e"/><stop offset=".6" stop-color="#0a1c25"/><stop offset="1" stop-color="#050f15"/></linearGradient>
+  let defs = `<linearGradient id="${id}sk" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#1d3d4a"/><stop offset=".6" stop-color="#15303b"/><stop offset="1" stop-color="#0e232c"/></linearGradient>
     <linearGradient id="${id}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
     <linearGradient id="${id}hr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a6d7e"/><stop offset=".5" stop-color="#173845"/><stop offset="1" stop-color="#0a1f28"/></linearGradient>
     <radialGradient id="${id}h" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  angles.forEach(a=>{ defs += `<pattern id="${id}p${a}" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="2.2" height=".55" fill="#000" fill-opacity=".17"/></pattern>`; });
+  angles.forEach(a=>{ defs += `<pattern id="${id}p${a}" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><rect width="2.2" height=".55" fill="#000" fill-opacity=".1"/></pattern>`; });
   let body = "";
   for(const [name,[_,ang,d]] of Object.entries(set)){
     const key = ANAT_ALIAS[name] || name;
@@ -2225,7 +2225,7 @@ function anatomySVG(side, level, opts={}){
     <defs>${defs}</defs>
     <ellipse cx="100" cy="236" rx="92" ry="236" fill="url(#${id}h)"/>
     <g fill="url(#${id}sk)">${anatMir(ANAT_SIL,sex)}</g>
-    <g fill="none" stroke="rgba(170,240,255,.55)" stroke-width="1.3">${anatMir(ANAT_SIL,sex)}</g>
+    <g fill="none" stroke="rgba(170,240,255,.22)" stroke-width="1">${anatMir(ANAT_SIL,sex)}</g>
     ${sex==='f' ? `<g fill="url(#${id}hr)">${anatMir(ANAT_HAIR[side],sex)}</g>` : ""}
     ${side==='front' ? `` : `<path d="M100 153 V226" stroke="rgba(0,0,0,.5)" stroke-width="1.2"/>`}
     ${body}

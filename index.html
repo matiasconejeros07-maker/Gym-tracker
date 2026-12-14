@@ -2222,8 +2222,8 @@ function muscleIconGlass(m, ex){
   let S, x0, y0;
   const box = lit.length && m !== "Cardio" ? anatBox(sex, side, lit) : null;
   if(box){
-    S = Math.max(box.w, box.h)*1.22;
-    S = Math.min(Math.max(S, vh*.2), vh*.5);
+    S = Math.max(box.w, box.h)*1.65;
+    S = Math.min(Math.max(S, vh*.28), vh*.6);
     const cy = box.y+box.h/2;
     x0 = cx0 - S/2;              /* centrado en el eje del cuerpo: simétrico */
     y0 = Math.min(Math.max(cy - S/2, vy), vy+vh-S);

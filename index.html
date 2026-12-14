@@ -1563,6 +1563,7 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
     transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;}
   .coach-panel.open{transform:none;}
   body.coach-open .coach-bubble,body.coach-open .bottom-nav{display:none!important;}
+  body.coach-open:not(.kb-open) .coach-panel{top:0!important;bottom:0!important;height:auto!important;}
   body.coach-open:not(.kb-open) .coach-panel form{padding-bottom:calc(12px + env(safe-area-inset-bottom));}
   .cp-msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
 }
@@ -6585,6 +6586,116 @@ function coachBuildRoutine(text){
     exercises: picked.map(e=>({ id:e.id, name:e.name, sets, reps, weight:last(e.id) })) };
 }
 
+
+/* ---------- Memoria de la conversación: la última rutina propuesta ---------- */
+function coachLastRoutine(){
+  const msgs = coachStore().msgs;
+  for(let i=msgs.length-1, k=0; i>=0 && k<10; i--, k++) if(msgs[i].routine) return { r: msgs[i].routine, idx: i };
+  return null;
+}
+/* Minutos estimados: ~40 s por serie + el descanso entre series, ~1 min de
+   cambio entre ejercicios y 5 min de calentamiento. */
+function routineMinutes(r){
+  let sec = 300;
+  r.exercises.forEach(x=>{ sec += x.sets*40 + (x.sets-1)*r.rest + 60; });
+  return Math.round(sec/60);
+}
+function cloneRoutine(r, patch){ return { ...r, ...patch, exercises: (patch&&patch.exercises)||r.exercises.map(x=>({...x})) }; }
+function routineSummary(r){ return `«${r.name}»: ${r.exercises.length} ejercicios, unos ${routineMinutes(r)} minutos.`; }
+function coachFollowUp(t, raw){
+  const L = coachLastRoutine();
+  if(!L) return null;
+  const r = L.r, mins = routineMinutes(r);
+  const series = r.exercises.reduce((a,x)=>a+x.sets,0);
+  if(/cuanto (tiempo|dura|demora|me (toma|demoro|tardo))|duracion|cuanto es|tiempo es|cuantos minutos/.test(t))
+    return { text:`«${r.name}» te toma unos ${mins} minutos: ${series} series de ~40 s, ${r.rest}s de descanso entre series y 5 min de calentamiento. Si tienes menos tiempo, dime «hazla de 30 minutos» y la ajusto.` };
+  const target = (t.match(/(\d{2,3})\s*(min|minutos)/)||[])[1];
+  if(target || /mas cort|mas rapid|menos tiempo|tengo poco tiempo|acortala|resumela/.test(t)){
+    const goal = target ? +target : Math.max(20, Math.round(mins*0.65));
+    let ex = r.exercises.map(x=>({...x})), rest = r.rest, nr = ()=>({ ...r, rest, exercises:ex });
+    while(routineMinutes(nr()) > goal && rest > 60){ rest -= 15; }
+    while(routineMinutes(nr()) > goal && ex.some(x=>x.sets>2)){ const m = ex.reduce((a,x)=>x.sets>a.sets?x:a); m.sets--; }
+    while(routineMinutes(nr()) > goal && ex.length > 3) ex.pop();
+    const out = { ...nr(), name: r.name.replace(/ · \d+ min$/,"") + ` · ${goal} min` };
+    return { text:`Listo, versión de ~${routineMinutes(out)} minutos: ${out.exercises.length} ejercicios y ${rest}s de descanso. Dejé primero los multiarticulares, que son los que más rinden.`, routine: out };
+  }
+  if(/mas largo|mas larga|mas volumen|tengo (mas|harto) tiempo|alargala/.test(t)){
+    const out = cloneRoutine(r); out.exercises.forEach(x=>x.sets = Math.min(x.sets+1, 6));
+    return { text:`Le subí una serie a cada ejercicio: ahora son unos ${routineMinutes(out)} minutos.`, routine: out };
+  }
+  if(/dificil|intens|mas pesad|mas fuerte|avanzad|mas duro|subele/.test(t)){
+    const out = cloneRoutine(r, { name: r.name.replace(/ · (Intensa|Suave)$/,"") + " · Intensa" });
+    out.exercises.forEach(x=>{ x.sets = Math.min(x.sets+1, 6); if(x.weight) x.weight = Math.round(x.weight*1.05/2.5)*2.5; });
+    return { text:`Subí la exigencia: una serie más por ejercicio y +5 % de peso donde ya tienes marca. Dura unos ${routineMinutes(out)} minutos. Si alguna serie sale con la técnica rota, baja el peso: la técnica manda.`, routine: out };
+  }
+  if(/facil|suave|principiante|liviana|mas ligera|bajale|estoy cansad/.test(t)){
+    const out = cloneRoutine(r, { name: r.name.replace(/ · (Intensa|Suave)$/,"") + " · Suave" });
+    out.exercises.forEach(x=>{ x.sets = Math.max(x.sets-1, 2); x.reps = Math.min(x.reps+2, 15); if(x.weight) x.weight = Math.round(x.weight*0.85/2.5)*2.5; });
+    return { text:`Versión suave: una serie menos, un par de repeticiones más y −15 % de peso. Unos ${routineMinutes(out)} minutos. Ideal para volver o para un día cansado.`, routine: out };
+  }
+  const named = r.exercises.find(x=>t.includes(x.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")));
+  if(/cambia|reemplaza|otro (ejercicio|en vez)|en vez de|no (me gusta|puedo hacer)|quita|saca|elimina|sin /.test(t)){
+    if(!named) return { text:`¿Cuál quieres cambiar? Dime por ejemplo «cambia ${r.exercises[r.exercises.length-1].name}» o «quita ${r.exercises[0].name}».` };
+    const out = cloneRoutine(r);
+    const i = out.exercises.findIndex(x=>x.name===named.name);
+    if(/quita|saca|elimina|sin /.test(t)){
+      out.exercises.splice(i,1);
+      return { text:`Saqué ${named.name}. Quedan ${out.exercises.length} ejercicios, unos ${routineMinutes(out)} minutos.`, routine: out };
+    }
+    const orig = state.exercises.find(e=>e.id===named.id || e.name===named.name);
+    const tg = orig ? exerciseTargets(orig).p : [];
+    const used = new Set(out.exercises.map(x=>x.name));
+    const names = new Set(state.exercises.map(e=>e.name));
+    const pool = state.exercises.filter(e=>!used.has(e.name) && e.muscle!=="Cardio")
+      .concat(Object.entries(PLAN_EXERCISES).filter(([n,c])=>!names.has(n) && !used.has(n) && c[0]!=="Cardio")
+      .map(([n,c])=>({ id:null, name:n, muscle:c[0], equipment:c[1], type:c[2] })));
+    const alt = pool.find(e=>exerciseTargets(e).p[0]===tg[0])
+             || pool.find(e=>exerciseTargets(e).p.some(m=>tg.includes(m)))
+             || pool.find(e=>orig && e.muscle===orig.muscle)
+             || pool.find(e=>exerciseTargets(e).s.some(m=>tg.map(x=>x.toLowerCase()).includes(m.toLowerCase())));
+    if(!alt) return { text:`No encuentro en tu biblioteca otro ejercicio para ${tg.join(" y ")||"ese músculo"}. Agrégalo en Ejercicios y te lo propongo.` };
+    const p = alt.id ? lastSessionSets(alt.id) : [];
+    out.exercises[i] = { id:alt.id, name:alt.name, sets:named.sets, reps:named.reps, weight: p.length ? Math.max(...p.map(x=>x.weight)) : 0 };
+    const at = exerciseTargets(alt).p.filter(m=>tg.includes(m));
+    return { text:`Cambié ${named.name} por ${alt.name}: también trabaja ${(at.length?at:tg).join(" y ").toLowerCase()}.`, routine: out };
+  }
+  if(/por que|porque (esos|estos)|explica|para que sirve|que trabaja|que musculos/.test(t)){
+    const lines = r.exercises.map(x=>{ const e = state.exercises.find(y=>y.id===x.id||y.name===x.name); const tg = e ? exerciseTargets(e) : {p:[],s:[]};
+      return `• ${x.name}: ${tg.p.join(", ")||"general"}${tg.s.length?` (y ${tg.s.join(", ").toLowerCase()})`:""}`; });
+    return { text:`Así está pensada «${r.name}»:\n${lines.join("\n")}\nPrimero lo pesado y multiarticular, al final lo más aislado, para que llegues fresco a lo que más carga.` };
+  }
+  if(/peso|kilos|kg|cuanto (levanto|cargo|pongo)/.test(t)){
+    const con = r.exercises.filter(x=>x.weight), sin = r.exercises.filter(x=>!x.weight);
+    return { text:`${con.length?`Los pesos salen de tu última sesión (${con.map(x=>`${x.name} ${fmtNum(x.weight)} kg`).join(", ")}). Si completas todas las reps, la próxima sube 2,5 kg. `:""}${sin.length?`Para ${sin.map(x=>x.name).join(", ")} aún no tengo registro: elige un peso con el que termines las ${sin[0].reps} reps dejando 2 en reserva.`:""}` };
+  }
+  if(/descanso|descansar|entre series/.test(t))
+    return { text:`Descansa ${r.rest} s entre series. Para fuerza (≤6 reps) sube a 2–3 min; para hipertrofia 60–90 s va bien. El temporizador de la app te avisa cuando toca.` };
+  if(/^(si|dale|ok|okey|perfecto|me gusta|guardala|guarda(la)?|listo|vamos|de una)\b/.test(t))
+    return { text:`¡Vamos! Te abro «${r.name}» para que la revises y la guardes.`, apply: L.idx };
+  if(/que ejercicios|cuales son|repite|de nuevo la rutina|muestrame/.test(t))
+    return { text:`Aquí está de nuevo ${routineSummary(r)}`, routine: cloneRoutine(r) };
+  return null;
+}
+/* Preguntas frecuentes de gimnasio: respuestas cortas, generales, sin consejo médico. */
+const COACH_FAQ = [
+  [/protein/, "Para ganar músculo apunta a 1,6–2,2 g de proteína por kilo al día, repartida en 3–5 comidas. Con tu peso registrado son unos PROT g diarios."],
+  [/calent/, "Calienta 5–8 minutos: algo de cardio suave y luego 2–3 series ligeras del primer ejercicio subiendo el peso. Llegas más fuerte y con menos riesgo."],
+  [/agujeta|dolor muscular|adolorid/, "El dolor muscular de 24–72 h es normal tras un estímulo nuevo. Muévete suave, duerme bien y entrena otro grupo. Si es dolor agudo o en una articulación, para y consúltalo con un profesional."],
+  [/cuantas veces|cuantos dias|frecuencia/, "Entrenar cada grupo 2 veces por semana es lo que mejor funciona para la mayoría: 3–4 días a la semana bien hechos rinden más que 6 a medias."],
+  [/cardio/, "El cardio suma salud y ayuda a bajar grasa. 2–3 sesiones de 20–30 min a la semana, idealmente después de las pesas o en otro día, no le quitan a tu fuerza."],
+  [/creatina/, "La creatina monohidrato es el suplemento con más evidencia: 3–5 g al día, todos los días, a cualquier hora. Si tienes algún problema de salud, consúltalo antes con un médico."],
+  [/dormir|sueno|descanso entre dias|recuper/, "El músculo crece descansando: 7–9 horas de sueño y al menos 48 h antes de volver a cargar fuerte el mismo grupo."],
+  [/bajar (de )?peso|perder grasa|definir|adelgaz/, "Para bajar grasa: déficit de ~300–500 kcal, proteína alta y sigue entrenando pesado para no perder músculo. En tu perfil tienes las calorías calculadas."],
+  [/hipertrofia|ganar musculo|crecer/, "Para ganar músculo: 10–20 series por grupo a la semana, entre 6 y 12 reps cerca del fallo, y sube peso o reps cuando puedas. Constancia por sobre todo."],
+  [/tecnica|postura|como se hace/, "Técnica primero: rango completo, control al bajar y espalda neutra. Si dudas, graba una serie y compárala, o pide ayuda a un profesor de la sala."]
+];
+function coachFAQ(t){
+  const hit = COACH_FAQ.find(([re])=>re.test(t));
+  if(!hit) return null;
+  const kg = currentWeight && currentWeight();
+  return { text: hit[1].replace("PROT", kg ? `${Math.round(kg*1.6)}–${Math.round(kg*2.2)}` : "—") };
+}
+
 /* Motivación con datos reales del usuario; varía para no repetirse. */
 function coachMotivation(s){
   const name = (state.profile.name||"").split(" ")[0] || "crack";
@@ -6611,6 +6722,8 @@ function coachMotivation(s){
 function coachLocalReply(text){
   /* Sin tildes: «Motívame» y «motivame» son lo mismo. */
   const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), s = coachStats();
+  const fu = coachFollowUp(t, text); if(fu) return fu;
+  const faq = /rutina|arma|crea/.test(t) ? null : coachFAQ(t); if(faq) return faq;
   if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
     const r = coachBuildRoutine(text);
     if(!r) return { text:"Necesito ejercicios en tu biblioteca para armarte algo. Añade algunos y te propongo una rutina." };
@@ -6623,7 +6736,10 @@ function coachLocalReply(text){
   if(/motiv|animo|ganas|cansad|flojera|no puedo|empuj/.test(t)) return { text: coachMotivation(s) };
   if(/hola|buenas|hey/.test(t))
     return { text:`¡Hola! Soy ${COACH_NAME}, tu entrenador con IA. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
-  return { text:"Puedo crearte rutinas («arma una rutina de pierna de 45 minutos»), decirte cómo vas («¿cómo voy esta semana?») o motivarte. ¿Qué necesitas?" };
+  const L = coachLastRoutine();
+  return { text: L
+    ? `No te pillé del todo. Sobre «${L.r.name}» puedo decirte cuánto dura, hacerla más corta, más intensa o más suave, cambiar un ejercicio o explicarte qué trabaja cada uno. También respondo dudas de proteína, calentamiento, cardio o descanso.`
+    : "No te pillé del todo. Puedo armarte una rutina («pierna de 45 minutos»), decirte cómo vas esta semana, motivarte o responderte de proteína, calentamiento, cardio o descanso. ¿Qué necesitas?" };
 }
 
 /* Con backend: Claude responde y puede proponer una rutina con nombres de ejercicios. */
@@ -6632,7 +6748,7 @@ async function coachRemote(text){
   const ctx = { name:state.profile.name||"", gender:state.profile.gender||"", goal:state.profile.goal||"",
     stats:s, library: state.exercises.map(e=>e.name).slice(0,200),
     routines: state.routines.map(r=>r.name) };
-  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content:m.text }));
+  const hist = coachStore().msgs.slice(-12).map(m=>({ role: m.role==="ai"?"assistant":"user", content: m.text + (m.routine ? `\n[Rutina propuesta «${m.routine.name}», descanso ${m.routine.rest}s: ${m.routine.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.weight?` ${x.weight} kg`:""}`).join("; ")}]` : "") }));
   const res = await fetch(COACH_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
     body: JSON.stringify({ messages: hist, context: ctx }) });
   const data = await res.json();
@@ -6664,6 +6780,7 @@ async function coachSend(text){
   coachBusy = false;
   coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);
   renderCoachPanel();
+  if(out.apply !== undefined) setTimeout(()=>coachApplyRoutine(out.apply), 700);
 }
 
 /* Abre el editor de rutinas con la propuesta; el usuario revisa y guarda.
@@ -6742,7 +6859,7 @@ function coachFit(){
   const h = vv ? vv.height : window.innerHeight, t = vv ? vv.offsetTop : 0;
   p.style.setProperty("--vvh", h + "px");
   p.style.setProperty("--vvt", t + "px");
-  document.body.classList.toggle("kb-open", window.innerHeight - h > 120);
+  document.body.classList.toggle("kb-open", window.innerHeight - h > 120 && document.activeElement && document.activeElement.matches("input,textarea"));
   const m = p.querySelector(".cp-msgs"); if(m) m.scrollTop = m.scrollHeight;
 }
 function coachLock(on){
@@ -6756,6 +6873,8 @@ function coachLock(on){
       const f = () => { if(b.classList.contains("coach-open")) requestAnimationFrame(coachFit); };
       visualViewport.addEventListener("resize", f);
       visualViewport.addEventListener("scroll", f);
+      document.addEventListener("focusout", ()=>setTimeout(f, 300));
+      document.addEventListener("focusin", f);
     }
     coachFit();
   } else if(!on && b.classList.contains("coach-open")){
@@ -6788,7 +6907,7 @@ function renderCoachPanel(){
   if(!p || !coachOpen) return;
   const msgs = coachStore().msgs;
   const card = (r, i) => `<div class="cc-routine">
-      <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ${r.rest}s</span></div>
+      <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ~${routineMinutes(r)} min</span></div>
       <ol>${r.exercises.map(x=>`<li><span>${escapeHtml(x.name)}</span><i>${x.sets}×${x.reps}${x.weight?` · ${fmtNum(x.weight)} kg`:""}</i></li>`).join("")}</ol>
       <button class="btn btn-primary btn-sm" data-action="coach-apply" data-id="${i}">Revisar y guardar</button>
     </div>`;
@@ -6804,6 +6923,12 @@ function renderCoachPanel(){
       ${coachBusy?'<div class="cm ai typing"><p><span></span><span></span><span></span></p></div>':""}
     </div>
     <div class="cp-chips">
+      ${(msgs.length && msgs[msgs.length-1].routine) ? `
+      <button data-action="coach-quick" data-id="¿Cuánto dura?">¿Cuánto dura?</button>
+      <button data-action="coach-quick" data-id="Hazla más corta">Más corta</button>
+      <button data-action="coach-quick" data-id="Hazla más difícil">Más intensa</button>
+      <button data-action="coach-quick" data-id="¿Por qué esos ejercicios?">¿Por qué estos?</button>
+      <button data-action="coach-quick" data-id="Dale, guárdala">Guárdala</button>` : ""}
       <button data-action="coach-quick" data-id="Arma una rutina para hoy">Rutina para hoy</button>
       <button data-action="coach-quick" data-id="¿Cómo voy esta semana?">¿Cómo voy?</button>
       <button data-action="coach-quick" data-id="Arma una rutina de lo que me falta">Lo que me falta</button>

@@ -19,7 +19,9 @@
  * resumen semanal); con él, además responde cualquier pregunta con Claude.
  */
 
-const MODELO = "claude-opus-5-5";
+const MODELO = "claude-haiku-5-5";   // rápido y barato: ~US$0,0003 por mensaje
+const TOPE_DIARIO_USUARIO = 30;       // mensajes a la IA por usuario y día
+const TOPE_DIARIO_TOTAL = 5000;       // freno de gasto para toda la app (US$1,5/día aprox.)
 const MAX_MENSAJES = 16;      // historial que se envía
 const MAX_CARACTERES = 2000;  // por mensaje
 
@@ -80,6 +82,24 @@ function doPost(e) {
       content: "<contexto>" + contexto + "</contexto>\n\n" + mensajes[mensajes.length - 1].content
     };
 
+    // Topes: por dispositivo (id anónimo que genera la app) y total del día.
+    const hoy = Utilities.formatDate(new Date(), "America/Santiago", "yyyy-MM-dd");
+    const id = String(entrada.device || "anon").replace(/[^a-z0-9]/gi, "").slice(0, 40) || "anon";
+    const cache = CacheService.getScriptCache();
+    const claveUsuario = "u_" + hoy + "_" + id;
+    const usados = Number(cache.get(claveUsuario) || 0);
+    if (usados >= TOPE_DIARIO_USUARIO) return json_({ limit: true, reply: "", routine: null });
+    const lock = LockService.getScriptLock();
+    lock.waitLock(5000);
+    const props = PropertiesService.getScriptProperties();
+    const claveTotal = "total_" + hoy;
+    const total = Number(props.getProperty(claveTotal) || 0);
+    if (total >= TOPE_DIARIO_TOTAL) { lock.releaseLock(); return json_({ limit: true, reply: "", routine: null }); }
+    props.setProperty(claveTotal, String(total + 1));
+    lock.releaseLock();
+    cache.put(claveUsuario, String(usados + 1), 21600);
+    limpiarTotales_(props, claveTotal);
+
     const clave = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
     if (!clave) return json_({ error: "Falta ANTHROPIC_API_KEY en las propiedades del script." });
 
@@ -89,16 +109,14 @@ function doPost(e) {
       muteHttpExceptions: true,
       headers: {
         "x-api-key": clave,
-        "anthropic-version": "2026-10-21",
-        "anthropic-beta": "server-side-fallback-2026-07-01"
+        "anthropic-version": "2026-10-21"
       },
       payload: JSON.stringify({
         model: MODELO,
-        max_tokens: 4000,
+        max_tokens: 2000,
         system: SISTEMA,
         messages: mensajes,
-        output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
-        fallbacks: "default"
+        output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } }
       })
     });
 
@@ -111,6 +129,12 @@ function doPost(e) {
   } catch (err) {
     return json_({ error: String(err) });
   }
+}
+
+// Borra los contadores de días anteriores para no llenar las propiedades.
+function limpiarTotales_(props, claveHoy) {
+  if (Math.random() > 0.02) return;
+  Object.keys(props.getProperties()).forEach(k => { if (k.indexOf("total_") === 0 && k !== claveHoy) props.deleteProperty(k); });
 }
 
 function json_(obj) {

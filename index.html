@@ -418,7 +418,12 @@ body.zoomed .coach-bubble::after{animation:none;}
 .ccr-head span{font-size:11px;color:var(--text-dim);}
 .cc-routine ol{margin:0 0 10px;padding-left:18px;font-size:13px;}
 .cc-routine li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;}
-.cc-routine li i{font-style:normal;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+.cc-routine li i{font-style:normal;color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;}
+.cc-routine li span{min-width:0;}
+.cc-plan .cc-routine{margin-top:8px;}
+.ccr-head b em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-right:7px;}
+.cc-plan .cc-saveall{width:100%;justify-content:center;margin-top:10px;}
+.cc-saved{margin-top:10px;font-size:13px;font-weight:700;color:#2bffa8;text-align:center;}
 .cp-chips{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none;}
 .cp-chips button{flex:none;font:inherit;font-size:12px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:6px 11px;cursor:pointer;touch-action:manipulation;}
 .cp-input{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.06);}
@@ -6801,6 +6806,65 @@ function coachFollowUp(t, raw){
     return { text:`Aquí está de nuevo ${routineSummary(r)}`, routine: cloneRoutine(r) };
   return null;
 }
+
+/* ---------- Plan semanal: «rutina de 3 días a la semana» → 3 rutinas ---------- */
+const COACH_NUM = { un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6 };
+function coachPlanDays(t){
+  const m = t.match(/\b(\d|una?|uno|dos|tres|cuatro|cinco|seis)\s*(dias|veces)\b/);
+  let n = m ? (COACH_NUM[m[1]] || +m[1]) : 0;
+  if(!n && /semanal|para la semana|split|plan de entren/.test(t)) n = clamp(num(state.profile.days, 3), 2, 6);
+  return n ? clamp(n, 2, 6) : 0;
+}
+function coachBuildPlan(t, days){
+  const goal = /fuerza/.test(t) ? "fuerza" : /grasa|bajar|definir|adelgaz/.test(t) ? "grasa"
+    : PLAN_GOALS[state.profile.goal] ? state.profile.goal : "musculo";
+  const kg = typeof currentWeight === "function" ? currentWeight() : null;
+  const plan = buildPlan(goal, days, /full|cuerpo completo/.test(t) ? "full" : /ppl|empuje|push/.test(t) ? "ppl" : null,
+    { kg, gender: state.profile.gender, activity: state.profile.activity, goal });
+  const list = plan.list.map((d, di)=>({
+    name: d.name, rest: plan.rest, day: plan.week[di], focus: d.focus,
+    exercises: d.entries.map(e=>{
+      const ex = state.exercises.find(x=>x.name.toLowerCase()===e.n.toLowerCase());
+      const prev = ex ? lastSessionSets(ex.id) : [];
+      return { id: ex ? ex.id : null, name: e.n, sets: e.sets, reps: e.reps,
+               weight: prev.length ? Math.max(...prev.map(x=>x.weight)) : e.weight };
+    })
+  }));
+  const label = PLAN_GOALS[goal].label.toLowerCase();
+  return { text: `Tu semana de ${days} días (${plan.type}), pensada para ${label}: ${list.map(r=>`${r.day} ${r.name}`).join(", ")}. Los pesos salen de tus marcas cuando las tienes; si no, de tu peso y nivel. Guárdalas todas con un toque.`,
+           plan: { type: plan.type, days, routines: list } };
+}
+/* Guarda el plan entero: se AÑADE a tus rutinas, nunca reemplaza nada. */
+function coachSavePlan(idx, quiet){
+  const m = coachStore().msgs[idx];
+  if(!m || !m.plan || m.plan.saved) return;
+  const saved = [];
+  m.plan.routines.forEach(r=>{
+    const exercises = r.exercises.map(x=>{
+      let ex = (x.id && state.exercises.find(e=>e.id===x.id)) || state.exercises.find(e=>e.name.toLowerCase()===x.name.toLowerCase());
+      if(!ex){
+        const c = PLAN_EXERCISES[x.name] || ["Piernas","","Fuerza"];
+        ex = { id:uid(), name:x.name, muscle:c[0], equipment:c[1], type:c[2], custom:false };
+        state.exercises.push(ex);
+      }
+      return { exerciseId: ex.id, sets: Array.from({length:x.sets},()=>({ reps:x.reps, weight:x.weight||0 })) };
+    });
+    let name = r.name;
+    if(state.routines.some(x=>x.name.toLowerCase()===name.toLowerCase())) name = `${r.name} · Pulso`;
+    let k = 2; const base = name;
+    while(state.routines.some(x=>x.name.toLowerCase()===name.toLowerCase())) name = `${base} ${k++}`;
+    saved.push(name);
+    state.routines.push({ id:uid(), name, restSeconds:r.rest, custom:false, fromPlan:true, exercises });
+  });
+  m.plan.saved = true;
+  saveState();
+  const msg = `Listo: guardé las ${m.plan.routines.length} rutinas en Rutinas. Empieza el ${({Lun:"lunes",Mar:"martes","Mié":"miércoles",Jue:"jueves",Vie:"viernes","Sáb":"sábado"})[m.plan.routines[0].day]||"primer día"} con «${saved[0]}»; en Rutinas, «Tu próximo entreno» te irá marcando cuál toca.`;
+  if(quiet){ setTimeout(()=>{ if(typeof renderRoutinesView === "function") renderRoutinesView(); }, 0); return msg; }
+  coachPush("ai", msg);
+  renderCoachPanel();
+  if(typeof renderRoutinesView === "function") renderRoutinesView();
+}
+
 /* Preguntas frecuentes de gimnasio: respuestas cortas, generales, sin consejo médico. */
 const COACH_FAQ = [
   [/protein/, "Para ganar músculo apunta a 1,6–2,2 g de proteína por kilo al día, repartida en 3–5 comidas. Con tu peso registrado son unos PROT g diarios."],
@@ -6847,6 +6911,10 @@ function coachMotivation(s){
 function coachLocalReply(text){
   /* Sin tildes: «Motívame» y «motivame» son lo mismo. */
   const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), s = coachStats();
+  const lastPlanIdx = (()=>{ const ms = coachStore().msgs; for(let i=ms.length-1;i>=Math.max(0,ms.length-6);i--) if(ms[i].plan) return ms[i].plan.saved ? -1 : i; return -1; })();
+  if(lastPlanIdx >= 0 && /^(si|dale|ok|okey|perfecto|me gusta|guarda|listo|de una|vamos)\b/.test(t))
+    return { text: coachSavePlan(lastPlanIdx, true) };
+  const pd = coachPlanDays(t); if(pd && /rutina|plan|entren|arma|crea|hazme|dame|semana/.test(t)) return coachBuildPlan(t, pd);
   const fu = coachFollowUp(t, text); if(fu) return { ...fu, followUp:true };
   const faq = /rutina|arma|crea/.test(t) ? null : coachFAQ(t); if(faq) return faq;
   if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
@@ -6929,7 +6997,7 @@ async function coachSend(text){
       : coachLocalReply(text);
   }
   coachBusy = false;
-  coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);
+  coachPush("ai", out.text, out.routine ? { routine: out.routine } : out.plan ? { plan: out.plan } : null);
   renderCoachPanel();
   if(out.apply !== undefined) setTimeout(()=>coachApplyRoutine(out.apply), 700);
 }
@@ -7024,7 +7092,8 @@ function coachLock(on){
       const f = () => { if(b.classList.contains("coach-open")) requestAnimationFrame(coachFit); };
       visualViewport.addEventListener("resize", f);
       visualViewport.addEventListener("scroll", f);
-      document.addEventListener("focusout", ()=>setTimeout(f, 300));
+      document.addEventListener("focusout", ()=>[120,350,700].forEach(ms=>setTimeout(f, ms)));
+      visualViewport.addEventListener("resize", ()=>[250,600].forEach(ms=>setTimeout(f, ms)));
       document.addEventListener("focusin", f);
     }
     coachFit();
@@ -7057,6 +7126,13 @@ function renderCoachPanel(){
   const p = document.getElementById("coachPanel");
   if(!p || !coachOpen) return;
   const msgs = coachStore().msgs;
+  const planCard = (pl, i) => `<div class="cc-plan">
+      ${pl.routines.map(r=>`<div class="cc-routine">
+        <div class="ccr-head"><b><em>${escapeHtml(r.day||"")}</em>${escapeHtml(r.name)}</b><span>~${routineMinutes(r)} min</span></div>
+        <ol>${r.exercises.map(x=>`<li><span>${escapeHtml(x.name)}</span><i>${x.sets}×${x.reps}${x.weight?` · ${fmtNum(x.weight)} kg`:""}</i></li>`).join("")}</ol>
+      </div>`).join("")}
+      ${pl.saved ? `<div class="cc-saved">✓ Guardadas en Rutinas</div>` : `<button class="btn btn-primary btn-sm cc-saveall" data-action="coach-save-plan" data-id="${i}">Guardar las ${pl.routines.length} rutinas</button>`}
+    </div>`;
   const card = (r, i) => `<div class="cc-routine">
       <div class="ccr-head"><b>${escapeHtml(r.name)}</b><span>${r.exercises.length} ejercicios · ~${routineMinutes(r)} min</span></div>
       <ol>${r.exercises.map(x=>`<li><span>${escapeHtml(x.name)}</span><i>${x.sets}×${x.reps}${x.weight?` · ${fmtNum(x.weight)} kg`:""}</i></li>`).join("")}</ol>
@@ -7070,7 +7146,7 @@ function renderCoachPanel(){
       <button class="cp-x" data-action="coach-toggle" aria-label="Cerrar">${ICONS.x}</button>
     </header>
     <div class="cp-msgs" id="coachMsgs">${msgs.map((m,i)=>`<div class="cm ${m.role==='ai'?'ai':'me'}${m.nudge?' nudge-'+m.nudge:''}">
-        <p>${escapeHtml(m.text)}</p>${m.routine?card(m.routine,i):""}</div>`).join("")}
+        <p>${escapeHtml(m.text)}</p>${m.routine?card(m.routine,i):""}${m.plan?planCard(m.plan,i):""}</div>`).join("")}
       ${coachBusy?'<div class="cm ai typing"><p><span></span><span></span><span></span></p></div>':""}
     </div>
     <div class="cp-chips">
@@ -7118,6 +7194,7 @@ document.addEventListener("click", function(e){
     case "coach-quick": coachSend(id); break;
     case "coach-mic": coachMic(); break;
     case "coach-apply": coachApplyRoutine(+id); break;
+    case "coach-save-plan": coachSavePlan(+id); break;
     case "mm-view": muscleMapView = id; renderMuscleMap(); break;
     case "mm-pick": muscleMapSel = muscleMapSel===id ? null : id; renderMuscleMap(); break;
     case "anat-pick":

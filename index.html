@@ -764,8 +764,8 @@ body.zoomed .anat-lit{animation:none;}
 .sp-pool{
   position:absolute;left:50%;top:45%;width:min(120vw,540px);aspect-ratio:1.4/1;
   transform:translate(-50%,-50%) scale(.9);border-radius:50%;
-  background:radial-gradient(ellipse at 38% 50%, rgba(34,232,255,.30) 0%, rgba(34,232,255,.17) 34%, rgba(34,232,255,.05) 62%, rgba(34,232,255,0) 85%),
-             radial-gradient(ellipse at 64% 54%, rgba(43,255,168,.30) 0%, rgba(43,255,168,.17) 34%, rgba(43,255,168,.05) 62%, rgba(43,255,168,0) 85%);
+  background:radial-gradient(closest-side at 40% 50%, rgba(34,232,255,.26) 0%, rgba(34,232,255,.12) 40%, rgba(34,232,255,.03) 72%, rgba(34,232,255,0) 100%),
+             radial-gradient(closest-side at 62% 54%, rgba(43,255,168,.24) 0%, rgba(43,255,168,.11) 40%, rgba(43,255,168,.03) 72%, rgba(43,255,168,0) 100%);
   opacity:0;
 }
 .sp-vignette{
@@ -784,7 +784,12 @@ body.zoomed .anat-lit{animation:none;}
 .sp-layer img{width:100%;height:auto;display:block;clip-path:inset(0 100% 0 0);}
 /* El resplandor va en el contenedor y el recorte en la imagen: al revés,
    clip-path corta la sombra y se ve el borde recto del rectángulo. */
-.sp-base{filter:drop-shadow(0 0 34px rgba(34,232,255,.26)) drop-shadow(0 0 72px rgba(43,255,168,.14));}
+.sp-base{position:relative;}
+/* Halo de la marca: degradado propio que se funde con el fondo, sin filtros
+   (drop-shadow en iPhone deja ver el rectángulo de la capa). */
+.sp-base::before{content:"";position:absolute;left:-30%;right:-30%;top:-35%;bottom:-35%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side at 42% 52%, rgba(34,232,255,.22), rgba(34,232,255,.08) 55%, transparent 100%),
+             radial-gradient(closest-side at 62% 55%, rgba(43,255,168,.18), rgba(43,255,168,.06) 55%, transparent 100%);}
 #splash.ready .sp-base img{ animation: markWipe .96s cubic-bezier(.24,.7,.22,1) .08s both; }
 #splash.ready .sp-base{ animation: markBloom 1.2s cubic-bezier(.3,.8,.3,1) 1.18s both; }
 /* Nada de capas con mezcla: dentro de un contexto de apilamiento aislado
@@ -792,7 +797,7 @@ body.zoomed .anat-lit{animation:none;}
    imagen, que ya tiene el fondo recortado, así sólo toca sus píxeles. */
 
 .splash-word{width:min(56vw,246px);margin-top:20px;opacity:0;}
-.splash-word img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 16px rgba(43,255,168,.26));}
+.splash-word img{width:100%;height:auto;display:block;}
 .splash-tag{
   margin-top:14px;font-size:14px;font-weight:600;letter-spacing:.02em;text-align:center;max-width:300px;
   color:var(--text-dim);opacity:0;
@@ -832,11 +837,12 @@ body.zoomed .anat-lit{animation:none;}
   100% { transform:rotate(0deg)     scale(1); }      /* suelta */
 }
 @keyframes markBloom{
-  0%  { filter:drop-shadow(0 0 34px rgba(34,232,255,.26)) drop-shadow(0 0 72px rgba(43,255,168,.14)) brightness(1) saturate(1); }
-  30% { filter:drop-shadow(0 0 60px rgba(43,255,168,.6)) drop-shadow(0 0 110px rgba(43,255,168,.3)) brightness(1.26) saturate(1.15); }
-  72% { filter:drop-shadow(0 0 46px rgba(43,255,168,.4)) drop-shadow(0 0 90px rgba(43,255,168,.2)) brightness(1.1) saturate(1.06); }
-  100%{ filter:drop-shadow(0 0 34px rgba(34,232,255,.26)) drop-shadow(0 0 72px rgba(43,255,168,.14)) brightness(1) saturate(1); }
+  0%  { filter:brightness(1) saturate(1); }
+  30% { filter:brightness(1.26) saturate(1.15); }
+  72% { filter:brightness(1.1) saturate(1.06); }
+  100%{ filter:brightness(1) saturate(1); }
 }
+
 @keyframes poolPulse{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.86);}
   26%{opacity:.55;transform:translate(-50%,-50%) scale(1);}
@@ -932,7 +938,7 @@ body.zoomed .anat-lit{animation:none;}
 .pl-ex span:first-child{color:var(--text);min-width:0;}
 .pl-ex span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;}
 .pl-note{font-size:12px;color:var(--text-faint);line-height:1.5;margin:6px 2px 0;}
-.ob-logo{width:96px;height:auto;display:block;margin:0 auto 20px;filter:drop-shadow(0 0 26px var(--cyan-dim));}
+.ob-logo{width:96px;height:auto;display:block;margin:0 auto 20px;}
 
 /* ---------------- cardio por tiempo ---------------- */
 .cardio-effort{display:flex;gap:7px;margin:2px 0 12px;flex-wrap:wrap;}

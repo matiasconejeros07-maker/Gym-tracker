@@ -6435,9 +6435,32 @@ function coachBuildRoutine(text){
     exercises: picked.map(e=>({ id:e.id, name:e.name, sets, reps, weight:last(e.id) })) };
 }
 
+/* Motivación con datos reales del usuario; varía para no repetirse. */
+function coachMotivation(s){
+  const name = (state.profile.name||"").split(" ")[0] || "crack";
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const prs = state.workouts.length ? computeStats().prCount : 0;
+  const lines = [];
+  if(s.idle !== null && s.idle >= 3) lines.push(`${name}, son ${s.idle} días sin entrenar. No vuelvas por el entreno perfecto: vuelve por 20 minutos hoy. El hábito se recupera en la primera serie, no en la décima.`);
+  if(s.thisSets && s.lastSets && s.thisSets >= s.lastSets) lines.push(`Ya llevas ${s.thisSets} series esta semana, igual o más que las ${s.lastSets} de la pasada. Eso es progreso de verdad. Una sesión más y la semana es tuya.`);
+  if(s.lastSets && s.thisSets < s.lastSets) lines.push(`La semana pasada hiciste ${s.lastSets} series; esta vas en ${s.thisSets}. Te faltan ${s.lastSets - s.thisSets} para igualarte. Tú ya demostraste que puedes, ahora repítelo.`);
+  if(prs) lines.push(`Tienes ${prs} récords personales. Cada uno fue un día en que pensaste que no podías más y pudiste. Hoy puede caer el siguiente.`);
+  if(s.missing.length) lines.push(`Te falta tocar ${s.missing.slice(0,2).join(" y ")} esta semana. Hazlo hoy y cierras la semana completa. Pídeme la rutina y te la armo al tiro.`);
+  lines.push(pick([
+    "El que se presenta gana. No necesitas ganas: necesitas empezar. Las ganas llegan en la segunda serie.",
+    "Nadie se arrepiente de un entreno terminado. Dime cuántos minutos tienes y te armo algo que puedas cerrar.",
+    "La constancia le gana al talento. Hoy no tiene que ser épico, tiene que estar hecho.",
+    `${name}, tu yo de dentro de tres meses te está mirando. Dale una razón para agradecerte.`
+  ]));
+  /* No repetir la última frase seguida. */
+  const prev = (coachStore().msgs.filter(m=>m.role==="ai").slice(-1)[0]||{}).text;
+  const opts = lines.filter(l=>l!==prev);
+  return pick(opts.length ? opts : lines);
+}
 /* Respuesta local: intención por palabras clave. */
 function coachLocalReply(text){
-  const t = text.toLowerCase(), s = coachStats();
+  /* Sin tildes: «Motívame» y «motivame» son lo mismo. */
+  const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), s = coachStats();
   if(/rutina|entren(o|ar|amiento)|plan|sesi[oó]n|arma|crea|dise[ñn]a/.test(t)){
     const r = coachBuildRoutine(text);
     if(!r) return { text:"Necesito ejercicios en tu biblioteca para armarte algo. Añade algunos y te propongo una rutina." };
@@ -6447,8 +6470,7 @@ function coachLocalReply(text){
     const cmp = s.lastSets ? (s.thisSets>=s.lastSets ? `vas por encima de la semana pasada (${s.lastSets})` : `la semana pasada hiciste ${s.lastSets}`) : "es tu primera semana con registros";
     return { text:`Esta semana llevas ${s.thisSets} series en ${s.thisW} entrenos; ${cmp}.${s.missing.length?` Te faltan: ${s.missing.join(", ")}.`:" Has tocado todos los grupos grandes. 💪"}` };
   }
-  if(/motiv|ganas|cansad|flojera|no puedo/.test(t))
-    return { text:"El que se presenta gana. No necesitas el entreno perfecto: necesitas el de hoy. Dime cuántos minutos tienes y te armo algo que puedas terminar." };
+  if(/motiv|animo|ganas|cansad|flojera|no puedo|empuj/.test(t)) return { text: coachMotivation(s) };
   if(/hola|buenas|hey/.test(t))
     return { text:`¡Hola! Soy ${COACH_NAME}, tu entrenador con IA. Puedo crearte rutinas a medida, decirte cómo vas esta semana y empujarte cuando bajes el ritmo. ¿Qué entrenamos hoy?` };
   return { text:"Puedo crearte rutinas («arma una rutina de pierna de 45 minutos»), decirte cómo vas («¿cómo voy esta semana?») o motivarte. ¿Qué necesitas?" };
@@ -6483,7 +6505,11 @@ async function coachSend(text){
   coachBusy = true; renderCoachPanel();
   let out;
   try{
+    const t0 = Date.now();
     out = COACH_ENDPOINT && navigator.onLine !== false ? await coachRemote(text) : coachLocalReply(text);
+    /* Pulso «piensa» al menos ~1 s: la respuesta instantánea se siente falsa. */
+    const wait = 900 + Math.random()*400 - (Date.now()-t0);
+    if(wait > 0) await new Promise(r=>setTimeout(r, wait));
   }catch(e){ out = coachLocalReply(text); }
   coachBusy = false;
   coachPush("ai", out.text, out.routine ? { routine: out.routine } : null);

@@ -4611,6 +4611,15 @@ function createSuggestedRoutine(){
 
 
 /* ---- Rutinas: cuál toca hoy y la semana ---- */
+/* Duración que se muestra: si ya hiciste la rutina, la mediana de lo que de
+   verdad tardaste (últimas 5 veces, ignorando entrenos de menos de 5 min o de
+   más de 4 h, que suelen ser olvidos de cerrar). Si no, la estimación. */
+function routineDuration(r){
+  const real = state.workouts.filter(w=>w.routineId===r.id && w.durationSeconds>=300 && w.durationSeconds<=14400)
+    .sort((a,b)=>a.date<b.date?1:-1).slice(0,5).map(w=>w.durationSeconds/60).sort((a,b)=>a-b);
+  if(real.length) return { min: Math.round(real[Math.floor(real.length/2)]), real:true, n:real.length };
+  return { min: routineMinutesEst(r), real:false };
+}
 function routineMinutesEst(r){
   const rest = r.restSeconds || 90;
   let sec = 300;
@@ -4672,7 +4681,7 @@ function renderRoutineNext(){
       <div class="rt-nums">
         <div><b>${r.exercises.length}</b><small>Ejercicios</small></div>
         <div><b>${sets}</b><small>Series</small></div>
-        <div><b>~${routineMinutesEst(r)}</b><small>Minutos</small></div>
+        ${(()=>{ const du = routineDuration(r); return `<div><b>${du.real?"":"~"}${du.min}</b><small>${du.real ? "Min reales" : "Min aprox."}</small></div>`; })()}
       </div>
       <p class="rt-next-why">${d===null ? "Aún no la estrenas: es la que toca." : `${whenText(d)} la hiciste por última vez: es la que lleva más tiempo esperando.`}</p>
       <button class="btn btn-primary btn-go" data-action="start-routine" data-id="${r.id}">${ICONS.play} Empezar ahora</button>
@@ -4714,7 +4723,7 @@ function renderRoutinesView(){
       <div class="rt-row-main">
         ${flag}
         <h3>${escapeHtml(r.name)}</h3>
-        <div class="rt-row-sub">${r.exercises.length} ejercicios · ~${routineMinutesEst(r)} min · ${escapeHtml(muscles.join(", ") || "sin ejercicios")}</div>
+        <div class="rt-row-sub">${r.exercises.length} ejercicios · ${(()=>{ const du = routineDuration(r); return du.real ? `${du.min} min reales` : `~${du.min} min`; })()} · ${escapeHtml(muscles.join(", ") || "sin ejercicios")}</div>
         <div class="rt-row-when" style="--w:${wcol}"><i></i>${whenText(d)}${uses ? ` · ${uses} ${uses===1?"vez":"veces"}` : ""}</div>
       </div>
       <button class="rt-play" data-action="start-routine" data-id="${r.id}" aria-label="Empezar ${escapeHtml(r.name)}">${ICONS.play}</button>

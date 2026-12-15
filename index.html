@@ -1010,6 +1010,47 @@ body.zoomed .anat-lit{animation:none;}
 .rest-bar span{font-size:12px;font-weight:700;color:var(--text-dim);font-variant-numeric:tabular-nums;}
 .rest-bar .bb-svg{max-height:52px;}
 @media (prefers-reduced-motion:reduce){ .bb-plate.in,.bb-info b.bump{animation:none;} }
+
+/* ---- Calentamiento y barra ---- */
+.bb-tools{display:flex;gap:6px;margin:0 0 10px;}
+.bb-chip{font:inherit;font-size:12px;font-weight:700;color:var(--text-dim);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;padding:6px 11px;cursor:pointer;touch-action:manipulation;}
+.bb-chip.on{color:#04121c;background:#ffd66b;border-color:#ffd66b;}
+.bb-warm{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:rgba(255,214,107,.06);border:1px solid rgba(255,214,107,.25);}
+.bw-row{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:baseline;padding:4px 0;animation:bwIn .3s both;animation-delay:calc(var(--i) * 50ms);}
+.bw-row b{font-size:14px;font-variant-numeric:tabular-nums;}
+.bw-row span{font-size:13px;color:var(--text-dim);}
+.bw-row em{font-style:normal;font-size:11.5px;color:var(--text-faint);text-align:right;}
+.bb-warm small,.bw-empty{display:block;font-size:11.5px;color:var(--text-dim);margin-top:4px;}
+@keyframes bwIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* ---- Guardado ---- */
+.saved-pill{position:fixed;left:50%;top:calc(var(--topbar-h) + env(safe-area-inset-top) + 10px);z-index:60;display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:#c8ffe7;background:rgba(10,30,24,.92);border:1px solid rgba(43,255,168,.35);border-radius:999px;padding:6px 12px;
+  transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease;}
+.saved-pill svg{width:13px;height:13px;color:#2bffa8;}
+.saved-pill.on{opacity:1;transform:translate(-50%,0);}
+/* ---- Récords ---- */
+.rec-card{margin-top:16px;}
+.rec-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:14px 0 6px;}
+.rec-hero small{display:block;font-size:12px;color:var(--text-dim);font-weight:700;}
+.rec-hero b{display:block;font-family:'Space Grotesk',sans-serif;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums;}
+.rec-hero span{font-size:12px;color:var(--text-dim);}
+.rec-gain{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:800;font-size:13px;color:#2bffa8;background:rgba(43,255,168,.12);padding:4px 9px;border-radius:999px;}
+.rec-gain svg{width:13px;height:13px;}
+.rec-svg{display:block;width:100%;height:auto;margin:4px 0 8px;overflow:visible;}
+.rec-line{stroke-dasharray:1;stroke-dashoffset:1;animation:recDraw 1.1s cubic-bezier(.4,0,.2,1) .1s forwards;}
+.rec-area{opacity:0;animation:recFade .6s ease .7s forwards;}
+.rec-dot{opacity:0;animation:recFade .3s ease forwards;animation-delay:calc(.2s + var(--i) * 60ms);}
+.rec-ax{font-size:10px;fill:var(--text-faint);}
+.rec-empty{font-size:13px;color:var(--text-dim);padding:18px 0;}
+@keyframes recDraw{to{stroke-dashoffset:0}}
+@keyframes recFade{to{opacity:1}}
+.rec-list{display:flex;flex-direction:column;border-top:1px solid var(--border);margin-top:6px;max-height:300px;overflow:auto;}
+.rec-row{display:grid;grid-template-columns:1fr auto 64px;gap:10px;align-items:center;text-align:left;font:inherit;font-size:13.5px;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border);padding:10px 4px;cursor:pointer;touch-action:manipulation;}
+.rec-row.on{background:color-mix(in srgb,var(--cyan) 8%,transparent);}
+.rec-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;}
+.rec-b{color:var(--text-dim);font-variant-numeric:tabular-nums;font-size:12.5px;}
+.rec-1{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cyan);}
+@media (prefers-reduced-motion:reduce){ .rec-line{animation:none;stroke-dashoffset:0}.rec-area,.rec-dot{animation:none;opacity:1}.bw-row{animation:none;} }
 /* ---- Progreso: bloque de entrenamiento ---- */
 .blk-card{margin-top:16px;}
 .blk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
@@ -1969,6 +2010,7 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
           </div>
         </div>
         <div class="card blk-card" id="blockCard"></div>
+        <div class="card rec-card" id="recordsCard"></div>
         <div class="card" style="margin-top:16px;">
           <h3 style="font-size:15px;">Constancia</h3>
           <div class="chart-meta" style="margin-bottom:10px;">Últimas 10 semanas de entrenamiento</div>
@@ -3600,6 +3642,7 @@ function saveState(){
     return;
   }
   writeBackups(previous, json);
+  if(typeof session !== "undefined" && session && document.getElementById("view-workout")?.classList.contains("active")) flashSaved();
 }
 
 /* Keeps the copy from before this save, plus one snapshot per day. Neither is
@@ -5029,13 +5072,14 @@ function refreshLastTime(exIdx, setIdx){
 /* ---- Barra cargada: discos olímpicos por lado (barra de 20 kg). Los discos
    nuevos entran deslizándose desde fuera en ~0,3 s y el teléfono vibra corto
    al encajar (donde se permite). ---- */
-const BAR_KG = 20;
+const BAR_OPTIONS = [[20,"Olímpica 20 kg"],[15,"Olímpica 15 kg"],[10,"Técnica 10 kg"],[7.5,"Barra Z 7,5 kg"]];
+function barKg(){ const v = num(state.profile.barKg, 20); return BAR_OPTIONS.some(o=>o[0]===v) ? v : 20; }
 const PLATES = [ // kg, alto relativo, color (código olímpico)
   [25, 1.00, "#e5484d"], [20, 1.00, "#3b82f6"], [15, .88, "#f5c542"], [10, .76, "#22c55e"],
   [5, .58, "#f1f5f9"], [2.5, .48, "#e5484d"], [1.25, .40, "#9aa4b2"]
 ];
 function platesFor(kg){
-  let side = Math.max(0, (num(kg,0) - BAR_KG) / 2);
+  let side = Math.max(0, (num(kg,0) - barKg()) / 2);
   const out = [];
   for(const [w,h,c] of PLATES){ while(side >= w - 1e-6 && out.length < 10){ out.push({ w, h, c }); side -= w; } }
   return { plates: out, rest: Math.round(side*2*100)/100 };
@@ -5075,6 +5119,10 @@ function barbellBlock(se, exIdx, ex){
   return `<div class="bb" id="bb-${exIdx}">
     <div class="bb-viz">${isBarbell(ex) ? barbellSVG(kg, 0) : ""}</div>
     <div class="bb-info"><b id="bbKg-${exIdx}">${fmtNum(kg)} kg</b><span id="bbSide-${exIdx}">${isBarbell(ex) ? `Serie ${si+1} · por lado: ${perSide}${rest>0 ? ` (+${fmtNum(rest)})` : ""}` : `Serie ${si+1}`}</span></div>
+    ${isBarbell(ex) ? `<div class="bb-tools">
+      <button class="bb-chip" data-action="bb-bar" data-ex="${exIdx}">Barra ${String(barKg()).replace(".",",")} kg</button>
+      <button class="bb-chip ${warmOpen===exIdx?"on":""}" data-action="bb-warm" data-ex="${exIdx}">Calentamiento</button>
+    </div>${warmOpen===exIdx ? warmupHTML(kg) : ""}` : ""}
     <div class="bb-btns">
       <button data-action="bb-add" data-ex="${exIdx}" data-id="-2.5">−2,5</button>
       <button data-action="bb-add" data-ex="${exIdx}" data-id="2.5">+2,5</button>
@@ -5084,6 +5132,45 @@ function barbellBlock(se, exIdx, ex){
     </div>
   </div>`;
 }
+
+/* Calentamiento hacia el peso de trabajo: barra sola, 50 %, 70 % y 85 %,
+   redondeado a 2,5 kg y sin repetir pesos. */
+let warmOpen = -1;
+function warmupSets(work){
+  const bar = barKg(), out = [];
+  if(work <= bar + 10) return out;
+  [[0,10],[.5,8],[.7,5],[.85,3]].forEach(([f,r])=>{
+    const w = f ? Math.max(bar, Math.round(work*f/2.5)*2.5) : bar;
+    if(w < work && !out.some(x=>x.w===w)) out.push({ w, r });
+  });
+  return out;
+}
+function warmupHTML(work){
+  const ws = warmupSets(work);
+  if(!ws.length) return `<div class="bb-warm"><span class="bw-empty">Con ${fmtNum(work)} kg basta con una serie suave de la barra sola.</span></div>`;
+  return `<div class="bb-warm">${ws.map((x,i)=>`<div class="bw-row" style="--i:${i}"><b>${x.w===barKg()?"Barra sola":`${String(x.w).replace(".",",")} kg`}</b><span>× ${x.r}</span><em>${platesFor(x.w).plates.map(p=>String(p.w).replace(".",",")).join(" + ") || "sin discos"}</em></div>`).join("")}
+    <small>Descansa ~60 s entre estas; no cuentan como series de trabajo.</small></div>`;
+}
+function cycleBar(){
+  const i = BAR_OPTIONS.findIndex(o=>o[0]===barKg());
+  const nx = BAR_OPTIONS[(i+1) % BAR_OPTIONS.length];
+  state.profile.barKg = nx[0]; saveState();
+  showToast(ICONS.check, nx[1], "Los discos por lado se calculan con esta barra.");
+  renderSessionView();
+}
+
+/* ---- Aviso discreto de guardado durante el entreno. Todo se guarda en el
+   teléfono al instante (no hace falta señal); esto solo lo hace visible. ---- */
+let savedTimer = 0;
+function flashSaved(){
+  let el = document.getElementById("savedPill");
+  if(!el){ el = document.createElement("div"); el.id = "savedPill"; el.className = "saved-pill"; el.setAttribute("role","status");
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Guardado en tu teléfono`;
+    document.body.appendChild(el); }
+  el.classList.add("on");
+  clearTimeout(savedTimer); savedTimer = setTimeout(()=>el.classList.remove("on"), 1300);
+}
+
 /* Redibuja solo la barra de ese ejercicio, animando los discos que entran. */
 function updateBarbell(exIdx){
   if(!session) return;
@@ -5099,6 +5186,7 @@ function updateBarbell(exIdx){
   const sd = document.getElementById(`bbSide-${exIdx}`);
   if(sd) sd.textContent = isBarbell(ex) ? `Serie ${si+1} · por lado: ${plates.length ? plates.map(p=>String(p.w).replace(".",",")).join(" + ") : "solo la barra"}${rest>0 ? ` (+${fmtNum(rest)})` : ""}` : `Serie ${si+1}`;
   if(fresh) setTimeout(()=>{ try{ if(navigator.vibrate) navigator.vibrate(14); }catch(e){} }, 280);
+  const wb = box.querySelector(".bb-warm"); if(wb && warmOpen === exIdx) wb.outerHTML = warmupHTML(kg);
 }
 function barbellAdd(exIdx, delta){
   const se = session.exercises[exIdx], si = activeSetIdx(se), s = se.sets[si];
@@ -5530,8 +5618,63 @@ function renderBlockCard(){
       : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`}<span>${adv.text}</span></div>`;
 }
 
+
+/* ---- Récords y 1RM estimado (Epley: peso × (1 + reps/30), solo con ≤12 reps,
+   que es donde la fórmula es fiable). ---- */
+function e1rm(w, r){ w = num(w,0); r = num(r,0); if(!w || !r) return 0; return r === 1 ? w : w * (1 + Math.min(r,12)/30); }
+function recordsData(){
+  const map = {};
+  [...state.workouts].sort((a,b)=>a.date<b.date?-1:1).forEach(w=>(w.exercises||[]).forEach(we=>{
+    const ex = state.exercises.find(e=>e.id===we.exerciseId); if(!ex || ex.muscle==="Cardio") return;
+    let day = 0, best = null;
+    (we.sets||[]).filter(x=>x.done && num(x.weight,0)>0 && num(x.reps,0)>0).forEach(x=>{
+      const v = e1rm(x.weight, x.reps); if(v > day){ day = v; best = x; }
+    });
+    if(!day) return;
+    const m = map[ex.id] || (map[ex.id] = { ex, pts:[], best:null, top:0 });
+    m.pts.push({ date:w.date, v:day });
+    if(day > m.top){ m.top = day; m.best = { w:num(best.weight,0), r:num(best.reps,0), date:w.date }; }
+  }));
+  return Object.values(map).sort((a,b)=>b.top-a.top);
+}
+let recSel = null;
+function recCurve(m){
+  const pts = m.pts.slice(-16), W = 320, H = 130, pad = 14;
+  if(pts.length < 2) return `<div class="rec-empty">Con un entreno más de ${escapeHtml(m.ex.name)} verás aquí tu curva.</div>`;
+  const vs = pts.map(p=>p.v), lo = Math.min(...vs)*.95, hi = Math.max(...vs)*1.03;
+  const X = i => pad + i*(W-2*pad)/(pts.length-1), Y = v => H - pad - (v-lo)/(hi-lo||1)*(H-2*pad);
+  const d = pts.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
+  const area = d + `L${X(pts.length-1).toFixed(1)},${H-pad}L${X(0).toFixed(1)},${H-pad}Z`;
+  const ti = vs.indexOf(Math.max(...vs));
+  return `<svg class="rec-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="1RM estimado de ${escapeHtml(m.ex.name)}">
+    <defs><linearGradient id="recFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cyan)" stop-opacity=".28"/><stop offset="1" stop-color="var(--cyan)" stop-opacity="0"/></linearGradient></defs>
+    <path class="rec-area" d="${area}" fill="url(#recFill)"/>
+    <path class="rec-line" d="${d}" pathLength="1" fill="none" stroke="var(--cyan)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle class="rec-dot" style="--i:${i}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i===ti?5:3}" fill="${i===ti?"#ffd66b":"var(--cyan)"}"><title>${fmtDate(p.date)} · ${Math.round(p.v)} kg</title></circle>`).join("")}
+    <text x="${X(0)}" y="${H-1}" class="rec-ax">${fmtDate(pts[0].date)}</text>
+    <text x="${X(pts.length-1)}" y="${H-1}" class="rec-ax" text-anchor="end">${fmtDate(pts[pts.length-1].date)}</text>
+  </svg>`;
+}
+function renderRecordsCard(){
+  const el = document.getElementById("recordsCard"); if(!el) return;
+  const list = recordsData();
+  if(!list.length){ el.innerHTML = `<h3>Récords y 1RM</h3><div class="chart-meta">Cuando completes series con peso, aquí verás tus marcas y tu fuerza máxima estimada.</div>`; return; }
+  const m = list.find(x=>x.ex.id===recSel) || list[0]; recSel = m.ex.id;
+  const first = m.pts[0].v, gain = first ? Math.round((m.top/first-1)*100) : 0;
+  el.innerHTML = `<h3>Récords y 1RM</h3>
+    <div class="chart-meta">1RM estimado: lo máximo que podrías levantar una vez, calculado con tus series.</div>
+    <div class="rec-hero">
+      <div><small>${escapeHtml(m.ex.name)}</small><b>${Math.round(m.top)} kg</b><span>Mejor serie: ${fmtNum(m.best.w)} kg × ${m.best.r} · ${fmtDate(m.best.date)}</span></div>
+      ${gain > 0 ? `<em class="rec-gain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>${gain} %</em>` : ""}
+    </div>
+    ${recCurve(m)}
+    <div class="rec-list">${list.map(x=>`<button class="rec-row ${x===m?"on":""}" data-action="rec-pick" data-id="${x.ex.id}">
+      <span class="rec-n">${escapeHtml(x.ex.name)}</span><span class="rec-b">${fmtNum(x.best.w)} × ${x.best.r}</span><span class="rec-1">${Math.round(x.top)} kg</span></button>`).join("")}</div>`;
+}
+
 function renderProgressView(){
   renderBlockCard();
+  renderRecordsCard();
   const last12 = state.workouts.slice(-12);
   const offset = state.workouts.length - last12.length;
   const volPoints = last12.map((w,i)=>{
@@ -7548,8 +7691,11 @@ document.addEventListener("click", function(e){
 
     case "open-routine-modal": openRoutineModal(null); break;
     case "routine-suggest-create": createSuggestedRoutine(); break;
+    case "bb-bar": cycleBar(); break;
+    case "bb-warm": { const i = parseInt(actionEl.dataset.ex,10); warmOpen = warmOpen === i ? -1 : i; renderSessionView(); break; }
     case "bb-add": barbellAdd(parseInt(actionEl.dataset.ex,10), parseFloat(id)); break;
     case "rest-notify-on": enableRestNotify(); break;
+    case "rec-pick": recSel = id; renderRecordsCard(); break;
     case "block-weeks": state.ui.blockWeeks = +id; saveState(); renderBlockCard(); break;
     case "routine-suggest-off": state.ui.routineSuggestOff = true; saveState(); renderRoutineSuggest(); break;
     case "save-routine": saveRoutineFromModal(); break;

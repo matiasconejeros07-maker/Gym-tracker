@@ -1905,6 +1905,39 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
 .profile-hero .stat-strip b{font-family:var(--fd,inherit);font-size:22px;}
 #pfBody > .card{margin:0!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;}
 #pfBody > .card > h3:first-child{display:none;}
+
+/* ===== Arreglos de maquetación ===== */
+.xp-pill{flex:none;} .xp-pill .lvl-txt{white-space:nowrap;}
+.pf-v{min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;}
+.pf-t{min-width:6em;}
+.rt-suggest .rs-body{min-width:0;flex:1;}
+@media (max-width:900px){
+  .overlay-scrim{z-index:65;}
+  .sidebar{z-index:70;background:linear-gradient(180deg,#09101a,#060a10);}
+  .toast-wrap{left:14px;right:14px;max-width:none;bottom:calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 20px);}
+  body.coach-open .toast-wrap{bottom:calc(84px + env(safe-area-inset-bottom));}
+}
+@media (max-width:400px){
+  .topbar:has(#resumeSessionBtn:not(.hidden)) .topbar-logo,
+  body[data-view="workout"] .topbar-logo{display:none;}
+  .rt-suggest .rs-map{width:72px;}
+  .rt-suggest .rs-actions{flex-wrap:wrap;gap:6px;}
+  .rt-suggest .rs-actions .btn{padding-left:9px;padding-right:9px;font-size:12px;}
+  .topbar:has(#resumeSessionBtn:not(.hidden)) .xp-ring{display:none;}
+  .topbar:has(#resumeSessionBtn:not(.hidden)) .xp-pill{padding:8px 10px;}
+}
+@media (max-width:359px){
+  .topbar{gap:7px;padding-left:10px;padding-right:10px;}
+  .page-title{font-size:15px;}
+  .avatar-btn{width:36px;height:36px;}
+  .kpi{padding:11px 8px!important;column-gap:8px!important;}
+  .kpi .glass{--s:30px!important;}
+  .kpi .kpi-label{font-size:10.5px!important;letter-spacing:-.01em;}
+  .rt-row{gap:9px;padding-left:10px;padding-right:8px;}
+  .rt-row .glass{--s:38px!important;}
+  .rt-play{width:40px;height:40px;}
+  .rt-suggest .rs-map{display:none;}
+}
 </style>
 </head>
 <body>
@@ -4095,6 +4128,7 @@ function renderRoute(){
   document.getElementById("pageTitle").textContent = meta.title;
   document.getElementById("pageSub").textContent = meta.sub;
   closeSidebarMobile();
+  document.body.dataset.view = view;
   renderCurrentView(view);
 }
 
@@ -4374,7 +4408,7 @@ function renderLineChart(points, prefix, opts){
   let dots = "", labels = "", hits = "";
   coords.forEach((c,i)=>{
     dots += `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" fill="${PALETTE.surface}" stroke="${PALETTE.line}" stroke-width="2"/>`;
-    if(xl[i]) labels += `<text x="${c[0].toFixed(1)}" y="${h-10}" font-size="10.5" fill="#a3c0d4" text-anchor="middle" font-family="Inter">${escapeHtml(xl[i])}</text>`;
+    if(xl[i]) labels += `<text x="${c[0].toFixed(1)}" y="${h-10}" font-size="10.5" fill="#a3c0d4" text-anchor="${i && c[0] > w - 34 ? "end" : "middle"}" font-family="Inter">${escapeHtml(xl[i])}</text>`;
     hits += `<rect class="chart-hit" data-i="${i}" x="${(c[0]-stepX/2).toFixed(1)}" y="${plot.top}" width="${(stepX||plot.w).toFixed(1)}" height="${plot.h}" fill="transparent"/>`;
   });
   /* Direct-label the endpoint only; the axis and the tooltip carry the rest. */
@@ -5740,7 +5774,7 @@ function finishSession(){
   navigate("dashboard");
   const kcal = workoutKcal(workout);
   showToast(ICONS.bolt, "Entrenamiento completado",
-    `+${xpGain} XP · ${totalSetsDone} series${kcal ? ` · ${kcal} kcal de cardio` : ""}`);
+    `+${xpGain} XP · ${totalSetsDone} ${totalSetsDone===1?"serie":"series"}${kcal ? ` · ${kcal} kcal de cardio` : ""}`);
   askIntensity(workout.id);
 }
 
@@ -5772,7 +5806,7 @@ function askIntensity(workoutId){
   if(!w){ afterIntensity(); return; }
   const mins = Math.max(1, Math.round((w.durationSeconds||0)/60));
   document.getElementById("intensityContext").innerHTML =
-    `<b>${escapeHtml(w.routineName||"Entrenamiento")}</b><span>· ${workoutSets(w)} series · ${mins} min</span>`;
+    `<b>${escapeHtml(w.routineName||"Entrenamiento")}</b><span>· ${workoutSets(w)} ${workoutSets(w)===1?"serie":"series"} · ${mins} min</span>`;
   document.getElementById("intensityScale").innerHTML = INTENSITY_LEVELS.map(l=>
     `<button class="fire-btn" data-action="set-intensity" data-level="${l.level}" data-preview="${l.level}"
              aria-label="Intensidad ${l.level} de 5: ${l.label}">${ICONS.fire}</button>`).join("");

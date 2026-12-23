@@ -209,7 +209,7 @@ a{color:inherit;}
       color-mix(in srgb, var(--blue) 11%, transparent) 81%, transparent 100%);
   animation:drift 22s ease-in-out infinite alternate;
 }
-@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(22px,-16px) scale(1.06);}}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(2.6%,-1.8%) scale(1.06);}}
 @media (prefers-reduced-motion:reduce){.bg-grid,.bg-glows{animation:none;}}
 
 /* ---------- app shell ---------- */
@@ -2059,6 +2059,24 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
   .rt-play{width:40px;height:40px;}
   .rt-suggest .rs-map{display:none;}
 }
+
+.kpi-g{flex:none;}
+@media (max-width:900px){.kpi .kpi-g{grid-row:1/3;} .kpi .kpi-val{white-space:nowrap;} .bn-item{gap:4px!important;padding:6px 2px!important;} .bn-item svg{width:23px!important;height:23px!important;} .ex-equip svg{width:18px;height:18px;opacity:1;color:var(--cyan);}}
+.bn-item.active svg{filter:none;}
+.lg-next{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 13%,var(--bg)),var(--bg));}
+.lg-next .lg-med{width:92px;flex:none;}.lg-med .medal{width:100%;height:100%;display:block;}
+.lg-tx{flex:1;min-width:0;}.lg-tx h4{font-size:18px;margin:2px 0 3px;}.lg-tx p{font-size:13px;color:var(--text-dim);line-height:1.35;}
+.lg-row{display:flex;align-items:center;gap:10px;margin-top:10px;}.lg-row b{font-size:13px;color:var(--cyan);font-variant-numeric:tabular-nums;}
+.lg-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;}.lg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan));}
+.lg-h{font-size:15px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;}.lg-h span{font-size:12px;color:var(--text-dim);background:rgba(255,255,255,.07);border-radius:99px;padding:2px 9px;}
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;}
+.lg-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);}
+.lg-card.ok{border-color:var(--border-strong);background:linear-gradient(170deg,color-mix(in srgb,var(--cyan) 11%,var(--bg)),var(--bg));}
+.lg-card .lg-med{width:62px;height:62px;margin-bottom:8px;}.lg-card h4{font-size:14px;line-height:1.2;margin-bottom:4px;}.lg-card p{font-size:12px;line-height:1.35;color:var(--text-dim);margin-bottom:10px;}
+.lg-card .lg-bar{width:100%;flex:none;margin-top:auto;}.lg-ok{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--green);}.lg-ok svg{width:12px;height:12px;}
+.coach-bubble{transition:transform .25s ease,opacity .2s ease;}
+body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:none;}
+@media (prefers-reduced-motion:reduce){.coach-bubble{transition:none;}}
 </style>
 </head>
 <body>
@@ -2106,28 +2124,28 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
       </div>
     </div>
     <div class="nav-item" data-nav="dashboard">
-      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.8" y="2.8" width="8.4" height="9.6" rx="2.4"/><rect x="12.8" y="2.8" width="8.4" height="5.6" rx="2.4"/><rect x="12.8" y="10.4" width="8.4" height="10.8" rx="2.4"/><rect x="2.8" y="14.4" width="8.4" height="6.8" rx="2.4"/></svg>
-      Dashboard
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" d="M4 10.7 10.5 5a2.3 2.3 0 0 1 3 0L20 10.7V18a2.8 2.8 0 0 1-2.8 2.8H6.8A2.8 2.8 0 0 1 4 18Z"/><path d="M7.6 14.6h2l1.5-3.2 2 5.4 1.3-2.2h2"/></svg>
+      Inicio
     </div>
     <div class="nav-item" data-nav="routines">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.6 2.4h12.8A2.6 2.6 0 0 1 21 5v14a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 19V5a2.6 2.6 0 0 1 2.6-2.6Zm1.8 4.05a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1ZM7.4 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1ZM7.4 14.75a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect fill="currentColor" fill-opacity=".26" x="4.2" y="4.2" width="15.6" height="17" rx="3.4"/><rect fill="currentColor" stroke="none" x="8.6" y="2.3" width="6.8" height="3.9" rx="1.7"/><path d="m7.9 11.2 1.1 1.1 1.9-2.1M13.6 11.3h2.7M7.9 16.4 9 17.5l1.9-2.1M13.6 16.5h2.7"/></svg>
       Rutinas
     </div>
     <div class="nav-item" data-nav="exercises">
-      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="10.7" width="8" height="2.6" rx="1.3"/><rect x="4.1" y="7.6" width="2.8" height="8.8" rx="1.3"/><rect x="7.6" y="5.3" width="2.6" height="13.4" rx="1.2"/><rect x="13.8" y="5.3" width="2.6" height="13.4" rx="1.2"/><rect x="17.1" y="7.6" width="2.8" height="8.8" rx="1.3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-38 12 12)"><path d="M8.8 12h6.4" stroke-width="2.4"/><rect fill="currentColor" fill-opacity=".26" x="5" y="6.3" width="3.8" height="11.4" rx="1.7"/><rect fill="currentColor" fill-opacity=".26" x="15.2" y="6.3" width="3.8" height="11.4" rx="1.7"/><path d="M2.3 10.2v3.6M21.7 10.2v3.6"/></g></svg>
       Ejercicios
     </div>
     <div class="nav-item" data-nav="progress">
-      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.6" y="13.4" width="4.8" height="8" rx="1.9"/><rect x="9.6" y="8.8" width="4.8" height="12.6" rx="1.9"/><rect x="16.6" y="3.9" width="4.8" height="17.5" rx="1.9"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" stroke="none" d="M3.6 17.6 9 11.8l3.8 3.2 7.4-8.4V18a2.8 2.8 0 0 1-2.8 2.8H6.4a2.8 2.8 0 0 1-2.8-2.8Z"/><path d="M3.6 15.8 9 10l3.8 3.2 6.7-7.6"/><path d="M15.4 4.7h4.5v4.5"/></svg>
       Progreso
     </div>
     <div class="nav-item" data-nav="achievements">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 2.4h10.8c.76 0 1.37.61 1.37 1.37v1.08h2.06c1.3 0 2.36 1.05 2.36 2.35 0 3.03-2.18 5.56-5.06 6.07-.85 1.9-2.56 3.32-4.63 3.77v2.06h2.66a1.35 1.35 0 0 1 0 2.7H7.88a1.35 1.35 0 0 1 0-2.7h2.66v-2.06c-2.07-.45-3.78-1.87-4.63-3.77C3.03 12.76.85 10.23.85 7.2c0-1.3 1.06-2.35 2.36-2.35h2.02V3.77c0-.76.61-1.37 1.37-1.37ZM5.23 7.55H3.55c-.1 0-.18.08-.17.19.1 1.4.92 2.6 2.09 3.24-.16-.73-.24-1.48-.24-2.25V7.55Zm13.54 0v1.18c0 .77-.08 1.52-.24 2.25 1.17-.64 1.99-1.84 2.09-3.24.01-.11-.07-.19-.17-.19h-1.68Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" d="M7.2 3.4h9.6v6.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 5H4.4v1.6a3.4 3.4 0 0 0 3 3.4M16.8 5h2.8v1.6a3.4 3.4 0 0 1-3 3.4M12 14.4v3.2"/><path fill="currentColor" stroke="none" d="M8.2 20.9a3.3 3.3 0 0 1 3.3-3.3h1a3.3 3.3 0 0 1 3.3 3.3Z"/></svg>
       Logros
     </div>
     <div class="nav-spacer"></div>
     <div class="nav-item" data-nav="profile">
-      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.4" r="4.6"/><path d="M12 13.5c-4.3 0-7.9 2.7-9 6.4-.3 1 .5 2 1.6 2h14.8c1.1 0 1.9-1 1.6-2-1.1-3.7-4.7-6.4-9-6.4Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle fill="currentColor" fill-opacity=".26" cx="12" cy="7.8" r="4.3"/><path fill="currentColor" fill-opacity=".26" d="M4.4 20.6c.7-3.7 3.8-5.9 7.6-5.9s6.9 2.2 7.6 5.9Z"/></svg>
       Perfil
     </div>
     <div class="sidebar-foot">
@@ -2146,7 +2164,7 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
       </button>
       <img class="topbar-logo" src="mark.webp" alt="APULSO" width="560" height="420">
       <div class="topbar-title">
-        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="page-title" id="pageTitle">Inicio</div>
         <div class="page-sub" id="pageSub">Resumen de tu rendimiento</div>
       </div>
       <div class="topbar-spacer"></div>
@@ -2407,11 +2425,11 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
 </div>
 
 <nav class="bottom-nav">
-  <button class="bn-item" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.8" y="2.8" width="8.4" height="9.6" rx="2.4"/><rect x="12.8" y="2.8" width="8.4" height="5.6" rx="2.4"/><rect x="12.8" y="10.4" width="8.4" height="10.8" rx="2.4"/><rect x="2.8" y="14.4" width="8.4" height="6.8" rx="2.4"/></svg>Home</button>
-  <button class="bn-item" data-nav="routines"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.6 2.4h12.8A2.6 2.6 0 0 1 21 5v14a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 19V5a2.6 2.6 0 0 1 2.6-2.6Zm1.8 4.05a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1ZM7.4 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1ZM7.4 14.75a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4.05.2a1.2 1.2 0 0 0 0 2.4h5.1a1.2 1.2 0 0 0 0-2.4h-5.1Z"/></svg>Rutinas</button>
-  <button class="bn-item" data-nav="exercises"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="10.7" width="8" height="2.6" rx="1.3"/><rect x="4.1" y="7.6" width="2.8" height="8.8" rx="1.3"/><rect x="7.6" y="5.3" width="2.6" height="13.4" rx="1.2"/><rect x="13.8" y="5.3" width="2.6" height="13.4" rx="1.2"/><rect x="17.1" y="7.6" width="2.8" height="8.8" rx="1.3"/></svg>Ejerc.</button>
-  <button class="bn-item" data-nav="progress"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.6" y="13.4" width="4.8" height="8" rx="1.9"/><rect x="9.6" y="8.8" width="4.8" height="12.6" rx="1.9"/><rect x="16.6" y="3.9" width="4.8" height="17.5" rx="1.9"/></svg>Progreso</button>
-  <button class="bn-item" data-nav="achievements"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 2.4h10.8c.76 0 1.37.61 1.37 1.37v1.08h2.06c1.3 0 2.36 1.05 2.36 2.35 0 3.03-2.18 5.56-5.06 6.07-.85 1.9-2.56 3.32-4.63 3.77v2.06h2.66a1.35 1.35 0 0 1 0 2.7H7.88a1.35 1.35 0 0 1 0-2.7h2.66v-2.06c-2.07-.45-3.78-1.87-4.63-3.77C3.03 12.76.85 10.23.85 7.2c0-1.3 1.06-2.35 2.36-2.35h2.02V3.77c0-.76.61-1.37 1.37-1.37ZM5.23 7.55H3.55c-.1 0-.18.08-.17.19.1 1.4.92 2.6 2.09 3.24-.16-.73-.24-1.48-.24-2.25V7.55Zm13.54 0v1.18c0 .77-.08 1.52-.24 2.25 1.17-.64 1.99-1.84 2.09-3.24.01-.11-.07-.19-.17-.19h-1.68Z"/></svg>Logros</button>
+  <button class="bn-item" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" d="M4 10.7 10.5 5a2.3 2.3 0 0 1 3 0L20 10.7V18a2.8 2.8 0 0 1-2.8 2.8H6.8A2.8 2.8 0 0 1 4 18Z"/><path d="M7.6 14.6h2l1.5-3.2 2 5.4 1.3-2.2h2"/></svg>Inicio</button>
+  <button class="bn-item" data-nav="routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect fill="currentColor" fill-opacity=".26" x="4.2" y="4.2" width="15.6" height="17" rx="3.4"/><rect fill="currentColor" stroke="none" x="8.6" y="2.3" width="6.8" height="3.9" rx="1.7"/><path d="m7.9 11.2 1.1 1.1 1.9-2.1M13.6 11.3h2.7M7.9 16.4 9 17.5l1.9-2.1M13.6 16.5h2.7"/></svg>Rutinas</button>
+  <button class="bn-item" data-nav="exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-38 12 12)"><path d="M8.8 12h6.4" stroke-width="2.4"/><rect fill="currentColor" fill-opacity=".26" x="5" y="6.3" width="3.8" height="11.4" rx="1.7"/><rect fill="currentColor" fill-opacity=".26" x="15.2" y="6.3" width="3.8" height="11.4" rx="1.7"/><path d="M2.3 10.2v3.6M21.7 10.2v3.6"/></g></svg>Ejercicios</button>
+  <button class="bn-item" data-nav="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" stroke="none" d="M3.6 17.6 9 11.8l3.8 3.2 7.4-8.4V18a2.8 2.8 0 0 1-2.8 2.8H6.4a2.8 2.8 0 0 1-2.8-2.8Z"/><path d="M3.6 15.8 9 10l3.8 3.2 6.7-7.6"/><path d="M15.4 4.7h4.5v4.5"/></svg>Progreso</button>
+  <button class="bn-item" data-nav="achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" d="M7.2 3.4h9.6v6.2a4.8 4.8 0 0 1-9.6 0Z"/><path d="M7.2 5H4.4v1.6a3.4 3.4 0 0 0 3 3.4M16.8 5h2.8v1.6a3.4 3.4 0 0 1-3 3.4M12 14.4v3.2"/><path fill="currentColor" stroke="none" d="M8.2 20.9a3.3 3.3 0 0 1 3.3-3.3h1a3.3 3.3 0 0 1 3.3 3.3Z"/></svg>Logros</button>
 </nav>
 
 <!-- MODALS -->
@@ -2856,17 +2874,17 @@ const BODY_ARM = "M30.6 27.6 C24.2 29.2 18.6 32.8 14.9 38.4 C12.1 42.7 11.2 47.8
 /* Equipment marks: solid forms so they hold up at 14px in the card meta line. */
 const FGLYPH = inner => '<svg viewBox="0 0 48 48" fill="currentColor">'+inner+'</svg>';
 const EQUIP_ICONS = {
-  barra: FGLYPH(`<rect x="4" y="21.4" width="40" height="5.2" rx="2.6"/><rect x="10.5" y="14" width="5.6" height="20" rx="2.4"/><rect x="18" y="9.5" width="5" height="29" rx="2.2"/><rect x="25" y="9.5" width="5" height="29" rx="2.2"/><rect x="31.9" y="14" width="5.6" height="20" rx="2.4"/>`),
-  mancuernas: FGLYPH(`<rect x="16" y="21.4" width="16" height="5.2" rx="2.6"/><rect x="8.5" y="15" width="5.4" height="18" rx="2.4"/><rect x="15" y="10.5" width="5" height="27" rx="2.2"/><rect x="28" y="10.5" width="5" height="27" rx="2.2"/><rect x="34.1" y="15" width="5.4" height="18" rx="2.4"/>`),
-  maquina: FGLYPH(`<rect x="7" y="5" width="5" height="38" rx="2.4"/><rect x="36" y="5" width="5" height="38" rx="2.4"/><rect x="14.5" y="13" width="19" height="7" rx="3.2"/><rect x="14.5" y="23.5" width="19" height="7" rx="3.2"/><rect x="14.5" y="34" width="19" height="6" rx="2.8" opacity=".55"/>`),
-  polea: FGLYPH(`<rect x="15" y="2.5" width="18" height="4" rx="2"/><path fill-rule="evenodd" d="M24 6.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15Zm0 4.6a2.9 2.9 0 1 0 0 5.8a2.9 2.9 0 1 0 0-5.8Z"/><rect x="22.5" y="20" width="3" height="14" rx="1.5"/><path fill-rule="evenodd" d="M14.6 33.5h18.8c1.6 0 2.6 1.7 1.8 3.1l-4.3 7.8c-.5.9-1.4 1.4-2.4 1.4h-8.9c-1 0-1.9-.5-2.4-1.4l-4.3-7.8c-.8-1.4.2-3.1 1.8-3.1Zm5.2 4.3 1.9 3.6h4.6l1.9-3.6Z"/>`),
+  barra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M.9 12h22.200"/><rect fill="currentColor" fill-opacity=".26" x="4.600" y="3.600" width="3" height="16.800" rx="1.400"/><rect fill="currentColor" fill-opacity=".26" x="16.400" y="3.600" width="3" height="16.800" rx="1.400"/></svg>`,
+  mancuernas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.600 12h6.800" stroke-width="2.600"/><path fill="currentColor" fill-opacity=".26" d="M4 8.600 5.300 7h2l1.300 1.600v6.800L7.300 17h-2L4 15.400ZM15.400 8.600 16.700 7h2L20 8.600v6.800L18.700 17h-2l-1.300-1.600Z"/></svg>`,
+  maquina: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.800v18.400M19 2.800v18.400M5 3.600h14M12 3.600v3.600"/><rect fill="currentColor" stroke="none" x="7.600" y="7.400" width="8.800" height="3" rx=".9"/><rect fill="currentColor" fill-opacity=".26" x="7.600" y="12.200" width="8.800" height="3" rx=".9"/><rect fill="currentColor" fill-opacity=".26" x="7.600" y="17" width="8.800" height="3" rx=".9"/></svg>`,
+  polea: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.900h14"/><circle fill="currentColor" fill-opacity=".26" cx="12" cy="7.200" r="4"/><circle fill="currentColor" stroke="none" cx="12" cy="7.200" r="1.300"/><path d="M16 7.400v7.200M11.800 18.600l4.200-4 4.200 4ZM8 7.400v13.400"/></svg>`,
   cinta: FGLYPH(`<rect x="3" y="35.5" width="36" height="6.5" rx="3.25"/><rect x="5" y="41" width="4" height="5" rx="1.5"/><rect x="33" y="41" width="4" height="5" rx="1.5"/><path d="M33.4 37.5 38.6 12h4.6l-5.2 25.5Z"/><rect x="34" y="6.5" width="12" height="7" rx="2.6"/><rect x="22" y="17.5" width="19" height="3.6" rx="1.8"/>`),
   bici: FGLYPH(`<rect x="5" y="41.5" width="38" height="4" rx="2"/><path fill-rule="evenodd" d="M33 22a9 9 0 1 1 0 18a9 9 0 1 1 0-18Zm0 5.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6Z"/><path d="M12.6 15h5l5.6 27h-5Z"/><rect x="7" y="10.5" width="15" height="5" rx="2.5"/><path d="M29.5 9.5h4.6L32.8 24h-4.6Z"/><rect x="26" y="6" width="14" height="4.4" rx="2.2"/><path d="M19.5 29.5 29 26.6l1 4.2-9.6 2.9Z"/>`),
   eliptica: FGLYPH(`<rect x="3" y="41.5" width="42" height="4" rx="2"/><path fill-rule="evenodd" d="M12 25a8 8 0 1 1 0 16a8 8 0 1 1 0-16Zm0 4.8a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4Z"/><path d="m13.2 31.2 24.6 5.6-1 4.3-24.6-5.6Z"/><rect x="31" y="34" width="11" height="4" rx="2"/><path d="M27.5 4.5h4.4l6.3 32.5h-4.4Z"/><path d="M37.5 4.5h4.4l-2 32.5h-4.4Z"/>`),
   remo: FGLYPH(`<rect x="2.5" y="35" width="40" height="4" rx="2"/><rect x="4" y="38" width="4" height="7" rx="1.5"/><rect x="36" y="38" width="4" height="7" rx="1.5"/><rect x="8" y="28.5" width="12" height="5.5" rx="2.75"/><path fill-rule="evenodd" d="M36.5 17a9.5 9.5 0 1 1 0 19a9.5 9.5 0 1 1 0-19Zm0 5.6a3.9 3.9 0 1 0 0 7.8a3.9 3.9 0 1 0 0-7.8Z"/><rect x="24" y="23.8" width="9" height="2.6" rx="1.3"/><rect x="21" y="19.5" width="3.6" height="11" rx="1.8"/>`),
   comba: FGLYPH(`<path d="M12 16c0 32 24 32 24 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><rect x="8.2" y="3" width="7.6" height="15" rx="3.8"/><rect x="32.2" y="3" width="7.6" height="15" rx="3.8"/>`),
   otro: FGLYPH(`<circle cx="11" cy="24" r="4.2"/><circle cx="24" cy="24" r="4.2"/><circle cx="37" cy="24" r="4.2"/>`),
-  corporal: FGLYPH(`<circle cx="24" cy="9.5" r="5.2"/><path d="M24 16.6c-3.4 0-6.6.7-9.4 2.1-1.4.7-2.3 2-2.4 3.5l-.5 6.4c-.1 1.5 1 2.8 2.5 2.9 1.4.1 2.7-.9 2.9-2.3l.5-3.6 1.3 6.2c.2 1 .2 2 0 3l-1.9 9.4c-.3 1.6.8 3.1 2.4 3.3 1.5.2 2.9-.8 3.2-2.3l1.4-7.2 1.4 7.2c.3 1.5 1.7 2.5 3.2 2.3 1.6-.2 2.7-1.7 2.4-3.3l-1.9-9.4c-.2-1-.2-2 0-3l1.3-6.2.5 3.6c.2 1.4 1.5 2.4 2.9 2.3 1.5-.1 2.6-1.4 2.5-2.9l-.5-6.4c-.1-1.5-1-2.8-2.4-3.5-2.8-1.4-6-2.1-9.4-2.1Z"/>`)
+  corporal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><circle fill="currentColor" stroke="none" cx="12" cy="8.200" r="2.500"/><path d="M6.600 4v3.600c0 2.600 2 4.200 5.400 4.200s5.400-1.600 5.400-4.200V4M12 11.800v4M12 15.800l-2.300 5M12 15.800l2.300 5"/></svg>`
 };
 function equipIcon(equipment){
   const e = (equipment||"").toLowerCase();
@@ -3423,6 +3441,7 @@ const ICONS = {
   record:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 2h10.8a1.5 1.5 0 0 1 1.5 1.5v3.9A6.9 6.9 0 0 1 12 14.3 6.9 6.9 0 0 1 5.1 7.4V3.5A1.5 1.5 0 0 1 6.6 2Z"/><path d="M4.9 3.6H3.1A1.3 1.3 0 0 0 1.8 4.9v.9a4.4 4.4 0 0 0 4.4 4.4l-.4-2.4a2 2 0 0 1-.9-1.7Zm14.2 0h1.8a1.3 1.3 0 0 1 1.3 1.3v.9a4.4 4.4 0 0 1-4.4 4.4l.4-2.4a2 2 0 0 0 .9-1.7Z"/><path d="M10.7 13.6h2.6v4.1h-2.6z"/><path d="M7.5 18.6h9a1.6 1.6 0 0 1 1.6 1.6V22H5.9v-1.8a1.6 1.6 0 0 1 1.6-1.6Z"/></svg>'
 };
 
+const UI = {"inicio": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" fill-opacity=\".26\" d=\"M4 10.7 10.5 5a2.3 2.3 0 0 1 3 0L20 10.7V18a2.8 2.8 0 0 1-2.8 2.8H6.8A2.8 2.8 0 0 1 4 18Z\"/><path d=\"M7.6 14.6h2l1.5-3.2 2 5.4 1.3-2.2h2\"/></svg>", "rutinas": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect fill=\"currentColor\" fill-opacity=\".26\" x=\"4.2\" y=\"4.2\" width=\"15.6\" height=\"17\" rx=\"3.4\"/><rect fill=\"currentColor\" stroke=\"none\" x=\"8.6\" y=\"2.3\" width=\"6.8\" height=\"3.9\" rx=\"1.7\"/><path d=\"m7.9 11.2 1.1 1.1 1.9-2.1M13.6 11.3h2.7M7.9 16.4 9 17.5l1.9-2.1M13.6 16.5h2.7\"/></svg>", "ejercicios": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-38 12 12)\"><path d=\"M8.8 12h6.4\" stroke-width=\"2.4\"/><rect fill=\"currentColor\" fill-opacity=\".26\" x=\"5\" y=\"6.3\" width=\"3.8\" height=\"11.4\" rx=\"1.7\"/><rect fill=\"currentColor\" fill-opacity=\".26\" x=\"15.2\" y=\"6.3\" width=\"3.8\" height=\"11.4\" rx=\"1.7\"/><path d=\"M2.3 10.2v3.6M21.7 10.2v3.6\"/></g></svg>", "progreso": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" fill-opacity=\".26\" stroke=\"none\" d=\"M3.6 17.6 9 11.8l3.8 3.2 7.4-8.4V18a2.8 2.8 0 0 1-2.8 2.8H6.4a2.8 2.8 0 0 1-2.8-2.8Z\"/><path d=\"M3.6 15.8 9 10l3.8 3.2 6.7-7.6\"/><path d=\"M15.4 4.7h4.5v4.5\"/></svg>", "logros": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" fill-opacity=\".26\" d=\"M7.2 3.4h9.6v6.2a4.8 4.8 0 0 1-9.6 0Z\"/><path d=\"M7.2 5H4.4v1.6a3.4 3.4 0 0 0 3 3.4M16.8 5h2.8v1.6a3.4 3.4 0 0 1-3 3.4M12 14.4v3.2\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M8.2 20.9a3.3 3.3 0 0 1 3.3-3.3h1a3.3 3.3 0 0 1 3.3 3.3Z\"/></svg>", "perfil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle fill=\"currentColor\" fill-opacity=\".26\" cx=\"12\" cy=\"7.8\" r=\"4.3\"/><path fill=\"currentColor\" fill-opacity=\".26\" d=\"M4.4 20.6c.7-3.7 3.8-5.9 7.6-5.9s6.9 2.2 7.6 5.9Z\"/></svg>", "calendario": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect fill=\"currentColor\" fill-opacity=\".26\" x=\"3.6\" y=\"5\" width=\"16.8\" height=\"15.8\" rx=\"3.4\"/><path d=\"M8 2.8v4M16 2.8v4M3.8 10h16.4\"/><path d=\"m9 15.2 2.1 2.1 4-4.3\"/></svg>", "series": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" fill-opacity=\".26\" d=\"m12 3.2 8.8 4.6L12 12.4 3.2 7.8Z\"/><path d=\"m3.2 12.2 8.8 4.6 8.8-4.6M3.2 16.4 12 21l8.8-4.6\"/></svg>", "llama": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"currentColor\" fill-opacity=\".26\" d=\"M12.2 2.8c.6 3.2 5.9 5.4 5.9 10.9a6.1 6.1 0 0 1-12.2 0c0-2.6 1.3-4.3 2.5-5.6.3 1.7 1.1 2.5 2 2.9.1-3.200.3-5.900 1.800-8.200Z\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M12.200 12.600c.4 1.500 2.300 2.300 2.300 4.300a2.500 2.500 0 0 1-5 0c0-1.900 1.700-2.500 2.700-4.300Z\"/></svg>", "medalla": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.300 2.800 11 8.600M15.700 2.800 13 8.600M5.200 2.800h13.600\"/><circle fill=\"currentColor\" fill-opacity=\".26\" cx=\"12\" cy=\"14.800\" r=\"6.200\"/><path fill=\"currentColor\" stroke=\"none\" d=\"m12 11.200 1.100 2.300 2.500.300-1.800 1.700.5 2.500-2.300-1.200-2.300 1.200.5-2.500-1.800-1.700 2.500-.300Z\"/></svg>"};
 const ACH_DEFS = [
   {id:"first_workout", medal:"rayo", tier:"bronce", name:"Primer Impulso", desc:"Completa tu primer entrenamiento.", xp:50, cond:s=>s.stats.totalWorkouts>=1},
   {id:"first_routine", medal:"escuadra", tier:"bronce", name:"Arquitecto", desc:"Crea tu primera rutina.", xp:30, cond:s=>s.routines.some(r=>r.custom)},
@@ -4300,7 +4319,7 @@ function undoToast(title, msg, run){ showToast(ICONS.trash, title, msg, { label:
 
 /* ============================= NAVIGATION ============================= */
 const VIEW_META = {
-  dashboard:{title:"Dashboard", sub:"Resumen de tu rendimiento"},
+  dashboard:{title:"Inicio", sub:"Resumen de tu rendimiento"},
   routines:{title:"Rutinas", sub:"Crea y ejecuta tus programas"},
   exercises:{title:"Ejercicios", sub:"Tu biblioteca de movimientos"},
   progress:{title:"Progreso", sub:"Analítica a largo plazo"},
@@ -4428,7 +4447,7 @@ function homeToggle(id){
 }
 
 function nextWorkoutHTML(stats){
-  const icon = `<div class="ex-icon icon-badge" style="background:linear-gradient(155deg, color-mix(in srgb, var(--cyan) 55%, white 15%), color-mix(in srgb, var(--cyan) 65%, black 20%));">${ICONS.layers}</div>`;
+  const icon = `<span class="glass" style="--s:52px;flex:none;${glassFilter("var(--cyan)")}">${glassIcon(UI.rutinas)}</span>`;
   if(session){
     const total = session.exercises.reduce((a,e)=>a+e.sets.length,0), done = sessionDone(session);
     return `<div class="nx-top">${icon}<div style="min-width:0;">
@@ -4458,14 +4477,14 @@ function renderDashboard(){
   layoutHome();
   const stats = computeStats();
   const kpis = [
-    { label:"Entrenamientos", val:stats.totalWorkouts, icon:ICONS.calendar, color:"var(--cyan)" },
-    { label:"Volumen (series)", val:stats.totalSets.toLocaleString('es-CL'), icon:ICONS.layers, color:"var(--blue)" },
-    { label:"Racha actual", val:stats.streak+"d", icon:ICONS.fire, color:"var(--green)" },
-    { label:"Récords personales", val:stats.prCount, icon:ICONS.trophy, color:"var(--cyan)" }
+    { label:"Entrenamientos", val:stats.totalWorkouts, icon:UI.calendario, color:"var(--cyan)" },
+    { label:"Series hechas", val:stats.totalSets.toLocaleString('es-CL'), icon:UI.series, color:"var(--blue)" },
+    { label:"Racha actual", val:stats.streak+(stats.streak===1?" día":" días"), icon:UI.llama, color:"var(--green)" },
+    { label:"Récords personales", val:stats.prCount, icon:UI.medalla, color:"var(--cyan)" }
   ];
   document.getElementById("dashKpis").innerHTML = kpis.map(k=>`
     <div class="card kpi" style="--kpi-color:${k.color}">
-      <div class="kpi-icon icon-badge">${k.icon}</div>
+      <span class="glass kpi-g" style="--s:46px;${glassFilter(k.color)}">${glassIcon(k.icon)}</span>
       <div class="kpi-val">${k.val}</div>
       <div class="kpi-label">${k.label}</div>
     </div>`).join("");
@@ -6804,23 +6823,16 @@ function renderAchievementsView(){
   const unlockedCount = Object.keys(state.achievements).filter(id=>ACH_DEFS.some(d=>d.id===id)).length;
   document.getElementById("achCountTag").textContent = `${unlockedCount}/${ACH_DEFS.length} desbloqueados`;
   const grid = document.getElementById("achGrid");
-  grid.innerHTML = ACH_DEFS.map(def=>{
-    const unlocked = !!state.achievements[def.id];
-    let progressPct = 0;
-    try{
-      if(!unlocked){
-        progressPct = clamp(estimateAchievementProgress(def, ctx), 0, 1);
-      }
-    }catch(e){ progressPct = 0; }
-    return `<div class="ach-card ${unlocked?'unlocked':''}">
-      <div class="ach-icon">${medalSvg(unlocked ? (def.tier||"bronce") : "apagado", def.medal||"rayo")}</div>
-      <h4>${escapeHtml(def.name)}</h4>
-      <p>${escapeHtml(def.desc)}</p>
-      ${unlocked
-        ? `<div class="ach-date">Desbloqueado</div>`
-        : `<div class="ach-progress"><div style="width:${Math.round(progressPct*100)}%"></div></div>`}
-    </div>`;
-  }).join("");
+  const est = def => { try{ return clamp(estimateAchievementProgress(def, ctx), 0, 1) || 0; }catch(e){ return 0; } };
+  const hechos = ACH_DEFS.filter(d=>state.achievements[d.id]), faltan = ACH_DEFS.filter(d=>!state.achievements[d.id]).map(d=>({d,p:est(d)})).sort((a,b)=>b.p-a.p);
+  const prox = faltan.shift();
+  const card = (d, p) => `<div class="lg-card ${p==null?"ok":""}"><div class="lg-med">${medalSvg(p==null ? (d.tier||"bronce") : "apagado", d.medal||"rayo")}</div>
+    <h4>${escapeHtml(d.name)}</h4><p>${escapeHtml(d.desc)}</p>${p==null ? `<span class="lg-ok">${ICONS.check} Conseguido</span>` : `<div class="lg-bar"><i style="width:${Math.round(p*100)}%"></i></div>`}</div>`;
+  grid.className = "";
+  grid.innerHTML = (prox ? `<div class="lg-next"><div class="lg-med">${medalSvg(prox.d.tier||"bronce", prox.d.medal||"rayo")}</div><div class="lg-tx"><div class="eyebrow">Tu próximo logro</div><h4>${escapeHtml(prox.d.name)}</h4><p>${escapeHtml(prox.d.desc)}</p>
+      <div class="lg-row"><div class="lg-bar"><i style="width:${Math.round(prox.p*100)}%"></i></div><b>${Math.round(prox.p*100)}%</b></div></div></div>` : "")
+    + (hechos.length ? `<h3 class="lg-h">Conseguidos <span>${hechos.length}</span></h3><div class="lg-grid">${hechos.map(d=>card(d,null)).join("")}</div>` : "")
+    + (faltan.length ? `<h3 class="lg-h">Por conseguir <span>${faltan.length}</span></h3><div class="lg-grid">${faltan.map(x=>card(x.d,x.p)).join("")}</div>` : "");
 }
 
 function estimateAchievementProgress(def, ctx){
@@ -6838,8 +6850,8 @@ function estimateAchievementProgress(def, ctx){
     case "pr_20": return s.prCount/20;
     case "explorer_5": return ctx.exercises.filter(e=>e.custom).length/5;
     case "routines_5": return ctx.routines.filter(r=>r.custom).length/5;
-    case "level_10": return s.level/10;
-    case "level_25": return s.level/25;
+    case "level_10": return (s.level-1)/9;
+    case "level_25": return (s.level-1)/24;
     default: return 0;
   }
 }
@@ -8774,6 +8786,8 @@ function renderCoachMicState(){
 const COACH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 13.9 8.1 19.4 10 13.9 11.9 12 17.4 10.1 11.9 4.6 10 10.1 8.1 12 2.6Z"/><path d="M18.6 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5Z"/></svg>';
 const MIC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const SEND_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9Z"/></svg>';
+/* El coach se aparta al bajar para no tapar botones y vuelve al subir. */
+{ let y0 = 0; window.addEventListener("scroll", ()=>{ const y = Math.max(0, window.scrollY); if(Math.abs(y - y0) < 8) return; document.body.classList.toggle("cb-off", y > y0 && y > 40); y0 = y; }, { passive:true }); }
 function renderCoachBubble(){
   let b = document.getElementById("coachBubble");
   const show = isPremium() && state.profile.onboarded && state.ui.currentView !== "workout";

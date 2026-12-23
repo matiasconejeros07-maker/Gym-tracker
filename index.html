@@ -709,6 +709,35 @@ body.zoomed .anat-lit{animation:none;}
 .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
 
 
+/* técnica: video del ejercicio con pasos y errores */
+.tec-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--cyan);background:color-mix(in srgb,var(--cyan) 9%,transparent);border:1px solid color-mix(in srgb,var(--cyan) 32%,transparent);border-radius:999px;padding:6px 11px 6px 9px;min-height:32px;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+.tec-btn:hover{background:color-mix(in srgb,var(--cyan) 16%,transparent);}
+.tec-btn svg{width:13px;height:13px;flex:none;}
+.ex-card .ex-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;}
+.ex-card .ex-equip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media (max-width:900px){.ex-card .ex-meta{grid-column:2/4!important;}}
+.se-links{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:6px;}
+.se-links .se-note-add{margin-top:0;min-height:32px;white-space:nowrap;gap:4px;}.se-links .tec-btn{padding:6px 10px 6px 8px;}
+.tec-stage{position:relative;border-radius:18px;overflow:hidden;background:#06131c;border:1px solid var(--border);aspect-ratio:5/6;width:min(100%,50dvh);margin:0 auto;}
+.tec-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.tec-play{position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(4,14,22,.72);color:#fff;display:none;place-items:center;cursor:pointer;}
+.tec-play svg{width:26px;height:26px;margin-left:3px;}
+.tec-stage.paused .tec-play{display:grid;}
+.tec-slow{position:absolute;right:10px;bottom:10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--text);background:rgba(4,14,22,.78);border:1px solid var(--border-strong);border-radius:999px;padding:8px 13px;min-height:36px;cursor:pointer;touch-action:manipulation;}
+.tec-slow[aria-pressed="true"]{color:#03202a;background:var(--cyan);border-color:var(--cyan);}
+.tec-off{position:absolute;left:10px;right:10px;bottom:10px;font-size:13px;color:var(--text);background:rgba(4,14,22,.82);border-radius:12px;padding:10px 12px;display:none;}
+.tec-stage.nonet{aspect-ratio:auto;width:100%;}.tec-stage.nonet video{display:none;}.tec-stage.nonet .tec-off{display:block;position:static;background:none;padding:13px 14px;}.tec-stage.nonet .tec-slow,.tec-stage.nonet .tec-play{display:none;}
+.tec-mus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px;}
+.tec-mus div{border:1px solid var(--border);border-radius:13px;padding:10px 12px;background:rgba(255,255,255,.025);}
+.tec-mus small{display:block;font-size:11.5px;color:var(--text-faint);font-weight:700;margin-bottom:3px;}
+.tec-mus b{font-size:14px;line-height:1.3;}.tec-mus div:first-child b{color:var(--cyan);}
+.tec-h{font-size:14.5px;font-weight:700;margin:0 0 10px;}
+.tec-steps{list-style:none;margin:0 0 20px;padding:0;counter-reset:t;}
+.tec-steps li{counter-increment:t;display:flex;gap:11px;font-size:15px;line-height:1.45;color:var(--text);margin-bottom:11px;}
+.tec-steps li:before{content:counter(t);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--cyan);background:color-mix(in srgb,var(--cyan) 13%,transparent);}
+.tec-err{list-style:none;margin:0;padding:0;}
+.tec-err li{display:flex;gap:11px;font-size:14.5px;line-height:1.4;color:var(--text-dim);margin-bottom:9px;}
+.tec-err svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--danger);}
 /* fotos de progreso */
 .wp-pick{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:11px 12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--cyan) 45%,transparent);background:color-mix(in srgb,var(--cyan) 6%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;}
 .wp-pick .wp-thumb{flex:none;width:54px;height:54px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--cyan) 14%,transparent);color:var(--cyan);overflow:hidden;}
@@ -2384,6 +2413,17 @@ body.coach-open{position:fixed;left:0;right:0;overflow:hidden;overscroll-behavio
 </nav>
 
 <!-- MODALS -->
+<div class="modal-overlay sheet" id="modalTecnica" role="dialog" aria-modal="true" aria-labelledby="tecTitle">
+  <div class="modal sheet-modal">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <span class="glass sheet-ico" id="tecIco" style="--s:52px;"></span>
+      <div><h3 id="tecTitle"></h3><small id="tecSub"></small></div>
+      <button class="modal-close" data-action="close-modal" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" id="tecBody"></div>
+  </div>
+</div>
 <div class="modal-overlay sheet" id="modalExercise">
   <div class="modal sheet-modal">
     <div class="sheet-grab"></div>
@@ -4784,7 +4824,7 @@ function exerciseCard(e){
       <button class="card-kebab" data-action="card-menu" data-kind="exercise" data-id="${e.id}" aria-label="Opciones de ${escapeHtml(e.name)}" aria-haspopup="menu">${ICONS.kebab}</button>
     </div>
     <h4>${escapeHtml(e.name)}${e.custom ? `<span class="custom-dot" title="Ejercicio personalizado"></span>` : ""}</h4>
-    <div class="ex-meta"><span class="ex-equip">${equipIcon(e.equipment)}${escapeHtml(e.equipment || "Sin equipo")}</span></div>
+    <div class="ex-meta"><span class="ex-equip">${equipIcon(e.equipment)}${escapeHtml(e.equipment || "Sin equipo")}</span>${tecBtn(e, "Técnica")}</div>
     <div class="ex-foot">
       ${stat}
       <span class="ex-sessions">${use.sessions} ${use.sessions===1?"sesión":"sesiones"}</span>
@@ -5668,7 +5708,7 @@ function renderSessionView(){
               ? "Se mide en tiempo"
               : (se.prevBest ? `Mejor marca · <span style="white-space:nowrap">${fmtNum(se.prevBest.weight)}${seEach(se)?" kg c/u":" kg"} × ${se.prevBest.reps}</span>` : "Sin historial previo")}</div>
             ${se.cardio || se.timed ? "" : progressionHint(prevSets)}
-            ${ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}">${NOTE_ICON}Añadir nota</button>` : ""}
+            <div class="se-links">${tecBtn(ex, "Técnica")}${ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}">${NOTE_ICON}Añadir nota</button>` : ""}</div>
           </div>
           ${mover}
         </div>
@@ -8113,12 +8153,76 @@ function pfRestore(){
   pfOpen = null;
 }
 
+/* ============================= TÉCNICA =============================
+   Video, pasos y errores de cada ejercicio de fábrica. Se busca por nombre
+   exacto: un ejercicio sin video simplemente no muestra el botón. El video se
+   descarga solo al abrir la ficha y se suelta al cerrarla. */
+const TECNICA = {
+  "Press de banca": ["banca", "Pecho", "Tríceps · Hombro anterior", ["Túmbate con los ojos justo bajo la barra y los pies firmes en el suelo.", "Agarra la barra un poco más ancha que tus hombros.", "Junta los omóplatos y saca pecho: la espalda arquea levemente.", "Baja controlado hasta rozar la parte baja del pecho, antebrazos verticales.", "Empuja hasta estirar los brazos sobre los hombros, sin bloquear de golpe."], ["Rebotar la barra en el pecho", "Abrir los codos a 90°", "Despegar los glúteos del banco"]],
+  "Press inclinado con mancuernas": ["inclinado", "Pecho superior", "Hombro anterior · Tríceps", ["Inclina el banco a 30–45° y siéntate con la espalda apoyada.", "Sube las mancuernas a la altura del pecho, palmas hacia adelante.", "Empuja hacia arriba hasta que casi se toquen sobre el pecho.", "Baja lento hasta que los codos queden un poco bajo el banco.", "Mantén los omóplatos juntos y los pies firmes todo el rato."], ["Inclinar demasiado el banco (se vuelve press de hombro)", "Chocar las mancuernas arriba", "Bajar sin control"]],
+  "Aperturas con mancuernas": ["aperturas", "Pecho", "Hombro anterior", ["Túmbate en el banco plano con una mancuerna en cada mano sobre el pecho.", "Gira las palmas para que se miren y dobla un poco los codos.", "Abre los brazos en arco hasta sentir el pecho estirado.", "Mantén fijo el ángulo del codo: el movimiento es solo del hombro.", "Cierra el arco apretando el pecho hasta juntar las mancuernas."], ["Estirar del todo los codos", "Bajar más allá de la línea del hombro", "Convertirlo en un press"]],
+  "Dominadas": ["dominadas", "Dorsales", "Bíceps · Espalda alta", ["Cuélgate de la barra con agarre algo más ancho que los hombros.", "Baja los hombros y aprieta el abdomen antes de subir.", "Sube llevando los codos hacia las costillas hasta pasar la barbilla sobre la barra.", "Baja controlado hasta estirar los brazos del todo.", "Si no llegas, usa banda elástica o haz solo la bajada lenta."], ["Balancearse con las piernas", "Quedarse a medio recorrido", "Encoger los hombros"]],
+  "Remo con barra": ["remo", "Dorsales · Espalda media", "Bíceps · Lumbares", ["De pie, pies al ancho de caderas, rodillas un poco flexionadas.", "Inclina el tronco hacia adelante con la espalda recta, casi paralela al suelo.", "Agarra la barra con los brazos estirados bajo los hombros.", "Tira llevando los codos hacia atrás hasta tocar la parte baja del abdomen.", "Baja controlado sin perder la posición de la espalda."], ["Redondear la espalda", "Erguirse para tirar con impulso", "Tirar con los brazos y no con la espalda"]],
+  "Jalón al pecho": ["jalon", "Dorsales", "Bíceps · Espalda alta", ["Ajusta la almohadilla para que fije bien los muslos.", "Agarra la barra más ancha que los hombros, palmas hacia adelante.", "Inclínate apenas hacia atrás y saca pecho.", "Lleva los codos hacia abajo y atrás hasta que la barra llegue a la parte alta del pecho.", "Sube controlado hasta estirar del todo los brazos."], ["Tirar con impulso del torso", "Bajar la barra detrás de la nuca", "Encoger los hombros hacia las orejas"]],
+  "Sentadilla": ["sentadilla", "Cuádriceps · Glúteos", "Isquios · Core", ["Apoya la barra sobre la parte alta de la espalda, no en la nuca.", "Pies al ancho de hombros, puntas un poco hacia afuera.", "Toma aire, aprieta el abdomen y baja llevando la cadera atrás.", "Rodillas en la línea de los pies; baja hasta que el muslo quede paralelo al suelo.", "Sube empujando el suelo con todo el pie, pecho arriba."], ["Rodillas hacia adentro", "Talones despegados", "Redondear la espalda abajo"]],
+  "Peso muerto": ["muerto", "Glúteos · Isquios", "Lumbares · Espalda · Agarre", ["Pies al ancho de caderas, la barra sobre la mitad del pie.", "Baja la cadera y agarra la barra justo por fuera de las piernas.", "Espalda recta, pecho arriba, hombros apenas delante de la barra.", "Empuja el suelo y extiende cadera y rodillas a la vez, barra pegada a las piernas.", "Arriba, aprieta glúteos sin echarte hacia atrás; baja por el mismo camino."], ["Redondear la espalda", "Alejar la barra del cuerpo", "Hiperextender la espalda arriba"]],
+  "Zancadas": ["zancadas", "Cuádriceps · Glúteos", "Isquios · Pantorrilla", ["De pie con una mancuerna en cada mano, da un paso largo hacia adelante.", "Baja en vertical hasta que la rodilla de atrás casi toque el suelo.", "La rodilla de adelante queda sobre el tobillo, sin pasarse.", "Tronco recto y abdomen firme durante todo el movimiento.", "Empuja con el talón de adelante para subir."], ["Paso demasiado corto", "Rodilla delantera hacia adentro", "Inclinar el tronco hacia adelante"]],
+  "Prensa de piernas": ["prensa", "Cuádriceps", "Glúteos · Isquios", ["Siéntate con la espalda y la cadera bien apoyadas en el respaldo.", "Pies en el centro de la plataforma, al ancho de hombros.", "Quita los seguros y baja hasta que las rodillas formen unos 90°.", "Empuja con todo el pie sin despegar la cadera del asiento.", "Estira las piernas sin bloquear las rodillas de golpe."], ["Bloquear las rodillas arriba", "Despegar la cadera al bajar", "Rodillas hacia adentro"]],
+  "Press militar": ["militar", "Hombros", "Tríceps · Core", ["De pie, barra apoyada en la parte alta del pecho, agarre un poco más ancho que los hombros.", "Aprieta glúteos y abdomen para no arquear la espalda.", "Empuja la barra en línea recta; aparta la cara un poco al pasar.", "Termina con la barra sobre la cabeza y los brazos estirados.", "Baja controlado hasta la parte alta del pecho."], ["Arquear la zona lumbar", "Empujar la barra hacia adelante", "Usar impulso de piernas"]],
+  "Elevaciones laterales": ["laterales", "Hombro lateral", "Trapecio", ["De pie, una mancuerna en cada mano a los lados del cuerpo.", "Codos apenas flexionados y el tronco quieto.", "Sube los brazos hacia los lados hasta la altura de los hombros.", "Guía el movimiento con los codos, no con las manos.", "Baja lento, sin dejar caer las mancuernas."], ["Subir por encima de los hombros", "Balancear el cuerpo", "Encoger el trapecio"]],
+  "Curl de bíceps": ["curl", "Bíceps", "Antebrazo", ["De pie, una mancuerna en cada mano, palmas hacia adelante.", "Codos pegados a los costados del cuerpo.", "Sube doblando solo el codo hasta que el bíceps se contraiga del todo.", "Aprieta arriba un segundo.", "Baja lento hasta estirar el brazo."], ["Mover los codos hacia adelante", "Balancear el tronco", "Bajar a medias"]],
+  "Extensión de tríceps": ["triceps", "Tríceps", "Antebrazo", ["De frente a la polea alta, agarra la barra o la cuerda.", "Codos pegados al cuerpo y tronco apenas inclinado.", "Empuja hacia abajo hasta estirar del todo los brazos.", "Aprieta el tríceps abajo un segundo.", "Sube controlado hasta que el antebrazo quede casi horizontal."], ["Separar los codos del cuerpo", "Cargar el peso del cuerpo encima", "Subir demasiado las manos"]],
+  "Plancha": ["plancha", "Abdomen", "Hombros · Glúteos", ["Apoya los antebrazos en el suelo con los codos bajo los hombros.", "Estira las piernas y apóyate en las puntas de los pies.", "Forma una línea recta de la cabeza a los talones.", "Aprieta abdomen y glúteos; respira con calma.", "Aguanta el tiempo marcado sin que la cadera se hunda."], ["Cadera hundida", "Cadera demasiado alta", "Aguantar la respiración"]],
+  "Elevación de piernas": ["piernas", "Abdomen", "Flexores de cadera", ["Cuélgate de la barra con los brazos estirados y el cuerpo quieto.", "Aprieta el abdomen antes de empezar.", "Sube las piernas estiradas hasta la altura de la cadera.", "Controla arriba, sin balancearte.", "Baja lento hasta la posición inicial."], ["Balancearse para subir", "Bajar las piernas de golpe", "Arquear la espalda"]],
+  "Trote suave": ["trote", "Cardio", "Piernas · Glúteos", ["Ritmo en el que puedas conversar sin ahogarte.", "Pasos cortos y apoyo bajo la cadera, no delante.", "Tronco erguido, mirada al frente.", "Brazos relajados, codos a unos 90°.", "Respira de forma constante por nariz y boca."], ["Zancada demasiado larga", "Taconear fuerte", "Encoger los hombros"]],
+  "Carrera continua": ["carrera", "Cardio", "Piernas · Glúteos · Core", ["Mantén un ritmo exigente pero sostenible todo el tiempo.", "Apoyo bajo la cadera y cadencia alta.", "Inclínate apenas hacia adelante desde los tobillos.", "Brazos activos hacia adelante y atrás, sin cruzar el cuerpo.", "Controla la respiración; si no puedes, baja el ritmo."], ["Arrancar demasiado rápido", "Cruzar los brazos por delante", "Mirar al suelo"]],
+  "Caminadora": ["caminadora", "Cardio", "Piernas", ["Sube con la cinta detenida y empieza a baja velocidad.", "Camina erguido, sin colgarte de los pasamanos.", "Pasos naturales, apoyando talón y luego punta.", "Usa la inclinación para subir la intensidad.", "Para bajando la velocidad poco a poco."], ["Agarrarse de los pasamanos", "Mirar los pies", "Bajar en marcha"]],
+  "Bicicleta estática": ["bici", "Cardio", "Cuádriceps · Glúteos", ["Ajusta el sillín: con el pedal abajo, la rodilla queda apenas flexionada.", "Espalda recta y manos suaves en el manillar.", "Pedalea redondo, empujando y tirando del pedal.", "Sube la resistencia en vez de la velocidad para trabajar más.", "Rodillas alineadas con los pies, sin abrirse."], ["Sillín muy bajo", "Rebotar sobre el asiento", "Apoyar todo el peso en las manos"]],
+  "Elíptica": ["eliptica", "Cardio", "Piernas · Brazos", ["Sube con los pies centrados en los pedales.", "Tronco erguido y abdomen activo.", "Empuja y tira de los brazos al ritmo de las piernas.", "Mantén los talones apoyados durante el recorrido.", "Sube la resistencia para trabajar más los glúteos."], ["Ir de puntillas", "Encorvarse hacia adelante", "Soltar los brazos sin usarlos"]],
+  "Saltar la cuerda": ["cuerda", "Cardio", "Pantorrillas · Hombros", ["Cuerda a la altura de las axilas cuando la pisas al centro.", "Codos cerca del cuerpo; la cuerda gira con las muñecas.", "Saltos bajos, de 2–3 cm, sobre la punta de los pies.", "Rodillas suaves para amortiguar.", "Respira constante y mantén el ritmo."], ["Saltar demasiado alto", "Girar con los brazos completos", "Caer con los talones"]]
+};
+const TEC_PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.2-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6z"/></svg>`;
+const tecKey = n => String(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const TEC_BY = new Map(Object.keys(TECNICA).map(n=>[tecKey(n), TECNICA[n]]));
+function tecOf(ex){ return ex ? TEC_BY.get(tecKey(ex.name)) : null; }
+function tecBtn(ex, label){ return tecOf(ex) ? `<button type="button" class="tec-btn" data-action="tec-open" data-id="${ex.id}" aria-label="${label}: ${escapeHtml(ex.name)}">${TEC_PLAY}${label}</button>` : ""; }
+function openTecnica(id){
+  const ex = state.exercises.find(e=>e.id===id), t = tecOf(ex);
+  if(!t) return;
+  const [slug, prim, sec, steps, err] = t, ico = document.getElementById("tecIco"), color = muscleColor(ex.muscle);
+  ico.style.cssText = `--s:52px;${glassFilter(color)}`; ico.innerHTML = muscleIconGlass(ex.muscle, ex);
+  document.getElementById("tecTitle").textContent = ex.name;
+  document.getElementById("tecSub").textContent = ex.equipment && ex.equipment !== "Ninguno" ? ex.equipment : "Sin equipo";
+  document.getElementById("tecBody").innerHTML = `
+    <div class="tec-stage" id="tecStage">
+      <video id="tecVideo" src="tecnica/${slug}.mp4" poster="tecnica/${slug}.webp" muted loop playsinline preload="auto" aria-label="Animación de ${escapeHtml(ex.name)}"></video>
+      <button type="button" class="tec-play" data-action="tec-toggle" aria-label="Reproducir">${TEC_PLAY}</button>
+      <button type="button" class="tec-slow" data-action="tec-slow" aria-pressed="false">Cámara lenta</button>
+      <div class="tec-off">El video necesita conexión. Los pasos los tienes aquí abajo.</div>
+    </div>
+    <div class="tec-mus"><div><small>Músculo principal</small><b>${prim}</b></div><div><small>También trabaja</small><b>${sec}</b></div></div>
+    <h4 class="tec-h">Paso a paso</h4><ol class="tec-steps">${steps.map(x=>`<li><span>${x}</span></li>`).join("")}</ol>
+    <h4 class="tec-h">Errores comunes</h4><ul class="tec-err">${err.map(x=>`<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>${x}</span></li>`).join("")}</ul>`;
+  const v = document.getElementById("tecVideo"), st = document.getElementById("tecStage");
+  v.muted = true;
+  v.onplay = ()=>st.classList.remove("paused"); v.onpause = ()=>st.classList.add("paused");
+  v.onerror = ()=>st.classList.add("nonet"); v.onclick = tecToggle;
+  openModal("modalTecnica");
+  document.getElementById("tecBody").scrollTop = 0;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) st.classList.add("paused");
+  else { const p = v.play(); if(p) p.catch(()=>{ if(!v.error) st.classList.add("paused"); }); }
+}
+function tecToggle(){ const v = document.getElementById("tecVideo"); if(!v) return; if(v.paused) v.play().catch(()=>{}); else v.pause(); }
+function tecSlow(b){ const v = document.getElementById("tecVideo"), on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); v.defaultPlaybackRate = v.playbackRate = on ? .5 : 1; }
+function closeTecnica(){ const v = document.getElementById("tecVideo"); if(!v) return; v.onerror = v.onpause = null; v.pause(); v.removeAttribute("src"); v.load(); document.getElementById("tecBody").innerHTML = ""; }
+
 /* ============================= MODAL HELPERS ============================= */
 function openModal(id){
   document.getElementById(id).classList.add("open");
 }
 function closeModal(){
   document.querySelectorAll(".modal-overlay.open").forEach(m=>m.classList.remove("open"));
+  closeTecnica();
   setTimeout(pfRestore, 220);
 }
 function openConfirm(msg, onYes, o){
@@ -8732,6 +8836,9 @@ document.addEventListener("click", function(e){
 
   switch(action){
     case "open-exercise-modal": openExerciseModal(null); break;
+    case "tec-open": openTecnica(id); break;
+    case "tec-toggle": tecToggle(); break;
+    case "tec-slow": tecSlow(actionEl); break;
     case "save-exercise": saveExerciseFromModal(); break;
     case "coach-toggle": toggleCoach(); break;
     case "coach-quick": coachSend(id); break;
@@ -8992,7 +9099,7 @@ document.getElementById("confirmNoBtn").addEventListener("click", function(){
 });
 
 document.addEventListener("click", function(e){
-  if(e.target.id === "modalExercise" || e.target.id === "modalRoutine" || e.target.id === "modalConfirm" || e.target.id === "modalAvatar" || e.target.id === "modalHome"){
+  if(e.target.id === "modalExercise" || e.target.id === "modalTecnica" || e.target.id === "modalRoutine" || e.target.id === "modalConfirm" || e.target.id === "modalAvatar" || e.target.id === "modalHome"){
     closeModal();
   }
   if(e.target.id === "modalIntensity"){ skipIntensity(); }

@@ -1599,42 +1599,81 @@ body.zoomed .anat-lit{animation:none;}
 .rest-time.tick{animation:holdTick .3s ease;}
 @keyframes holdTick{from{transform:scale(1.16);}to{transform:scale(1);}}
 @keyframes holdEnd{0%{transform:scale(1);}40%{transform:scale(1.07);}100%{transform:scale(1);}}
-/* serie guiada: el video 3D sigue el tempo de subida y bajada */
-.tp-overlay{background:radial-gradient(120% 100% at 50% 30%, color-mix(in srgb, var(--cyan) 16%, #04090f), #03060a 70%);backdrop-filter:none;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow-y:auto;}
-.tp-card{text-align:center;width:100%;max-width:420px;margin:auto;animation:celebrateIn .35s ease;}
-.tp-card .rest-exname{margin-bottom:12px;min-height:0;color:var(--text);}
-.tp-overlay .rest-kicker{color:var(--cyan);margin-bottom:4px;}
-.tp-stage{width:min(100%,38dvh);border-color:var(--border-strong);transition:border-color .25s ease;}
-.tp-overlay[data-ph="fast"] .tp-stage{border-color:var(--green);}
-.tp-overlay[data-ph="slow"] .tp-stage{border-color:var(--cyan);}
-.tp-stage.nonet{min-height:150px;padding-bottom:44px;}
+/* serie guiada: el video 3D sigue el tempo de subida y bajada. Pantalla en
+   columna: el video ocupa lo que sobra y nada obliga a deslizar. */
+.tp-overlay{--tone:var(--cyan);background:#040b12;backdrop-filter:none;padding:0;overflow:hidden;}
+.tp-overlay[data-ph="fast"],.tp-overlay[data-st="end"]{--tone:var(--green);}
+.tp-overlay[data-ph="hold"]{--tone:#ffd66b;}
+.tp-card{position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 14px);text-align:center;animation:tpIn .35s ease;}
+@keyframes tpIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+.tp-top{position:relative;z-index:3;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:0 16px;}
+.tp-x{width:44px;height:44px;border-radius:14px;border:1px solid var(--border-strong);background:rgba(255,255,255,.05);color:var(--text);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;}
+.tp-x svg{width:18px;height:18px;}
+.tp-top b{display:block;font-family:'Space Grotesk',sans-serif;font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tp-top small{display:block;font-size:13px;color:var(--text-dim);margin-top:1px;}
+.tp-segs{position:relative;z-index:3;display:flex;gap:4px;padding:12px 16px 0;}
+.tp-segs i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.13);overflow:hidden;}
+.tp-segs i::after{content:"";display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--green));transform:scaleX(var(--f,0));transform-origin:left;}
+.tp-stage{position:relative;flex:1;min-height:0;margin-top:-8px;display:flex;justify-content:center;}
+.tp-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 17% at 50% 82%, color-mix(in srgb, var(--tone) 22%, transparent), transparent);}
+.tp-film{position:relative;height:100%;aspect-ratio:5/6;max-width:100%;}
+.tp-film video{width:100%;height:100%;object-fit:cover;display:block;}
+/* funde los bordes del video con el fondo, sin marco ni desenfoque */
+.tp-film::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(#040b12,transparent 20%,transparent 76%,#040b12),linear-gradient(90deg,#040b12,transparent 20%,transparent 80%,#040b12);}
+.tp-stage.nonet .tp-film{visibility:hidden;}
+.tp-off{display:none;position:absolute;inset:auto 24px 50%;font-size:14px;line-height:1.45;color:var(--text-dim);}
+.tp-stage.nonet .tp-off{display:block;}
+.tp-rep{position:absolute;z-index:2;left:20px;top:28px;text-align:left;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;}
+.tp-rep b{display:block;font-size:64px;line-height:.95;font-weight:700;color:#fff;}
+.tp-rep span{display:block;font-size:14px;font-weight:700;color:var(--text-dim);margin-top:2px;}
+.tp-rep b.pop{animation:tpPop .4s cubic-bezier(.2,1.6,.4,1);}
+@keyframes tpPop{from{transform:scale(1.35);color:var(--green);}to{transform:none;}}
+.tp-count{position:absolute;inset:0;z-index:2;display:none;place-items:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:min(168px,24dvh);line-height:1;color:#fff;font-variant-numeric:tabular-nums;background:radial-gradient(60% 50% at 50% 50%,rgba(4,11,18,.82),transparent);}
+.tp-overlay[data-st="prep"] .tp-count,.tp-overlay[data-st="end"] .tp-count{display:grid;}
+.tp-overlay[data-st="prep"] .tp-rep,.tp-overlay[data-st="end"] .tp-rep{visibility:hidden;}
+.tp-count span{animation:tpPop .45s cubic-bezier(.2,1.6,.4,1);}
+.tp-count svg{width:min(150px,22dvh);height:min(150px,22dvh);}
+.tp-count .ring{stroke-dasharray:1;animation:tpDraw .5s ease both;}
+.tp-count .ok{stroke-dasharray:1;animation:tpDraw .35s .3s ease both;}
+@keyframes tpDraw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+.tp-now{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;height:64px;margin-top:-14px;font-family:'Space Grotesk',sans-serif;font-weight:700;}
+.tp-word{font-size:50px;line-height:1.1;letter-spacing:-.02em;color:var(--tone);}
+.tp-overlay[data-st="pause"] .tp-word,.tp-overlay[data-st="prep"] .tp-word{color:#fff;font-size:38px;}
+.tp-sec{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#fff;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,#07121b 85%,transparent 87%),conic-gradient(var(--tone) calc(var(--p,0)*1turn),rgba(255,255,255,.14) 0);}
 .tp-sec:empty{display:none;}
-#tpFoot{min-height:208px;}
-.tp-count{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,8,14,.62);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:96px;color:#fff;font-variant-numeric:tabular-nums;}
-.tp-overlay[data-st="prep"] .tp-count{display:grid;}
-.tp-rep{position:absolute;left:10px;bottom:10px;font-weight:700;font-size:14px;color:#fff;background:rgba(4,14,22,.8);border:1px solid var(--border-strong);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums;}
-.tp-now{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:14px 0 8px;min-height:50px;font-family:'Space Grotesk',sans-serif;font-weight:700;}
-.tp-word{font-size:40px;line-height:1.2;color:var(--cyan);}
-.tp-sec{font-size:40px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums;min-width:.7em;}
-.tp-overlay[data-ph="fast"] .tp-word,.tp-overlay[data-st="end"] .tp-word{color:var(--green);}
-.tp-overlay[data-ph="hold"] .tp-word{color:#ffd66b;}
-.tp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:0 auto 10px;width:min(100%,38dvh);}
-.tp-bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--cyan);transform:scaleX(0);transform-origin:left;}
-.tp-overlay[data-ph="fast"] .tp-bar i,.tp-overlay[data-st="end"] .tp-bar i{background:var(--green);}
-.tp-overlay[data-ph="hold"] .tp-bar i{background:#ffd66b;}
-.tp-hint{font-size:13.5px;line-height:1.4;color:var(--text-dim);margin-bottom:10px;}
-.tp-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
-.tp-opts button{font:inherit;color:var(--text);background:rgba(255,255,255,.03);border:1px solid var(--border-strong);border-radius:14px;padding:10px 4px;min-height:56px;cursor:pointer;touch-action:manipulation;}
+/* la onda corre bajo un punto fijo: alto = arriba, bajo = abajo */
+.tp-wave{position:relative;height:98px;margin:0 0 10px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent);}
+.tp-wave .run{position:absolute;inset:0;}
+.tp-wave .past{position:absolute;left:0;top:0;bottom:0;width:38%;overflow:hidden;}
+.tp-wave svg{position:absolute;left:0;top:0;height:98px;will-change:transform;fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;}
+.tp-wave .next{opacity:.3;}
+.tp-dot{position:absolute;left:38%;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--tone) 20% 30%,color-mix(in srgb,var(--tone) 38%,transparent) 32%,transparent 68%);}
+.tp-overlay[data-st="end"] .tp-wave{visibility:hidden;}
+#tpFoot{height:190px;padding:0 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;}
+.tp-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.tp-opts button{font:inherit;color:var(--text);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--border-strong);border-radius:18px;padding:10px 4px 9px;cursor:pointer;touch-action:manipulation;}
+.tp-opts svg{display:block;width:62px;height:22px;margin:0 auto 5px;fill:none;stroke:var(--text-dim);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
 .tp-opts b{display:block;font-size:14px;}
 .tp-opts small{display:block;font-size:12px;color:var(--text-dim);margin-top:2px;}
-.tp-opts [aria-pressed="true"]{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 14%,transparent);}
-.tp-opts [aria-pressed="true"] b{color:var(--cyan);}
-.tp-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-bottom:8px;}
-.tp-acts .rest-btn{min-height:50px;touch-action:manipulation;}
-.tp-acts.one{grid-template-columns:1fr;}
-.tp-card .rest-minimize{min-height:40px;font-size:13px;color:var(--text-dim);}
-@media (max-height:680px){.tp-stage,.tp-bar{width:min(100%,35dvh);}}
-@media (max-height:620px){.tp-stage,.tp-bar{width:min(100%,29dvh);}.tp-word,.tp-sec{font-size:32px;}.tp-now{margin:8px 0 6px;min-height:40px;}}
+.tp-opts [aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 26%,transparent),color-mix(in srgb,var(--cyan) 7%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px -8px var(--cyan);}
+.tp-opts [aria-pressed="true"] svg{stroke:var(--cyan);}
+.tp-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border:0;border-radius:20px;font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:#04141a;background:linear-gradient(135deg,var(--green),var(--cyan));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 30px -12px var(--cyan);cursor:pointer;touch-action:manipulation;}
+.tp-go svg{width:19px;height:19px;}.tp-go small{font-family:inherit;font-size:14px;font-weight:600;opacity:.78;}
+.tp-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:auto;}
+.tp-sum div{border:1px solid var(--border-strong);border-radius:18px;padding:14px 8px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));}
+.tp-sum b{display:block;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.1;}.tp-sum span{font-size:13px;color:var(--text-dim);}
+.tp-ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding-bottom:18px;}
+.tp-ctl button{font:inherit;background:none;border:0;padding:0;color:var(--text-dim);font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation;display:grid;justify-items:center;gap:8px;}
+.tp-ctl .rd{width:56px;height:56px;border-radius:18px;border:1px solid var(--border-strong);background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02));display:grid;place-items:center;color:#fff;}
+.tp-ctl .rd svg{width:22px;height:22px;}
+.tp-overlay[data-st]:not([data-st="ready"]) .tp-x{visibility:hidden;}
+.tp-x:focus-visible,.tp-overlay button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+@media (max-height:700px){.tp-word{font-size:42px;}.tp-now{height:54px;}.tp-wave{margin:-10px 0 -12px;}.tp-stage{margin:0 0 -8px;}.tp-rep b{font-size:50px;}#tpFoot{height:178px;gap:9px;}.tp-go{min-height:54px;}.tp-ctl{padding-bottom:12px;}}
+@media (max-height:500px) and (orientation:landscape){
+  .tp-card{display:grid;max-width:920px;grid-template-columns:1fr 1.1fr;grid-template-rows:auto auto 1fr auto auto auto;}
+  .tp-top,.tp-segs{grid-column:1/-1;}.tp-stage{grid-column:1;grid-row:3/7;margin-top:0;}.tp-now{grid-column:2;grid-row:4;margin:0;}.tp-wave{grid-column:2;grid-row:5;}#tpFoot{grid-column:2;grid-row:6;height:150px;}.tp-rep{top:14px;}
+}
+@media (prefers-reduced-motion:reduce){.tp-card,.tp-rep b.pop,.tp-count span,.tp-count .ring,.tp-count .ok{animation:none;}}
 @media (prefers-reduced-motion:reduce){.rest-time.tick,.hold-overlay.end #holdWrap{animation:none;}}
 
 /* filas de ejercicios por tiempo */
@@ -8365,6 +8404,13 @@ const TP_WORDS = {
   triceps:["Empuja","Vuelve"], femoral:["Dobla","Vuelve"], cuadriceps:["Estira","Baja"]
 };
 const TEMPO_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3h6.8L19 21H5z"/><path d="M6.4 15.5h11.2M12 15.5 18.5 6"/></svg>`;
+const TP_ICO = {
+  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>`,
+  pause:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.8"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.8"/></svg>`,
+  stop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>`,
+  ok:`<svg viewBox="0 0 120 120" fill="none" stroke="var(--green)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke-width="7" pathLength="1" class="ring" transform="rotate(-90 60 60)"/><path d="M37 62l16 16 31-34" stroke="#fff" stroke-width="9" pathLength="1" class="ok"/></svg>`
+};
+const TP_PX = 46;   // píxeles de onda por segundo
 let tp = null, tpRaf = 0;
 function tpSlug(ex){ const t = tecOf(ex); return t && TP_WORDS[t[0]] ? t[0] : ""; }
 function tempoBtn(se, exIdx, ex){
@@ -8388,34 +8434,53 @@ function openTempo(exIdx){
   tp = { ex:exIdx, set, slug, reps, key:tpKey(), st:"ready", t0:Date.now(), shown:"" };
   const ov = document.getElementById("tpOverlay");
   ov.innerHTML = `<div class="tp-card">
-    <div class="rest-kicker">Serie ${set+1} de ${se.sets.length}</div>
-    <div class="rest-exname">${escapeHtml(se.name)}</div>
-    <div class="tec-stage tp-stage" id="tpStage">
-      <video id="tpVideo" src="tecnica/${slug}.mp4" poster="tecnica/${slug}.webp" muted playsinline preload="auto" aria-hidden="true"></video>
-      <div class="tp-rep" id="tpRep"></div><div class="tp-count" id="tpCount"></div>
-      <div class="tec-off">Sin conexión no se ve el video, pero el tempo funciona igual.</div>
+    <div class="tp-top"><button type="button" class="tp-x" data-action="tp-close" aria-label="Salir sin registrar">${TP_ICO.x}</button><div><b>${escapeHtml(se.name)}</b><small>Serie ${set+1} de ${se.sets.length}</small></div><span></span></div>
+    <div class="tp-segs" id="tpSegs" aria-hidden="true">${"<i></i>".repeat(reps <= 20 ? reps : 1)}</div>
+    <div class="tp-stage" id="tpStage">
+      <div class="tp-film"><video id="tpVideo" src="tecnica/${slug}.mp4" poster="tecnica/${slug}.webp" muted playsinline preload="auto" aria-hidden="true"></video></div>
+      <div class="tp-off">Sin conexión no se ve el video, pero el ritmo funciona igual.</div>
+      <div class="tp-rep" id="tpRep"><b></b><span></span></div><div class="tp-count" id="tpCount"></div>
     </div>
     <div class="tp-now"><span class="tp-word" id="tpWord"></span><span class="tp-sec" id="tpSec"></span></div>
-    <div class="tp-bar"><i id="tpFill"></i></div>
+    <div class="tp-wave" id="tpWave" aria-hidden="true"></div>
     <div id="tpFoot"></div></div>`;
   const v = document.getElementById("tpVideo"); v.muted = true;
   v.onerror = ()=>document.getElementById("tpStage").classList.add("nonet");
-  ov.classList.add("open"); tpFoot(); cancelAnimationFrame(tpRaf); tickTempo();
+  ov.classList.add("open"); tpWave(); tpFoot(); cancelAnimationFrame(tpRaf); tickTempo();
 }
+/* Forma de una repetición: tramos con su nivel (0 abajo, 1 arriba). */
+function tpShape(key){
+  const T = TEMPOS[key], w = TP_WORDS[tp.slug];
+  return (w[2] ? [["slow",1,0],["hold",0,0],["fast",0,1]] : [["fast",0,1],["hold",1,1],["slow",1,0]]).map(([k,a,b])=>({ k, a, b, d:T[k] })).filter(p=>p.d>0);
+}
+const tpEase = f=>(1-Math.cos(Math.PI*f))/2;
+function tpPath(p, x, px, top, low){
+  const y = l=>(low-(low-top)*l).toFixed(1), x2 = x+p.d*px, m = ((x+x2)/2).toFixed(1);
+  return `M${x.toFixed(1)} ${y(p.a)}C${m} ${y(p.a)} ${m} ${y(p.b)} ${x2.toFixed(1)} ${y(p.b)}`;
+}
+function tpWave(){
+  const box = document.getElementById("tpWave"), W = box.clientWidth, R = tpRepSecs()*TP_PX, n = Math.ceil(W/R)+2;
+  const col = { slow:"var(--cyan)", fast:"var(--green)", hold:"#ffd66b" }; let x = 0, d = "";
+  for(let k=0;k<n;k++) for(const p of tpShape(tp.key)){ d += `<path d="${tpPath(p,x,TP_PX,26,72)}" style="stroke:${col[p.k]}"/>`; x += p.d*TP_PX; }
+  const svg = `<svg width="${Math.ceil(x)}" height="98">${d}</svg>`;
+  tp.R = R; tp.head = W*.38; tp.back = Math.ceil(tp.head/R);
+  box.innerHTML = `<div class="run"><div class="next">${svg}</div><div class="past">${svg}</div></div><div class="tp-dot" id="tpDot"></div>`;
+  tp.svgs = box.querySelectorAll("svg"); tp.wrun = box.firstChild; tp.ww = W;
+}
+function tpGlyph(key){ let x = -3, d = ""; while(x < 62) for(const p of tpShape(key)){ d += tpPath(p,x,5,3,19); x += p.d*5; } return `<svg viewBox="0 0 62 22" aria-hidden="true"><path d="${d}"/></svg>`; }
 function tpFoot(){
   const f = document.getElementById("tpFoot"), ov = document.getElementById("tpOverlay");
   ov.dataset.st = tp.st;
   if(tp.st === "ready"){
-    const s = tp.reps*tpRepSecs();
-    f.innerHTML = `<div class="tp-opts" role="group" aria-label="Tempo">${Object.entries(TEMPOS).map(([k,t])=>`<button type="button" data-action="tp-pick" data-v="${k}" aria-pressed="${k===tp.key}"><b>${t.name}</b>${(w=>`<small>${w[2] ? `${w[1]} ${t.slow} s<br>${w[0]} ${t.fast} s` : `${w[0]} ${t.fast} s<br>${w[1]} ${t.slow} s`}</small>`)(TP_WORDS[tp.slug])}</button>`).join("")}</div>
-      <div class="tp-hint">${tp.reps} ${tp.reps===1?"repetición":"repeticiones"}, unos ${s<90 ? s+" segundos" : fmtNum(Math.round(s/30)/2)+" minutos"}</div>
-      <div class="tp-acts one"><button class="rest-btn rest-btn-skip" data-action="tp-go">Empezar</button></div>
-      <button class="rest-minimize" data-action="tp-close">Cerrar</button>`;
+    const s = tp.reps*tpRepSecs(), w = TP_WORDS[tp.slug];
+    f.innerHTML = `<div class="tp-opts" role="group" aria-label="Ritmo">${Object.entries(TEMPOS).map(([k,t])=>`<button type="button" data-action="tp-pick" data-v="${k}" aria-pressed="${k===tp.key}" aria-label="${t.name}: ${w[1]} en ${t.slow} segundos, ${w[0]} en ${t.fast}">${tpGlyph(k)}<b>${t.name}</b><small>${w[2] ? `${w[1]} ${t.slow} s<br>${w[0]} ${t.fast} s` : `${w[0]} ${t.fast} s<br>${w[1]} ${t.slow} s`}</small></button>`).join("")}</div>
+      <button type="button" class="tp-go" data-action="tp-go">${TEC_PLAY}Empezar <small>${tp.reps} ${tp.reps===1?"rep":"reps"} · ${s<90 ? s+" s" : fmtNum(Math.round(s/30)/2)+" min"}</small></button>`;
   } else if(tp.st === "end") f.innerHTML = "";
-  else f.innerHTML = `<div class="tp-acts"><button class="rest-btn" data-action="tp-pause">${tp.st==="pause"?"Seguir":"Pausar"}</button><button class="rest-btn rest-btn-skip" data-action="tp-stop">Terminar aquí</button></div>
-      <button class="rest-minimize" data-action="tp-close">Salir sin registrar</button>`;
+  else f.innerHTML = `<div class="tp-ctl"><button type="button" data-action="tp-close"><span class="rd">${TP_ICO.x}</span>Salir</button>
+      <button type="button" data-action="tp-pause"><span class="glass" style="--s:76px;--gi:42%">${glassIcon(tp.st==="pause" ? TEC_PLAY : TP_ICO.pause)}</span>${tp.st==="pause"?"Seguir":"Pausar"}</button>
+      <button type="button" data-action="tp-stop"><span class="rd">${TP_ICO.stop}</span>Terminar</button></div>`;
 }
-function pickTempo(k){ if(!tp || tp.st !== "ready" || !TEMPOS[k]) return; tp.key = k; state.profile.tempo = k; saveState(); tp.t0 = Date.now(); tp.shown = ""; tpFoot(); }
+function pickTempo(k){ if(!tp || tp.st !== "ready" || !TEMPOS[k]) return; tp.key = k; state.profile.tempo = k; saveState(); tp.t0 = Date.now(); tp.shown = ""; tpWave(); tpFoot(); }
 function goTempo(){
   if(!tp || tp.st !== "ready") return;
   /* El audio solo se desbloquea dentro del toque del usuario. */
@@ -8455,26 +8520,43 @@ function tickTempo(){
   while(i < ps.length-1 && t >= ps[i].d){ t -= ps[i].d; i++; }
   const p = ps[i], f = clamp(t/p.d, 0, 1);
   tpVideoAt(p, live ? f : -.001);
-  $("tpFill").style.transform = `scaleX(${live ? f.toFixed(3) : 0})`;
+  tpDraw(el, rep, i, f, one);
   const left = tp.st === "prep" ? Math.ceil((tp.t0 + tp.run - now)/1000) : Math.max(1, Math.ceil(p.d - t));
   const key = [tp.st, rep, i, left].join();
   if(key === tp.shown) return;
   const first = tp.shown.split(",").slice(0,3).join() !== [tp.st, rep, i].join();
   tp.shown = key;
   ov.dataset.ph = live ? p.k : "";
-  $("tpCount").textContent = tp.st === "prep" ? left : "";
+  $("tpCount").innerHTML = tp.st === "prep" ? `<span>${left}</span>` : "";
   $("tpWord").textContent = tp.st === "pause" ? "En pausa" : tp.st === "prep" ? "Prepárate" : p.word;
   $("tpSec").textContent = live ? left : "";
-  $("tpRep").textContent = tp.st === "ready" ? "Así va el ritmo" : `Rep ${Math.min(rep+1, tp.reps)} de ${tp.reps}${tp.slug==="zancadas" ? rep%2 ? " · izquierda" : " · derecha" : ""}`;
+  const n = $("tpRep").firstChild, txt = tp.st === "ready" ? "" : String(Math.min(rep+1, tp.reps));
+  if(n.textContent !== txt){ n.textContent = txt; n.classList.remove("pop"); if(tp.st === "run" && rep){ void n.offsetWidth; n.classList.add("pop"); } }
+  n.nextSibling.textContent = tp.st === "ready" ? "" : `de ${tp.reps}${tp.slug==="zancadas" ? rep%2 ? " · izquierda" : " · derecha" : ""}`;
   if(tp.st === "prep"){ if(left <= 3){ holdTone(660,.12); holdBuzz(30); } }
   else if(tp.st === "run" && first){ holdTone(p.k==="fast" ? 990 : p.k==="slow" ? 520 : 740, .14); holdBuzz(p.k==="fast" ? 60 : 30); }
+}
+/* Solo mueve capas (transform) y dos variables: nada de esto recalcula la página. */
+function tpDraw(el, rep, i, f, one){
+  const sh = tpShape(tp.key)[i], lv = sh.a + (sh.b-sh.a)*tpEase(f), ready = tp.st === "ready", sec = el/1000;
+  if(document.getElementById("tpWave").clientWidth !== tp.ww) tpWave();
+  const x = tp.head - (sec % (one/1000))*TP_PX - tp.back*tp.R;
+  tp.svgs.forEach(s=>{ s.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; });
+  /* La onda empieza y termina con la serie. */
+  const l = ready ? 0 : Math.max(0, tp.head - sec*TP_PX - 3), r = ready ? 0 : Math.max(0, tp.ww - tp.head - (tp.reps*one/1000 - sec)*TP_PX - 3);
+  tp.wrun.style.clipPath = `inset(0 ${r.toFixed(0)}px 0 ${l.toFixed(0)}px)`;
+  document.getElementById("tpDot").style.transform = `translate3d(0,${(72-46*lv).toFixed(1)}px,0)`;
+  document.getElementById("tpSec").style.setProperty("--p", f.toFixed(3));
+  const segs = document.getElementById("tpSegs").children, done = ready ? 0 : el/one;
+  if(segs.length === tp.reps) for(let k=0;k<segs.length;k++) segs[k].style.setProperty("--f", clamp(done-k,0,1).toFixed(3));
+  else segs[0].style.setProperty("--f", clamp(done/tp.reps,0,1).toFixed(3));
 }
 function finishTempo(reps){
   const me = tp, ses = session; tp.st = "end"; tp.done = reps;
   const $ = id=>document.getElementById(id), v = $("tpVideo"); if(v) v.pause();
-  $("tpOverlay").dataset.ph = ""; $("tpFill").style.transform = "scaleX(1)";
-  $("tpWord").textContent = "¡Serie lista!"; $("tpSec").textContent = ""; $("tpCount").textContent = "";
-  $("tpRep").textContent = `${reps} ${reps===1?"repetición":"repeticiones"}`; tpFoot();
+  $("tpOverlay").dataset.ph = "";
+  $("tpWord").textContent = "¡Serie lista!"; $("tpSec").textContent = ""; $("tpCount").innerHTML = TP_ICO.ok; tpFoot();
+  $("tpFoot").innerHTML = `<div class="tp-sum"><div><b>${reps}</b><span>${reps===1?"repetición":"repeticiones"}</span></div><div><b>${reps*tpRepSecs()} s</b><span>de trabajo</span></div></div>`;
   holdBuzz([220,90,220]); holdTone(880,.4); setTimeout(()=>holdTone(1175,.5), 180);
   setTimeout(()=>{
     if(tp !== me) return;
@@ -8482,7 +8564,7 @@ function finishTempo(reps){
     const s = session === ses && ses && ses.exercises[me.ex] && ses.exercises[me.ex].sets[me.set];
     if(!s || s.done) return;
     s.reps = reps; toggleSetDone(me.ex, me.set);
-  }, 1100);
+  }, 1700);
 }
 function stopTempo(){
   if(!tp || tp.st === "end" || tp.st === "ready") return;

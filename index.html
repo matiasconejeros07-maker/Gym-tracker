@@ -716,8 +716,10 @@ body.zoomed .anat-lit{animation:none;}
 .ex-card .ex-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;}
 .ex-card .ex-equip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 @media (max-width:900px){.ex-card .ex-meta{grid-column:2/4!important;}}
-.se-links{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:6px;}
-.se-links .se-note-add{margin-top:0;min-height:32px;white-space:nowrap;gap:4px;}.se-links .tec-btn{padding:6px 10px 6px 8px;}
+.se-links{display:flex;gap:8px;margin:0 0 14px;}
+.se-links button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin:0;padding:0 8px;border-radius:14px;font-size:13.5px;white-space:nowrap;}
+.se-links .se-note-add{flex-grow:.6;color:var(--text-dim);border:1px solid var(--border);background:rgba(255,255,255,.04);}
+@media (max-width:350px){.se-links{gap:5px;}.se-links button{padding:0 5px;gap:4px;font-size:12.5px;}}
 .tec-stage{position:relative;border-radius:18px;overflow:hidden;background:#06131c;border:1px solid var(--border);aspect-ratio:5/6;width:min(100%,50dvh);margin:0 auto;}
 .tec-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .tec-play{position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(4,14,22,.72);color:#fff;display:none;place-items:center;cursor:pointer;}
@@ -1662,8 +1664,38 @@ body.zoomed .anat-lit{animation:none;}
 }
 @media (prefers-reduced-motion:reduce){.rr-overlay{transition:none;}.rr-card,.rr-aura,.rr-overlay .rest-time,.rr-overlay .rr-burst{animation:none!important;}}
 
-/* cuenta regresiva de ejercicios por tiempo: el anillo lo mueve una sola
-   animación CSS lineal, con retraso negativo según el reloj del sistema */
+/* lo que viene, con su video, y la hoja para cambiarlo */
+#restOverlay .rr{--w:min(310px,80vw,39dvh);}
+.rn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;margin:10px 0 14px;padding:9px;border-radius:22px;text-align:left;border:1px solid var(--border-strong);background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02));}
+.rn.hidden{display:none;}
+.rn-pic{position:relative;width:78px;height:92px;border-radius:15px;overflow:hidden;background:#06131c;display:grid;place-items:center;}
+.rn-pic video,.rn-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.rn-txt{min-width:0;display:grid;gap:2px;}
+.rn-txt small{font-size:13px;font-weight:600;color:var(--tone);}
+.rn-txt b{font-size:17px;line-height:1.2;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rn-txt span{font-size:14px;color:var(--text-dim);}
+.rn-btn{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 13px;border-radius:14px;border:1px solid var(--border-strong);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;touch-action:manipulation;}
+.rn-btn:active{transform:scale(.95);}
+.rn-sheet{position:absolute;inset:0;display:none;justify-content:center;background:#040b12;}
+.rn-sheet.open{display:flex;animation:tpIn .25s ease;}
+.rn-in{display:flex;flex-direction:column;width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 18px) 20px 0;}
+.rn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.rn-top h2{margin:0;font-size:23px;line-height:1.2;color:#fff;}
+.rn-top button{flex:none;}
+.rn-left{font-size:14px;color:var(--text-dim);margin-top:4px;}.rn-left b{color:var(--tone);font-variant-numeric:tabular-nums;}
+.rn-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 22px);}
+.rn-list h3{margin:14px 0 8px;font-size:15px;color:#fff;}.rn-list h3 small{display:block;font-size:13px;font-weight:500;color:var(--text-dim);margin-top:2px;}
+.rn-opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;width:100%;margin-bottom:8px;padding:8px 14px 8px 8px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;}
+.rn-opt .rn-pic{width:52px;height:60px;border-radius:12px;}
+.rn-opt .rn-txt b{font-size:16px;}
+.rn-opt > svg{width:18px;height:18px;color:var(--text-dim);}
+.rn-opt:active{transform:scale(.98);border-color:var(--tone);}
+@media (max-height:700px){.rn{margin:6px 0 10px;padding:7px;}.rn > .rn-pic{width:56px;height:66px;}#restOverlay .rr{--w:min(290px,80vw,36dvh);}}
+@media (max-width:350px){.rn{gap:9px;}.rn-btn{padding:0 9px;}.rn-txt b{font-size:15.5px;}}
+@media (max-height:500px) and (orientation:landscape){#restOverlay .rr{--w:min(80dvh,42vw);}.rn{grid-column:2;grid-row:2;margin:10px 0 0;}#restOverlay .rr-foot{margin-top:10px;}}
+@media (prefers-reduced-motion:reduce){.rn-sheet.open{animation:none;}}
+
+/* cuenta regresiva de ejercicios por tiempo: el mismo anillo del descanso */
 .hold-overlay[data-ph="prep"]{--tone:var(--cyan);--tail:var(--green);}
 .hold-overlay[data-ph="prep"] .rest-time{font-size:calc(var(--w)*.4);}
 .hold-overlay .rest-btn-skip{font-size:17px;}
@@ -2886,11 +2918,12 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
 <div class="rest-overlay rr-overlay" id="restOverlay" role="dialog" aria-label="Descanso">
   <div class="rr-card">
     <div class="rest-kicker" id="restKicker">Descanso</div>
-    <div class="rest-exname" id="restExName"></div>
     <div class="rr-mid"><div class="rr" id="restRing">
       <i class="rr-aura"></i><i class="rr-ticks"></i><i class="rr-track"></i><i class="rr-arc"></i><i class="rr-core"></i><i class="rr-head"></i><i class="rr-burst"></i>
       <div class="rest-center"><div class="rest-time" id="restTimeText">0:00</div><div class="rest-bar" id="restBar"></div></div>
     </div></div>
+    <div class="rn" id="restNext"><div class="rn-pic" id="restPic"></div><div class="rn-txt"><small id="restNextTag">Siguiente</small><b id="restExName"></b><span id="restNextSub"></span></div>
+      <button type="button" class="rn-btn" data-action="rest-change">Cambiar</button></div>
     <div class="rr-foot">
     <div class="rest-controls">
       <button class="rest-btn" data-action="rest-adjust" data-delta="-15" aria-label="Quitar 15 segundos">−15</button>
@@ -2904,6 +2937,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
     <button class="rest-minimize" data-action="minimize-rest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Ver la rutina mientras descanso</button>
     </div>
   </div>
+  <div class="rn-sheet" id="restSheet" role="dialog" aria-label="Cambiar el siguiente ejercicio"></div>
 </div>
 <div class="rest-overlay rr-overlay hold-overlay" id="holdOverlay" role="dialog" aria-label="Cuenta regresiva">
   <div class="rr-card">
@@ -5916,6 +5950,7 @@ function renderSessionView(){
             <button class="btn btn-icon btn-sm" data-action="session-move-up" data-ex="${exIdx}" aria-label="Subir ${escapeHtml(se.name)}" ${exIdx===0?'disabled':''}>${ICONS.up}</button>
             <button class="btn btn-icon btn-sm" data-action="session-move-down" data-ex="${exIdx}" aria-label="Bajar ${escapeHtml(se.name)}" ${exIdx===total-1?'disabled':''}>${ICONS.down}</button>
           </div>` : "";
+      const links = tecBtn(ex, "Técnica") + tempoBtn(se, exIdx, ex) + (ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}" aria-label="Añadir nota a ${escapeHtml(se.name)}">${NOTE_ICON}Nota</button>` : "");
       const head = `<div class="session-ex-head">
           <div class="br-icon glass" style="--s:40px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>
           <div class="se-info">
@@ -5924,10 +5959,10 @@ function renderSessionView(){
               ? "Se mide en tiempo"
               : (se.prevBest ? `Mejor marca · <span style="white-space:nowrap">${se.prevBest.weight > 0 ? `${fmtNum(se.prevBest.weight)}${seEach(se)?" kg c/u":" kg"} × ${se.prevBest.reps}` : `${se.prevBest.reps} reps`}</span>` : "Sin historial previo")}</div>
             ${se.cardio || se.timed ? "" : progressionHint(prevSets)}
-            <div class="se-links">${tecBtn(ex, "Técnica")}${tempoBtn(se, exIdx, ex)}${ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}">${NOTE_ICON}Añadir nota</button>` : ""}</div>
           </div>
           ${mover}
         </div>
+        ${links ? `<div class="se-links">${links}</div>` : ""}
         ${noteOpen === exIdx && ex ? `<div class="se-note"><textarea id="seNote-${exIdx}" data-action="session-note-input" data-id="${ex.id}" rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre cerrado, ojo con el hombro">${escapeHtml(ex.note||"")}</textarea><small>Se guarda sola y te aparece cada vez que hagas este ejercicio.</small></div>`
           : ex && ex.note ? `<button class="se-note-view" data-action="session-note" data-ex="${exIdx}" aria-label="Editar nota">${NOTE_ICON}<span>${escapeHtml(ex.note)}</span></button>` : ""}`;
       if(se.cardio) return renderCardioBlock(se, exIdx, head);
@@ -6176,8 +6211,10 @@ function sessionOrderChanged(){
 function moveSessionExercise(from, to){
   const n = session ? session.exercises.length : 0;
   if(from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+  const cur = session.exercises[num(session.restFrom, 0)];
   const [m] = session.exercises.splice(from, 1);
   session.exercises.splice(to, 0, m);
+  if(cur) session.restFrom = session.exercises.indexOf(cur);
   saveState();
   renderSessionView();
   const block = document.querySelectorAll("#sessionRoot .session-ex")[to];
@@ -6508,18 +6545,86 @@ function openDone(){
 }
 function closeDone(){ const ov = document.getElementById("doneOverlay"); ov.classList.remove("open"); ov.innerHTML = ""; }
 function restBarbell(){
-  const el = document.getElementById("restBar"); if(!el) return;
+  const el = document.getElementById("restBar"), card = document.getElementById("restNext"); if(!el) return;
   el.innerHTML = "";
-  if(!session) return;
-  {
-    const i = nextPending(num(session.restFrom, 0)); if(i < 0) return;
-    const se = session.exercises[i], si = se.sets.findIndex(x=>!x.done);
-    const ex = state.exercises.find(e=>e.id===se.exerciseId);
-    if(se.cardio || se.timed){ el.innerHTML = `<span>${secText(num(se.sets[si].seconds,0))}</span>`; return; }
-    const kg = num(se.sets[si].weight,0);
-    el.innerHTML = `${gearSVG(se, ex, kg, 0)}<span>${bbKgText(se, kg)} × ${se.sets[si].reps}</span><small>Serie ${si+1} de ${se.sets.length}</small>`;
-    return;
+  const i = session ? nextPending(num(session.restFrom, 0)) : -1;
+  card.classList.toggle("hidden", i < 0);
+  if(i < 0){ restPicOff(); return; }
+  const se = session.exercises[i], si = se.sets.findIndex(x=>!x.done), ex = state.exercises.find(e=>e.id===se.exerciseId), done = se.sets.some(x=>x.done);
+  restTimer.label = session.restLabel = se.name;
+  document.getElementById("restNextTag").textContent = done ? "Sigues con" : "Siguiente";
+  document.getElementById("restExName").textContent = se.name;
+  document.getElementById("restNextSub").textContent = `Serie ${si+1} de ${se.sets.length}`;
+  const pic = document.getElementById("restPic"), t = tecOf(ex), key = se.exerciseId;
+  if(pic.dataset.key !== key){ restPicOff(); pic.dataset.key = key; pic.innerHTML = t ? `<video src="tecnica/${t[0]}.mp4" poster="tecnica/${t[0]}.webp" muted loop playsinline preload="auto" aria-hidden="true"></video>` : exPic(ex); }
+  restPicPlay();
+  if(se.cardio || se.timed){ el.innerHTML = `<span>${secText(num(se.sets[si].seconds,0))}</span>`; return; }
+  const kg = num(se.sets[si].weight,0);
+  el.innerHTML = `${gearSVG(se, ex, kg, 0)}<span>${bbKgText(se, kg)} × ${se.sets[si].reps}</span>`;
+}
+function exPic(ex){
+  const t = tecOf(ex);
+  return t ? `<img src="tecnica/${t[0]}.webp" alt="" loading="lazy">` : `<div class="glass" style="--s:44px;${glassFilter(ex ? muscleColor(ex.muscle) : PALETTE.chartFrom)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>`;
+}
+/* El video solo corre con el descanso a la vista; al cerrar se suelta la memoria. */
+function restPicPlay(){
+  const v = document.querySelector("#restPic video"); if(!v) return;
+  const on = document.getElementById("restOverlay").classList.contains("open") && !document.getElementById("restSheet").classList.contains("open") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(on) v.play().catch(()=>{}); else v.pause();
+}
+function restPicOff(){
+  const pic = document.getElementById("restPic"), v = pic.querySelector("video");
+  if(v){ v.pause(); v.removeAttribute("src"); v.load(); }
+  pic.innerHTML = ""; delete pic.dataset.key;
+}
+/* ---- Cambiar lo que viene: adelantar otro pendiente de la rutina, o hacer
+   uno parecido solo por hoy. La rutina guardada no se toca. ---- */
+function openRestSheet(){
+  const i = session ? nextPending(num(session.restFrom, 0)) : -1; if(i < 0) return;
+  const se = session.exercises[i], ex = state.exercises.find(e=>e.id===se.exerciseId), sh = document.getElementById("restSheet");
+  const row = (e, name, sub, act, id)=>`<button type="button" class="rn-opt" data-action="${act}" data-id="${id}"><div class="rn-pic">${exPic(e)}</div><div class="rn-txt"><b>${escapeHtml(name)}</b><span>${escapeHtml(sub)}</span></div>${ICONS.right || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`}</button>`;
+  const otros = session.exercises.map((o,k)=>({ o, k })).filter(({o,k})=>k !== i && o.sets.some(x=>!x.done));
+  const usados = new Set(session.exercises.map(o=>o.exerciseId)), veces = id=>state.workouts.some(w=>w.exercises.some(e=>e.exerciseId===id)) ? 1 : 0;
+  const libre = ex && !se.sets.some(x=>x.done) && !(se.warm||[]).some(x=>x.done);
+  const pares = libre ? state.exercises.filter(e=>e.muscle === ex.muscle && !usados.has(e.id) && !(se.was && se.was.exerciseId === e.id))
+    .sort((a,b)=>(veces(b.id)-veces(a.id)) || ((tecOf(b)?1:0)-(tecOf(a)?1:0))).slice(0,8) : [];
+  const equip = e=>e.equipment && e.equipment !== "Ninguno" ? e.equipment : "Sin equipo";
+  sh.innerHTML = `<div class="rn-in"><div class="rn-top"><div><h2>¿Qué haces ahora?</h2><div class="rn-left">Descanso: <b id="restSheetTime"></b></div></div><button type="button" class="rn-btn" data-action="rest-change-close">Volver</button></div>
+    <div class="rn-list">
+    ${libre && se.was ? `<h3>El de tu rutina</h3>${row(state.exercises.find(e=>e.id===se.was.exerciseId), se.was.name, "Vuelve con sus kilos y series", "rest-swap-back", i)}` : ""}
+    ${otros.length ? `<h3>Adelantar otro de hoy<small>${escapeHtml(se.name)} queda para después</small></h3>${otros.map(({o,k})=>row(state.exercises.find(e=>e.id===o.exerciseId), o.name, (n=>`${n===1?"Queda 1 serie":`Quedan ${n} series`}`)(o.sets.filter(x=>!x.done).length), "rest-pick", k)).join("")}` : ""}
+    ${pares.length ? `<h3>Hacer uno parecido<small>Reemplaza a ${escapeHtml(se.name)} solo por hoy</small></h3>${pares.map(e=>row(e, e.name, equip(e), "rest-swap", e.id)).join("")}` : ""}
+    ${!otros.length && !pares.length ? `<h3>No hay otro para cambiar<small>${libre ? "Agrega más ejercicios a tu biblioteca y aparecerán aquí" : `Ya empezaste ${escapeHtml(se.name)} y es lo último que queda`}</small></h3>` : ""}
+    </div></div>`;
+  sh.classList.add("open"); restPicPlay(); updateRestDisplays();
+}
+function closeRestSheet(){
+  const sh = document.getElementById("restSheet"); if(!sh.classList.contains("open")) return;
+  sh.classList.remove("open"); sh.innerHTML = "";
+  /* El descanso terminó mientras elegía: ya no hay nada que esperar. */
+  if(!restTimer.running){ document.getElementById("restOverlay").classList.remove("open"); restPicOff(); } else restPicPlay();
+}
+function pickRest(k){
+  const i = nextPending(num(session.restFrom, 0)); if(i < 0 || !session.exercises[k]) return;
+  /* Al sacarlo de más arriba, los de abajo suben un lugar. */
+  const to = k < i ? i - 1 : i;
+  moveSessionExercise(k, to); session.restFrom = to;
+  saveState(); restBarbell(); closeRestSheet();
+}
+function swapRest(id, back){
+  const i = nextPending(num(session.restFrom, 0)); if(i < 0) return;
+  const old = session.exercises[i]; if(old.sets.some(x=>x.done)) return;
+  if(back){ if(!old.was) return; session.exercises[i] = old.was; }
+  else {
+    const ex = state.exercises.find(e=>e.id===id); if(!ex) return;
+    const cardio = ex.muscle === "Cardio", prev = lastSessionSets(id), timed = !cardio && isTimed(ex);
+    const se = { ri:old.ri, exerciseId:id, name:ex.name, muscle:ex.muscle, cardio, effort: cardio ? (lastCardioEffort(id) || "moderado") : null, prevBest:findLastPerformance(id), prevSets:prev, was:old.was || old,
+      sets: old.sets.map(s=>cardio ? { seconds:600, done:false } : timed ? { seconds:holdSeconds(s), done:false, isPR:false } : { reps:num(s.reps,0) || 10, weight:0, done:false, isPR:false }) };
+    ensureSe(se);
+    if(!cardio && !timed) se.sets.forEach((s,n)=>{ const p = se.prevSets[n] || se.prevSets[se.prevSets.length-1]; s.weight = p ? num(p.weight,0) : se.gear === "barra" ? barKg() : 0; if(p && p.reps) s.reps = p.reps; });
+    session.exercises[i] = se;
   }
+  session.restFrom = i; saveState(); renderSessionView(); restBarbell(); closeRestSheet();
 }
 
 function toggleSetDone(exIdx, setIdx, quiet){
@@ -6611,7 +6716,6 @@ function startRestTimer(nextLabel, secs){
   restTimer.label = nextLabel || "";
   persistRest();
   document.getElementById("restMiniPill").classList.add("hidden");
-  document.getElementById("restExName").textContent = nextLabel ? "Siguiente: "+nextLabel : "";
   document.getElementById("restOverlay").classList.add("open");
   updateRestDisplays();
   scheduleRestNotify(); restNotifyRefresh(); restBarbell();
@@ -6652,7 +6756,7 @@ function tickRest(){
     restTimer.running = false;
     persistRest();
     if(!tarde){ if(document.visibilityState === "hidden"){ restTimer.running = true; fireRestNotify(); restTimer.running = false; } else { playBeep(); try{ if(navigator.vibrate) navigator.vibrate([220,90,220]); }catch(e){} } }
-    endRestTimer();
+    endRestTimer(visto);
     if(visto){ document.getElementById("restOverlay").classList.add("open"); restGo(); }
   }
 }
@@ -6667,6 +6771,7 @@ function updateRestDisplays(){
   ov.dataset.ph = warn ? "warn" : "";
   document.getElementById("restKicker").textContent = warn ? "Prepárate" : "Descanso";
   document.getElementById("restMiniTime").textContent = timeStr;
+  const st = document.getElementById("restSheetTime"); if(st) st.textContent = restTimer.running ? timeStr : "terminado";
   document.getElementById("restMiniRing").style.setProperty("--f", restFrac().toFixed(3));
   if(!restRaf && restTimer.running && ov.classList.contains("open")){ restShown = 0; restRaf = requestAnimationFrame(paintRest); }
 }
@@ -6696,14 +6801,17 @@ function restGo(){
   ov.dataset.ph = "go"; t.classList.remove("tick"); t.textContent = "¡Vamos!";
   document.getElementById("restKicker").textContent = "Descanso listo";
   drawRing("restRing", 1);
-  setTimeout(()=>{ if(!restTimer.running) ov.classList.remove("open"); }, 1100);
+  const st = document.getElementById("restSheetTime"); if(st) st.textContent = "terminado";
+  /* Con la hoja abierta no se le cierra en la cara: se cierra al elegir. */
+  setTimeout(()=>{ if(!restTimer.running && !document.getElementById("restSheet").classList.contains("open")){ ov.classList.remove("open"); restPicOff(); } }, 1100);
 }
-function endRestTimer(){
+function endRestTimer(solo){
   clearTimeout(restNotifyTimer);
   restTimer.running = false;
   persistRest();
   document.getElementById("restOverlay").classList.remove("open");
   document.getElementById("restMiniPill").classList.add("hidden");
+  if(!solo){ closeRestSheet(); restPicOff(); }
 }
 function minimizeRest(){
   if(!restTimer.running) return;
@@ -6711,7 +6819,7 @@ function minimizeRest(){
   persistRest();
   document.getElementById("restOverlay").classList.remove("open");
   document.getElementById("restMiniPill").classList.remove("hidden");
-  updateRestDisplays();
+  updateRestDisplays(); restPicPlay();
 }
 function expandRest(){
   if(!restTimer.running) return;
@@ -6719,7 +6827,7 @@ function expandRest(){
   persistRest();
   document.getElementById("restMiniPill").classList.add("hidden");
   document.getElementById("restOverlay").classList.add("open");
-  updateRestDisplays();
+  updateRestDisplays(); restBarbell();   /* pudo cambiar pesos u orden mientras tanto */
 }
 function adjustRestTime(delta){
   if(!restTimer.running) return;
@@ -6747,7 +6855,6 @@ function restoreRestTimer(){
   restTimer.minimized = !!session.restMinimized;
   restTimer.label = session.restLabel || "";
   restTimer.running = true;
-  document.getElementById("restExName").textContent = restTimer.label ? "Siguiente: "+restTimer.label : "";
   if(restTimer.minimized){
     document.getElementById("restMiniPill").classList.remove("hidden");
   } else {
@@ -9528,6 +9635,11 @@ document.addEventListener("click", function(e){
     case "toggle-set-done": toggleSetDone(parseInt(actionEl.dataset.ex,10), parseInt(actionEl.dataset.set,10)); break;
     case "skip-rest": skipRest(); break;
     case "minimize-rest": minimizeRest(); break;
+    case "rest-change": openRestSheet(); break;
+    case "rest-change-close": closeRestSheet(); break;
+    case "rest-pick": pickRest(parseInt(actionEl.dataset.id,10)); break;
+    case "rest-swap": swapRest(actionEl.dataset.id); break;
+    case "rest-swap-back": swapRest("", true); break;
     case "expand-rest": expandRest(); break;
     case "rest-adjust": adjustRestTime(parseInt(actionEl.dataset.delta,10)); break;
     case "session-move-up":   { const i = parseInt(actionEl.dataset.ex,10); moveSessionExercise(i, i-1); break; }

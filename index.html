@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="APULSO: analítica de gimnasio, rutinas, ejercicios, cardio y logros.">
 <meta name="theme-color" content="#060a10">
-<link rel="icon" href="favicon-32.png?v=2" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="favicon-32.png?v=3" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2311,7 +2311,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
   <div class="sp-ecg" aria-hidden="true"><svg viewBox="0 0 390 120" preserveAspectRatio="none"><defs><linearGradient id="ecgG" x1="0" x2="1"><stop offset="0" stop-color="#3f8dff" stop-opacity="0"/><stop offset=".35" stop-color="#22e8ff"/><stop offset=".7" stop-color="#2bffa8"/><stop offset="1" stop-color="#2bffa8" stop-opacity="0"/></linearGradient></defs><path class="ln" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/><path class="hd" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/></svg></div>
   <div class="splash-stage">
     <div class="splash-mark">
-      <div class="sp-layer sp-base"><img src="mark.webp?v=2" alt="APULSO" width="1000" height="760"><canvas width="900" height="684" aria-hidden="true"></canvas></div>
+      <div class="sp-layer sp-base"><img src="mark.webp?v=3" alt="APULSO" width="1000" height="760"><canvas width="900" height="684" aria-hidden="true"></canvas></div>
     </div>
     <div class="splash-word"><img src="word.webp?v=2" alt="" width="780" height="92"></div>
     <div class="splash-tag" role="img" aria-label="Haz que cada serie cuente. Mide tu progreso y verás los resultados."><span class="l1"><span class="w" style="--i:0;--a:#14cdff;--b:#17d8dd">Haz</span><span class="w" style="--i:1;--a:#18dcd6;--b:#1cebc0">que</span><span class="w" style="--i:2;--a:#1ff0b8;--b:#8cfb66">cada</span></span><span class="l1"><span class="w" style="--i:3;--a:#14cdff;--b:#1cebc0">serie</span><span class="w" style="--i:4;--a:#1ff0b8;--b:#a4fe52">cuente.</span></span><span class="l2"><span class="w" style="--i:5">Mide tu progreso</span><span class="w" style="--i:6">y verás los resultados.</span></span></div>
@@ -2338,7 +2338,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
   <div class="overlay-scrim" id="scrim"></div>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <img class="brand-logo" src="mark-s.webp" alt="" width="280" height="192">
+      <img class="brand-logo" src="mark-s.webp?v=3" alt="" width="280" height="192">
       <div>
         <div class="brand-name">APULSO</div>
         <div class="brand-sub">Haz que cada serie cuente.</div>
@@ -2383,7 +2383,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
       <button class="hamburger" id="btnHamburger" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <img class="topbar-logo" src="mark-s.webp" alt="APULSO" width="280" height="192">
+      <img class="topbar-logo" src="mark-s.webp?v=3" alt="APULSO" width="280" height="192">
       <div class="topbar-title">
         <div class="page-title" id="pageTitle">Inicio</div>
         <div class="page-sub" id="pageSub">Resumen de tu rendimiento</div>
@@ -6706,7 +6706,7 @@ function fireRestNotify(){
   try{ if(navigator.vibrate) navigator.vibrate([220,90,220,90,320]); }catch(e){}
   if(!restNotifySupported() || Notification.permission !== "granted") return;
   const body = restTimer.label ? `Siguiente: ${restTimer.label}` : "Vuelve a la siguiente serie.";
-  const opts = { body, tag:"apulso-rest", renotify:true, vibrate:[220,90,220,90,320], icon:"icon-192.png?v=2", silent:false };
+  const opts = { body, tag:"apulso-rest", renotify:true, vibrate:[220,90,220,90,320], icon:"icon-192.png?v=3", silent:false };
   const show = () => { try{ new Notification("Descanso terminado 💪", opts); }catch(e){} };
   if(navigator.serviceWorker && navigator.serviceWorker.controller){
     navigator.serviceWorker.ready.then(r=>r.showNotification("Descanso terminado 💪", opts)).catch(show);
@@ -7636,10 +7636,11 @@ function flexMark(cv, img){
       vec4 up = tx(q, vec2(1.,0.), off), fo = tx(f, vec2(0.,1.), off);
       float crease = q.x>470.5 ? 1.-tx(q, vec2(0.), off).a : 1.;   /* va en la lámina de letras, donde no hay letras */
       up.rgb *= 1. + (b>0. ? .3 : .14)*b*g;
-      vec4 arm = (up + fo*(1.-up.a))*crease;
+      vec4 arm = up + fo*(1.-up.a);
+      arm.rgb = mix(vec3(.016,.125,.169)*arm.a, arm.rgb, crease);
       vec4 le = p.x<470.5 ? tx(p, vec2(0.), off) : off;
       vec4 c = le + arm*(1.-le.a);
-      float h1 = tx(q, vec2(1.), off).r, h2 = tx(f, vec2(1.), off).g, h = min(1., h1+h2)*.5;
+      float h1 = tx(q, vec2(1.), off).r, h2 = tx(f, vec2(1.), off).g, h = min(1., h1+h2)*.36;
       gl_FragColor = c + vec4(ramp(mix(p, f, h2/(h1+h2+.001)))*h, h)*(1.-c.a);
     }`));
   gl.linkProgram(pr);
@@ -7703,7 +7704,7 @@ function startSplash(){
   let layers = Promise.resolve();
   if(cv && !matchMedia("(prefers-reduced-motion:reduce)").matches){
     const im = new Image();
-    im.src = "flex.webp?v=2";
+    im.src = "flex.webp?v=3";
     layers = ready(im).then(()=>{ if(!el.classList.contains("ready")) fx = flexMark(cv, im); }).catch(()=>{ fx = null; });
   }
   Promise.all([still, layers]).then(go);
@@ -7750,7 +7751,7 @@ function renderOnboarding(){
 
   if(obStep === 0){
     body.innerHTML = `
-      <img class="ob-logo" src="mark.webp?v=2" alt="">
+      <img class="ob-logo" src="mark.webp?v=3" alt="">
       <div class="ob-eyebrow">Bienvenido</div>
       <h2 class="ob-title">¿Cómo te llamamos?</h2>
       <p class="ob-sub">${obDraft.planOn

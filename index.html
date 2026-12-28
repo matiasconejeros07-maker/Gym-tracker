@@ -1680,6 +1680,7 @@ body.zoomed .anat-lit{animation:none;}
 .tp-rep{position:absolute;z-index:2;left:20px;top:28px;text-align:left;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;}
 .tp-rep b{display:block;font-size:64px;line-height:.95;font-weight:700;color:#fff;}
 .tp-rep span{display:block;font-size:14px;font-weight:700;color:var(--text-dim);margin-top:2px;}
+.tp-rep.two b{font-size:46px;}
 .tp-kg{left:auto;right:20px;text-align:right;}
 .tp-kg{top:12px;}.tp-kg b{font-size:30px;line-height:1.1;}.tp-kg b small{font-size:18px;margin-left:4px;color:var(--text-dim);}
 .tp-rep b.pop{animation:tpPop .4s cubic-bezier(.2,1.6,.4,1);}
@@ -5774,6 +5775,7 @@ function sessionElapsed(){
 function pauseSession(){
   if(!session || session.pausedAt) return;
   session.restLeft = restTimer.running ? restRemaining() : 0;
+  session.restWas = { total:restTimer.total, min:restTimer.minimized };
   if(restTimer.running) endRestTimer();
   session.pausedAt = Date.now();
   saveState(); renderSessionView();
@@ -5786,7 +5788,13 @@ function resumeSession(quiet){
   saveState();
   if(quiet) return;
   renderSessionView();
-  if(left > 0) startRestTimer(session.restLabel || "", left);
+  if(left > 0){
+    const was = session.restWas || {};
+    startRestTimer(session.restLabel || "", left);
+    restTimer.total = Math.max(left, num(was.total, left));   /* el anillo sigue donde iba */
+    persistRest();
+    if(was.min) minimizeRest();
+  }
 }
 /* Un entreno cancelado queda guardado aparte 24 h por si fue sin querer. */
 function stashSession(){
@@ -5971,7 +5979,7 @@ function warmDone(exIdx, i){
   const se = session.exercises[exIdx], s = se.warm[i];
   s.done = !s.done;
   saveState(); renderSessionView();
-  if(s.done) startRestTimer(se.name, 60);
+  if(s.done){ session.restFrom = session.exercises.indexOf(se); startRestTimer(se.name, 60); }
 }
 /* Quita una serie (de trabajo o de calentamiento) y deja deshacerlo. */
 function dropSet(exIdx, i, key){
@@ -6033,7 +6041,7 @@ function startHold(exIdx, setIdx){
   if(session.pausedAt) resumeSession(true);
   if(restTimer.running) endRestTimer();
   /* El audio solo se desbloquea dentro del toque del usuario. */
-  try{ holdCtx = holdCtx || new (window.AudioContext||window.webkitAudioContext)(); if(holdCtx.state === "suspended") holdCtx.resume(); }catch(e){}
+  wakeAudio();
   const total = clamp(Math.round(num(s.seconds,30)), 1, 3600), startsAt = Date.now() + 3000;
   session.hold = { ex:exIdx, set:setIdx, total, startsAt, endsAt:startsAt + total*1000 };
   saveState(); openHold();
@@ -6260,7 +6268,7 @@ function gearKind(se, ex){
 function dumbbellKg(se, ex, kg){ return seEach(se) || oneDumbbell(ex) ? kg : kg/2; }
 /* Mancuernas (una o el par): las cabezas crecen con los kilos y llevan su número. */
 function dumbbellSVG(kg, single){
-  const g = g3(), f = Math.sqrt(clamp(num(kg,0), 0, 60)/60), ry = 19 + 25*f, t = 11 + 13*f, n = String(Math.round(num(kg,0)*100)/100).replace(".",",");
+  const g = g3(), f = Math.sqrt(clamp(num(kg,0), 0, 60)/60), ry = 19 + 25*f, t = 11 + 13*f, n = num(kg,0) > 0 ? String(Math.round(num(kg,0)*100)/100).replace(".",",") : "";
   const head = (x, near)=>{
     const w = g.lin("hw", [[0,"#1a222c"],[.14,"#8593a5"],[.32,"#3b4756"],[.7,"#161d26"],[1,"#0b1016"]]), F = x+t, b = t*.16;
     return g.wall(x+b, t-2*b, ry, w) + g.wall(x, b+.6, ry*.93, w) + g.wall(x+t*.42, t*.16, ry+.3, g.lin("hc", [[0,"#0a6d8c"],[.14,"#c9fbff"],[.32,"#22d8ef"],[.75,"#0a6d8c"],[1,"#064459"]]))
@@ -6318,7 +6326,10 @@ function bbKgText(se, kg){ return `${fmtNum(kg)} kg${seEach(se) ? " c/u" : ""}`;
 function bbSideText(se, ex, si, kg){
   if(!useBar(se, ex)) return `Serie ${si+1}${seEach(se) ? ` · ${fmtNum(kg*2)} kg entre las dos` : ""}`;
   const { plates, rest } = platesFor(kg);
-  return `Serie ${si+1} · por lado: ${plates.length ? plates.map(p=>String(p.w).replace(".",",")).join(" + ") : "solo la barra"}${rest>0 ? ` (+${fmtNum(rest)})` : ""}`;
+  if(kg > 0 && kg < barKg()) return `Serie ${si+1} · menos que la barra (${fmtNum(barKg())} kg)`;
+  const g = []; plates.forEach(p=>{ const l = g[g.length-1]; if(l && l.w === p.w) l.n++; else g.push({ w:p.w, n:1 }); });
+  const t = g.map(x=>(x.n > 2 ? x.n+" × " : "") + (x.n === 2 ? [x.w,x.w] : [x.w]).map(w=>String(w).replace(".",",")).join(" + ")).join(" + ");
+  return `Serie ${si+1} · por lado: ${t || "solo la barra"}${rest>0 ? ` · faltan ${fmtNum(rest)} kg` : ""}`;
 }
 function barbellBlock(se, exIdx, ex){
   const si = activeSetIdx(se), kg = num(se.sets[si].weight, 0);
@@ -6423,13 +6434,25 @@ function barbellAdd(exIdx, delta){
   updateBarbell(exIdx);
 }
 /* En el descanso: la barra lista para la siguiente serie, dentro del anillo. */
+/* Lo que toca de verdad después de `from`: otra serie del mismo ejercicio, si no
+   el siguiente pendiente, y si no alguno que quedó atrás. -1 si ya no queda nada. */
+function nextPending(from){
+  const E = session.exercises, left = i=>E[i].sets.some(x=>!x.done), n = E.length;
+  for(let k=0;k<n;k++){ const i = (Math.max(0, from)+k) % n; if(left(i)) return i; }
+  return -1;
+}
+function restAfter(exIdx){
+  const i = nextPending(exIdx);
+  if(i < 0) return;                       /* era la última serie: no hay para qué descansar */
+  session.restFrom = i; startRestTimer(session.exercises[i].name);
+}
 function restBarbell(){
   const el = document.getElementById("restBar"); if(!el) return;
   el.innerHTML = "";
   if(!session) return;
-  for(let i=0;i<session.exercises.length;i++){
+  {
+    const i = nextPending(num(session.restFrom, 0)); if(i < 0) return;
     const se = session.exercises[i], si = se.sets.findIndex(x=>!x.done);
-    if(si < 0) continue;
     const ex = state.exercises.find(e=>e.id===se.exerciseId);
     if(se.cardio || se.timed){ el.innerHTML = `<span>${secText(num(se.sets[si].seconds,0))}</span>`; return; }
     const kg = num(se.sets[si].weight,0);
@@ -6448,8 +6471,7 @@ function toggleSetDone(exIdx, setIdx, quiet){
     const antes = Math.max(num(computeStats().bestSecs[se.exerciseId],0), ...se.sets.filter(x=>x!==s && x.done).map(x=>num(x.seconds,0)));
     s.isPR = antes > 0 && num(s.seconds,0) > antes;
     if(s.isPR){ state.xp += 15; showToast(ICONS.trophy, "Récord de tiempo", `${se.name}: ${secText(s.seconds)} (antes ${secText(antes)}) · +15 XP`); }
-    const sig = se.sets[setIdx+1] ? se : session.exercises[exIdx+1];
-    if(!quiet) startRestTimer(sig ? sig.name : se.name);
+    if(!quiet) restAfter(exIdx);
   } else if(s.done){
     const prevBestWeight = se.prevBest ? se.prevBest.weight : 0;
     /* Récord con el mismo material: la barra y las mancuernas no compiten. */
@@ -6462,9 +6484,7 @@ function toggleSetDone(exIdx, setIdx, quiet){
       state.xp += prXp;
       queuePrCelebration({ exerciseName: se.name, prevWeight: bestKnown, newWeight: num(s.weight,0), reps: num(s.reps,0), xp: prXp, unit: seEach(se) ? " kg c/u" : "kg" });
     }
-    const nextSet = se.sets[setIdx+1];
-    const restLabel = nextSet ? se.name : (session.exercises[exIdx+1] ? session.exercises[exIdx+1].name : se.name);
-    startRestTimer(restLabel);
+    restAfter(exIdx);
   } else {
     s.isPR = false;
   }
@@ -6522,6 +6542,7 @@ async function enableRestNotify(){
 }
 
 function startRestTimer(nextLabel, secs){
+  wakeAudio();
   restTimer.total = secs || session.restSeconds;
   restTimer.endsAt = Date.now() + restTimer.total*1000;
   restTimer.running = true;
@@ -6664,19 +6685,13 @@ function restoreRestTimer(){
   updateRestDisplays();
   scheduleRestNotify(); restBarbell();
 }
-function playBeep(){
+/* Un solo contexto de audio para toda la app, abierto dentro de un toque: el
+   iPhone calla los que nacen fuera de él y limita cuántos puede haber. */
+function wakeAudio(){
   if(!state.profile.soundOn) return;
-  try{
-    const ctx = new (window.AudioContext||window.webkitAudioContext)();
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = "sine"; o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.5);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime+0.55);
-  }catch(e){ /* audio not available, ignore */ }
+  try{ holdCtx = holdCtx || new (window.AudioContext||window.webkitAudioContext)(); if(holdCtx.state !== "running") holdCtx.resume(); }catch(e){}
 }
+function playBeep(){ wakeAudio(); holdTone(880, .5); }
 
 function finishSession(sure){
   if(!session) return;
@@ -8578,7 +8593,7 @@ function openTempo(exIdx){
     <div class="tp-stage" id="tpStage">
       <div class="tp-film"><video id="tpVideo" src="tecnica/${slug}.mp4" poster="tecnica/${slug}.webp" muted playsinline preload="auto" aria-hidden="true"></video></div>
       <div class="tp-off">Sin conexión no se ve el video, pero el ritmo funciona igual.</div>
-      <div class="tp-rep" id="tpRep"><b></b><span></span></div>${kg > 0 ? `<div class="tp-rep tp-kg"><b>${fmtNum(kg)}<small>kg</small></b><span>${seEach(se) ? "cada una" : ""}</span></div>` : ""}<div class="tp-beat" id="tpBeat"></div><div class="tp-count" id="tpCount"></div>
+      <div class="tp-rep${reps > 9 ? " two" : ""}" id="tpRep"><b></b><span></span></div>${kg > 0 ? `<div class="tp-rep tp-kg"><b>${fmtNum(kg)}<small>kg</small></b><span>${seEach(se) ? "cada una" : ""}</span></div>` : ""}<div class="tp-beat" id="tpBeat"></div><div class="tp-count" id="tpCount"></div>
     </div>
     <div class="tp-now"><span class="tp-word" id="tpWord"></span><span class="tp-sec" id="tpSec"></span></div>
     <div class="tp-wave" id="tpWave" aria-hidden="true"></div>
@@ -8624,7 +8639,7 @@ function pickTempo(k){ if(!tp || tp.st !== "ready" || !TEMPOS[k]) return; tp.key
 function goTempo(){
   if(!tp || tp.st !== "ready") return;
   /* El audio solo se desbloquea dentro del toque del usuario. */
-  try{ holdCtx = holdCtx || new (window.AudioContext||window.webkitAudioContext)(); if(holdCtx.state === "suspended") holdCtx.resume(); }catch(e){}
+  wakeAudio();
   const me = tp; tp.run = 0; tpPrep(5);
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(l=>{ if(tp === me) me.lock = l; else l.release(); }).catch(()=>{}); }catch(e){}
 }

@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="APULSO: analítica de gimnasio, rutinas, ejercicios, cardio y logros.">
 <meta name="theme-color" content="#060a10">
-<link rel="icon" href="favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon-32.png?v=5" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -716,8 +716,10 @@ body.zoomed .anat-lit{animation:none;}
 .ex-card .ex-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:32px;}
 .ex-card .ex-equip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 @media (max-width:900px){.ex-card .ex-meta{grid-column:2/4!important;}}
-.se-links{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:6px;}
-.se-links .se-note-add{margin-top:0;min-height:32px;white-space:nowrap;gap:4px;}.se-links .tec-btn{padding:6px 10px 6px 8px;}
+.se-links{display:flex;gap:8px;margin:0 0 14px;}
+.se-links button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin:0;padding:0 8px;border-radius:14px;font-size:13.5px;white-space:nowrap;}
+.se-links .se-note-add{flex-grow:.6;color:var(--text-dim);border:1px solid var(--border);background:rgba(255,255,255,.04);}
+@media (max-width:350px){.se-links{gap:5px;}.se-links button{padding:0 5px;gap:4px;font-size:12.5px;}}
 .tec-stage{position:relative;border-radius:18px;overflow:hidden;background:#06131c;border:1px solid var(--border);aspect-ratio:5/6;width:min(100%,50dvh);margin:0 auto;}
 .tec-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .tec-play{position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(4,14,22,.72);color:#fff;display:none;place-items:center;cursor:pointer;}
@@ -854,6 +856,10 @@ body.zoomed .anat-lit{animation:none;}
 /* El resplandor va en el contenedor y el recorte en la imagen: al revés,
    clip-path corta la sombra y se ve el borde recto del rectángulo. */
 .sp-base{position:relative;}
+/* Con la contracción en marcha manda el lienzo; la imagen queda de respaldo. */
+.sp-base canvas{display:none;width:100%;height:auto;clip-path:inset(0 100% 0 0);}
+#splash.flex .sp-base canvas{display:block;}
+#splash.flex .sp-base img{display:none;}
 /* Halo de la marca: degradado propio que se funde con el fondo, sin filtros
    (drop-shadow en iPhone deja ver el rectángulo de la capa). */
 .sp-base::before{content:"";position:absolute;left:-30%;right:-30%;top:-35%;bottom:-35%;z-index:-1;pointer-events:none;
@@ -941,30 +947,38 @@ body.zoomed .anat-lit{animation:none;}
 @keyframes ecgHead{to{stroke-dashoffset:-1186}}
 /* la marca entra justo cuando el latido pasa por el centro */
 #splash.ready .splash-mark{animation:markRise .72s cubic-bezier(.2,.9,.28,1) .8s both, markForce 1.28s cubic-bezier(.36,.06,.24,1) 1.55s both!important}
-#splash.ready .sp-base img{animation:markWipe .9s cubic-bezier(.24,.7,.22,1) .85s both!important}
+#splash.ready .sp-base img,#splash.ready .sp-base canvas{animation:markWipe .9s cubic-bezier(.24,.7,.22,1) .85s both!important}
+#splash.flex.ready .splash-mark{animation:markRise .72s cubic-bezier(.2,.9,.28,1) .8s both!important}
 #splash.ready .sp-base{animation:markBloom 1.2s cubic-bezier(.3,.8,.3,1) 1.6s both!important}
+#splash.flex.ready .sp-base{animation-delay:1.98s!important}   /* el destello, con el apretón */
 #splash.ready .sp-pool{animation:poolPulse 2.1s cubic-bezier(.3,.7,.3,1) 1.1s both!important}
 #splash.ready .splash-word{animation:wordUp .5s cubic-bezier(.2,.85,.25,1) 2.25s both!important}
 .splash-tag{font-size:0!important;opacity:1!important;animation:none!important;margin-top:16px;line-height:1.35;text-align:center}
-.splash-tag .l1,.splash-tag .l2{display:block;font-size:15px;font-weight:600;color:#b9cfdd;letter-spacing:.01em}
-.splash-tag .l2{font:700 21px Sora,sans-serif;letter-spacing:-.01em;margin-top:2px;
-  background:linear-gradient(90deg,#22e8ff,#2bffa8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.splash-tag .w{display:inline-block;opacity:0;margin:0 .14em}
-#splash.ready .splash-tag .w{animation:wordUp .45s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(2.55s + var(--i)*.09s)}
-.splash-tag .ul{display:block;height:2px;margin:8px auto 0;width:150px;border-radius:2px;background:linear-gradient(90deg,transparent,#2bffa8,transparent);transform:scaleX(0)}
-#splash.ready .splash-tag .ul{animation:ulSweep .6s cubic-bezier(.3,.8,.3,1) 3.25s both}
-@keyframes ulSweep{to{transform:scaleX(1)}}
+.splash-tag .l1,.splash-tag .l2{display:block;white-space:nowrap}
+.splash-tag .l1{font:800 clamp(24px,8vw,31px)/1.14 Sora,sans-serif;letter-spacing:-.03em}
+.splash-tag .l1 .w{padding-bottom:.1em;margin-bottom:-.1em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.splash-tag .l2{font:500 15px/1.35 Inter,sans-serif;color:#b9cfdd;margin-top:12px}
+.splash-tag .w{display:inline-block;opacity:0;margin-left:.13em;margin-right:.13em}
+#splash.ready .splash-tag .w{animation:wordUp .45s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(2.5s + var(--i)*.075s)}
+@media (max-height:520px){   /* teléfono acostado */
+  .splash-stage{transform:translateY(-24px);}
+  .splash-mark{width:170px;}
+  .splash-word{width:150px;margin-top:8px;}
+  .splash-tag{margin-top:8px;max-width:none;}
+  .splash-tag .l1{display:inline-block;font-size:22px;}
+  .splash-tag .l2{font-size:13px;margin-top:4px;}
+  .sp-bar{bottom:calc(env(safe-area-inset-bottom) + 48px)!important;}
+  .splash-skip{bottom:calc(env(safe-area-inset-bottom) + 4px);}
+}
 .sp-bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);width:120px;height:3px;margin-left:-60px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;z-index:3}
 .sp-bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#3f8dff,#22e8ff,#2bffa8)}
 #splash.ready .sp-bar i{animation:barFill 3.5s cubic-bezier(.4,.1,.3,1) both}
 @keyframes barFill{to{transform:scaleX(1)}}
 #splash.ready .splash-skip{animation:wordUp .42s ease 3.3s both!important}
-.splash-tag .l2{background:none;color:inherit}
-.splash-tag .l2 .w{background:linear-gradient(90deg,#22e8ff,#2bffa8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
 @media (prefers-reduced-motion:reduce){
   .sp-ecg{display:none;}
-  #splash.ready .splash-tag .w,#splash.ready .splash-tag .ul,#splash.ready .sp-bar i{animation-duration:.01ms!important;animation-delay:0ms!important;}
+  #splash.ready .splash-tag .w,#splash.ready .sp-bar i{animation-duration:.01ms!important;animation-delay:0ms!important;}
 }
 
 
@@ -1662,8 +1676,38 @@ body.zoomed .anat-lit{animation:none;}
 }
 @media (prefers-reduced-motion:reduce){.rr-overlay{transition:none;}.rr-card,.rr-aura,.rr-overlay .rest-time,.rr-overlay .rr-burst{animation:none!important;}}
 
-/* cuenta regresiva de ejercicios por tiempo: el anillo lo mueve una sola
-   animación CSS lineal, con retraso negativo según el reloj del sistema */
+/* lo que viene, con su video, y la hoja para cambiarlo */
+#restOverlay .rr{--w:min(310px,80vw,39dvh);}
+.rn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;margin:10px 0 14px;padding:9px;border-radius:22px;text-align:left;border:1px solid var(--border-strong);background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02));}
+.rn.hidden{display:none;}
+.rn-pic{position:relative;width:78px;height:92px;border-radius:15px;overflow:hidden;background:#06131c;display:grid;place-items:center;}
+.rn-pic video,.rn-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.rn-txt{min-width:0;display:grid;gap:2px;}
+.rn-txt small{font-size:13px;font-weight:600;color:var(--tone);}
+.rn-txt b{font-size:17px;line-height:1.2;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rn-txt span{font-size:14px;color:var(--text-dim);}
+.rn-btn{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 13px;border-radius:14px;border:1px solid var(--border-strong);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;touch-action:manipulation;}
+.rn-btn:active{transform:scale(.95);}
+.rn-sheet{position:absolute;inset:0;display:none;justify-content:center;background:#040b12;}
+.rn-sheet.open{display:flex;animation:tpIn .25s ease;}
+.rn-in{display:flex;flex-direction:column;width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 18px) 20px 0;}
+.rn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.rn-top h2{margin:0;font-size:23px;line-height:1.2;color:#fff;}
+.rn-top button{flex:none;}
+.rn-left{font-size:14px;color:var(--text-dim);margin-top:4px;}.rn-left b{color:var(--tone);font-variant-numeric:tabular-nums;}
+.rn-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 22px);}
+.rn-list h3{margin:14px 0 8px;font-size:15px;color:#fff;}.rn-list h3 small{display:block;font-size:13px;font-weight:500;color:var(--text-dim);margin-top:2px;}
+.rn-opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;width:100%;margin-bottom:8px;padding:8px 14px 8px 8px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;}
+.rn-opt .rn-pic{width:52px;height:60px;border-radius:12px;}
+.rn-opt .rn-txt b{font-size:16px;}
+.rn-opt > svg{width:18px;height:18px;color:var(--text-dim);}
+.rn-opt:active{transform:scale(.98);border-color:var(--tone);}
+@media (max-height:700px){.rn{margin:6px 0 10px;padding:7px;}.rn > .rn-pic{width:56px;height:66px;}#restOverlay .rr{--w:min(290px,80vw,36dvh);}}
+@media (max-width:350px){.rn{gap:9px;}.rn-btn{padding:0 9px;}.rn-txt b{font-size:15.5px;}}
+@media (max-height:500px) and (orientation:landscape){#restOverlay .rr{--w:min(80dvh,42vw);}.rn{grid-column:2;grid-row:2;margin:10px 0 0;}#restOverlay .rr-foot{margin-top:10px;}}
+@media (prefers-reduced-motion:reduce){.rn-sheet.open{animation:none;}}
+
+/* cuenta regresiva de ejercicios por tiempo: el mismo anillo del descanso */
 .hold-overlay[data-ph="prep"]{--tone:var(--cyan);--tail:var(--green);}
 .hold-overlay[data-ph="prep"] .rest-time{font-size:calc(var(--w)*.4);}
 .hold-overlay .rest-btn-skip{font-size:17px;}
@@ -2267,10 +2311,10 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
   <div class="sp-ecg" aria-hidden="true"><svg viewBox="0 0 390 120" preserveAspectRatio="none"><defs><linearGradient id="ecgG" x1="0" x2="1"><stop offset="0" stop-color="#3f8dff" stop-opacity="0"/><stop offset=".35" stop-color="#22e8ff"/><stop offset=".7" stop-color="#2bffa8"/><stop offset="1" stop-color="#2bffa8" stop-opacity="0"/></linearGradient></defs><path class="ln" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/><path class="hd" d="M0 60H140l12-18 10 18h8l10-52 14 104 12-74 8 22h18l10-10 10 10H390"/></svg></div>
   <div class="splash-stage">
     <div class="splash-mark">
-      <div class="sp-layer sp-base"><img src="mark.webp" alt="APULSO" width="560" height="420"></div>
+      <div class="sp-layer sp-base"><img src="mark.webp?v=5" alt="APULSO" width="1000" height="760"><canvas width="900" height="684" aria-hidden="true"></canvas></div>
     </div>
-    <div class="splash-word"><img src="word.webp" alt="" width="480" height="44"></div>
-    <div class="splash-tag" aria-label="Mide tu progreso y verás los resultados"><span class="l1"><span class="w" style="--i:0">Mide</span><span class="w" style="--i:1">tu</span><span class="w" style="--i:2">progreso</span></span><span class="l2"><span class="w" style="--i:3">y</span><span class="w" style="--i:4">verás</span><span class="w" style="--i:5">los</span><span class="w" style="--i:6">resultados</span></span><span class="ul"></span></div>
+    <div class="splash-word"><img src="word.webp?v=2" alt="" width="780" height="92"></div>
+    <div class="splash-tag" role="img" aria-label="Haz que cada serie cuente. Mide tu progreso y verás los resultados."><span class="l1"><span class="w" style="--i:0;--a:#14cdff;--b:#17d8dd">Haz</span><span class="w" style="--i:1;--a:#18dcd6;--b:#1cebc0">que</span><span class="w" style="--i:2;--a:#1ff0b8;--b:#8cfb66">cada</span></span><span class="l1"><span class="w" style="--i:3;--a:#14cdff;--b:#1cebc0">serie</span><span class="w" style="--i:4;--a:#1ff0b8;--b:#a4fe52">cuente.</span></span><span class="l2"><span class="w" style="--i:5">Mide tu progreso</span><span class="w" style="--i:6">y verás los resultados.</span></span></div>
   </div>
   <div class="sp-vignette" aria-hidden="true"></div>
   <div class="sp-bar" aria-hidden="true"><i></i></div>
@@ -2294,10 +2338,10 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
   <div class="overlay-scrim" id="scrim"></div>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <img class="brand-logo" src="mark.webp" alt="" width="560" height="420">
+      <img class="brand-logo" src="mark-s.webp?v=5" alt="" width="280" height="192">
       <div>
         <div class="brand-name">APULSO</div>
-        <div class="brand-sub">Mide tu progreso y verás los resultados</div>
+        <div class="brand-sub">Haz que cada serie cuente.</div>
       </div>
     </div>
     <div class="nav-item" data-nav="dashboard">
@@ -2339,7 +2383,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
       <button class="hamburger" id="btnHamburger" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <img class="topbar-logo" src="mark.webp" alt="APULSO" width="560" height="420">
+      <img class="topbar-logo" src="mark-s.webp?v=5" alt="APULSO" width="280" height="192">
       <div class="topbar-title">
         <div class="page-title" id="pageTitle">Inicio</div>
         <div class="page-sub" id="pageSub">Resumen de tu rendimiento</div>
@@ -2886,11 +2930,12 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
 <div class="rest-overlay rr-overlay" id="restOverlay" role="dialog" aria-label="Descanso">
   <div class="rr-card">
     <div class="rest-kicker" id="restKicker">Descanso</div>
-    <div class="rest-exname" id="restExName"></div>
     <div class="rr-mid"><div class="rr" id="restRing">
       <i class="rr-aura"></i><i class="rr-ticks"></i><i class="rr-track"></i><i class="rr-arc"></i><i class="rr-core"></i><i class="rr-head"></i><i class="rr-burst"></i>
       <div class="rest-center"><div class="rest-time" id="restTimeText">0:00</div><div class="rest-bar" id="restBar"></div></div>
     </div></div>
+    <div class="rn" id="restNext"><div class="rn-pic" id="restPic"></div><div class="rn-txt"><small id="restNextTag">Siguiente</small><b id="restExName"></b><span id="restNextSub"></span></div>
+      <button type="button" class="rn-btn" data-action="rest-change">Cambiar</button></div>
     <div class="rr-foot">
     <div class="rest-controls">
       <button class="rest-btn" data-action="rest-adjust" data-delta="-15" aria-label="Quitar 15 segundos">−15</button>
@@ -2904,6 +2949,7 @@ body.cb-off .coach-bubble{transform:translateX(90px);opacity:0;pointer-events:no
     <button class="rest-minimize" data-action="minimize-rest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Ver la rutina mientras descanso</button>
     </div>
   </div>
+  <div class="rn-sheet" id="restSheet" role="dialog" aria-label="Cambiar el siguiente ejercicio"></div>
 </div>
 <div class="rest-overlay rr-overlay hold-overlay" id="holdOverlay" role="dialog" aria-label="Cuenta regresiva">
   <div class="rr-card">
@@ -5916,6 +5962,7 @@ function renderSessionView(){
             <button class="btn btn-icon btn-sm" data-action="session-move-up" data-ex="${exIdx}" aria-label="Subir ${escapeHtml(se.name)}" ${exIdx===0?'disabled':''}>${ICONS.up}</button>
             <button class="btn btn-icon btn-sm" data-action="session-move-down" data-ex="${exIdx}" aria-label="Bajar ${escapeHtml(se.name)}" ${exIdx===total-1?'disabled':''}>${ICONS.down}</button>
           </div>` : "";
+      const links = tecBtn(ex, "Técnica") + tempoBtn(se, exIdx, ex) + (ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}" aria-label="Añadir nota a ${escapeHtml(se.name)}">${NOTE_ICON}Nota</button>` : "");
       const head = `<div class="session-ex-head">
           <div class="br-icon glass" style="--s:40px;${glassFilter(color)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>
           <div class="se-info">
@@ -5924,10 +5971,10 @@ function renderSessionView(){
               ? "Se mide en tiempo"
               : (se.prevBest ? `Mejor marca · <span style="white-space:nowrap">${se.prevBest.weight > 0 ? `${fmtNum(se.prevBest.weight)}${seEach(se)?" kg c/u":" kg"} × ${se.prevBest.reps}` : `${se.prevBest.reps} reps`}</span>` : "Sin historial previo")}</div>
             ${se.cardio || se.timed ? "" : progressionHint(prevSets)}
-            <div class="se-links">${tecBtn(ex, "Técnica")}${tempoBtn(se, exIdx, ex)}${ex && !ex.note && noteOpen !== exIdx ? `<button class="se-note-add" data-action="session-note" data-ex="${exIdx}">${NOTE_ICON}Añadir nota</button>` : ""}</div>
           </div>
           ${mover}
         </div>
+        ${links ? `<div class="se-links">${links}</div>` : ""}
         ${noteOpen === exIdx && ex ? `<div class="se-note"><textarea id="seNote-${exIdx}" data-action="session-note-input" data-id="${ex.id}" rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre cerrado, ojo con el hombro">${escapeHtml(ex.note||"")}</textarea><small>Se guarda sola y te aparece cada vez que hagas este ejercicio.</small></div>`
           : ex && ex.note ? `<button class="se-note-view" data-action="session-note" data-ex="${exIdx}" aria-label="Editar nota">${NOTE_ICON}<span>${escapeHtml(ex.note)}</span></button>` : ""}`;
       if(se.cardio) return renderCardioBlock(se, exIdx, head);
@@ -6176,8 +6223,10 @@ function sessionOrderChanged(){
 function moveSessionExercise(from, to){
   const n = session ? session.exercises.length : 0;
   if(from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+  const cur = session.exercises[num(session.restFrom, 0)];
   const [m] = session.exercises.splice(from, 1);
   session.exercises.splice(to, 0, m);
+  if(cur) session.restFrom = session.exercises.indexOf(cur);
   saveState();
   renderSessionView();
   const block = document.querySelectorAll("#sessionRoot .session-ex")[to];
@@ -6508,18 +6557,86 @@ function openDone(){
 }
 function closeDone(){ const ov = document.getElementById("doneOverlay"); ov.classList.remove("open"); ov.innerHTML = ""; }
 function restBarbell(){
-  const el = document.getElementById("restBar"); if(!el) return;
+  const el = document.getElementById("restBar"), card = document.getElementById("restNext"); if(!el) return;
   el.innerHTML = "";
-  if(!session) return;
-  {
-    const i = nextPending(num(session.restFrom, 0)); if(i < 0) return;
-    const se = session.exercises[i], si = se.sets.findIndex(x=>!x.done);
-    const ex = state.exercises.find(e=>e.id===se.exerciseId);
-    if(se.cardio || se.timed){ el.innerHTML = `<span>${secText(num(se.sets[si].seconds,0))}</span>`; return; }
-    const kg = num(se.sets[si].weight,0);
-    el.innerHTML = `${gearSVG(se, ex, kg, 0)}<span>${bbKgText(se, kg)} × ${se.sets[si].reps}</span><small>Serie ${si+1} de ${se.sets.length}</small>`;
-    return;
+  const i = session ? nextPending(num(session.restFrom, 0)) : -1;
+  card.classList.toggle("hidden", i < 0);
+  if(i < 0){ restPicOff(); return; }
+  const se = session.exercises[i], si = se.sets.findIndex(x=>!x.done), ex = state.exercises.find(e=>e.id===se.exerciseId), done = se.sets.some(x=>x.done);
+  restTimer.label = session.restLabel = se.name;
+  document.getElementById("restNextTag").textContent = done ? "Sigues con" : "Siguiente";
+  document.getElementById("restExName").textContent = se.name;
+  document.getElementById("restNextSub").textContent = `Serie ${si+1} de ${se.sets.length}`;
+  const pic = document.getElementById("restPic"), t = tecOf(ex), key = se.exerciseId;
+  if(pic.dataset.key !== key){ restPicOff(); pic.dataset.key = key; pic.innerHTML = t ? `<video src="tecnica/${t[0]}.mp4" poster="tecnica/${t[0]}.webp" muted loop playsinline preload="auto" aria-hidden="true"></video>` : exPic(ex); }
+  restPicPlay();
+  if(se.cardio || se.timed){ el.innerHTML = `<span>${secText(num(se.sets[si].seconds,0))}</span>`; return; }
+  const kg = num(se.sets[si].weight,0);
+  el.innerHTML = `${gearSVG(se, ex, kg, 0)}<span>${bbKgText(se, kg)} × ${se.sets[si].reps}</span>`;
+}
+function exPic(ex){
+  const t = tecOf(ex);
+  return t ? `<img src="tecnica/${t[0]}.webp" alt="" loading="lazy">` : `<div class="glass" style="--s:44px;${glassFilter(ex ? muscleColor(ex.muscle) : PALETTE.chartFrom)}">${ex ? muscleIconGlass(ex.muscle, ex) : glassIcon(ICONS.dumbbell)}</div>`;
+}
+/* El video solo corre con el descanso a la vista; al cerrar se suelta la memoria. */
+function restPicPlay(){
+  const v = document.querySelector("#restPic video"); if(!v) return;
+  const on = document.getElementById("restOverlay").classList.contains("open") && !document.getElementById("restSheet").classList.contains("open") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(on) v.play().catch(()=>{}); else v.pause();
+}
+function restPicOff(){
+  const pic = document.getElementById("restPic"), v = pic.querySelector("video");
+  if(v){ v.pause(); v.removeAttribute("src"); v.load(); }
+  pic.innerHTML = ""; delete pic.dataset.key;
+}
+/* ---- Cambiar lo que viene: adelantar otro pendiente de la rutina, o hacer
+   uno parecido solo por hoy. La rutina guardada no se toca. ---- */
+function openRestSheet(){
+  const i = session ? nextPending(num(session.restFrom, 0)) : -1; if(i < 0) return;
+  const se = session.exercises[i], ex = state.exercises.find(e=>e.id===se.exerciseId), sh = document.getElementById("restSheet");
+  const row = (e, name, sub, act, id)=>`<button type="button" class="rn-opt" data-action="${act}" data-id="${id}"><div class="rn-pic">${exPic(e)}</div><div class="rn-txt"><b>${escapeHtml(name)}</b><span>${escapeHtml(sub)}</span></div>${ICONS.right || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`}</button>`;
+  const otros = session.exercises.map((o,k)=>({ o, k })).filter(({o,k})=>k !== i && o.sets.some(x=>!x.done));
+  const usados = new Set(session.exercises.map(o=>o.exerciseId)), veces = id=>state.workouts.some(w=>w.exercises.some(e=>e.exerciseId===id)) ? 1 : 0;
+  const libre = ex && !se.sets.some(x=>x.done) && !(se.warm||[]).some(x=>x.done);
+  const pares = libre ? state.exercises.filter(e=>e.muscle === ex.muscle && !usados.has(e.id) && !(se.was && se.was.exerciseId === e.id))
+    .sort((a,b)=>(veces(b.id)-veces(a.id)) || ((tecOf(b)?1:0)-(tecOf(a)?1:0))).slice(0,8) : [];
+  const equip = e=>e.equipment && e.equipment !== "Ninguno" ? e.equipment : "Sin equipo";
+  sh.innerHTML = `<div class="rn-in"><div class="rn-top"><div><h2>¿Qué haces ahora?</h2><div class="rn-left">Descanso: <b id="restSheetTime"></b></div></div><button type="button" class="rn-btn" data-action="rest-change-close">Volver</button></div>
+    <div class="rn-list">
+    ${libre && se.was ? `<h3>El de tu rutina</h3>${row(state.exercises.find(e=>e.id===se.was.exerciseId), se.was.name, "Vuelve con sus kilos y series", "rest-swap-back", i)}` : ""}
+    ${otros.length ? `<h3>Adelantar otro de hoy<small>${escapeHtml(se.name)} queda para después</small></h3>${otros.map(({o,k})=>row(state.exercises.find(e=>e.id===o.exerciseId), o.name, (n=>`${n===1?"Queda 1 serie":`Quedan ${n} series`}`)(o.sets.filter(x=>!x.done).length), "rest-pick", k)).join("")}` : ""}
+    ${pares.length ? `<h3>Hacer uno parecido<small>Reemplaza a ${escapeHtml(se.name)} solo por hoy</small></h3>${pares.map(e=>row(e, e.name, equip(e), "rest-swap", e.id)).join("")}` : ""}
+    ${!otros.length && !pares.length ? `<h3>No hay otro para cambiar<small>${libre ? "Agrega más ejercicios a tu biblioteca y aparecerán aquí" : `Ya empezaste ${escapeHtml(se.name)} y es lo último que queda`}</small></h3>` : ""}
+    </div></div>`;
+  sh.classList.add("open"); restPicPlay(); updateRestDisplays();
+}
+function closeRestSheet(){
+  const sh = document.getElementById("restSheet"); if(!sh.classList.contains("open")) return;
+  sh.classList.remove("open"); sh.innerHTML = "";
+  /* El descanso terminó mientras elegía: ya no hay nada que esperar. */
+  if(!restTimer.running){ document.getElementById("restOverlay").classList.remove("open"); restPicOff(); } else restPicPlay();
+}
+function pickRest(k){
+  const i = nextPending(num(session.restFrom, 0)); if(i < 0 || !session.exercises[k]) return;
+  /* Al sacarlo de más arriba, los de abajo suben un lugar. */
+  const to = k < i ? i - 1 : i;
+  moveSessionExercise(k, to); session.restFrom = to;
+  saveState(); restBarbell(); closeRestSheet();
+}
+function swapRest(id, back){
+  const i = nextPending(num(session.restFrom, 0)); if(i < 0) return;
+  const old = session.exercises[i]; if(old.sets.some(x=>x.done)) return;
+  if(back){ if(!old.was) return; session.exercises[i] = old.was; }
+  else {
+    const ex = state.exercises.find(e=>e.id===id); if(!ex) return;
+    const cardio = ex.muscle === "Cardio", prev = lastSessionSets(id), timed = !cardio && isTimed(ex);
+    const se = { ri:old.ri, exerciseId:id, name:ex.name, muscle:ex.muscle, cardio, effort: cardio ? (lastCardioEffort(id) || "moderado") : null, prevBest:findLastPerformance(id), prevSets:prev, was:old.was || old,
+      sets: old.sets.map(s=>cardio ? { seconds:600, done:false } : timed ? { seconds:holdSeconds(s), done:false, isPR:false } : { reps:num(s.reps,0) || 10, weight:0, done:false, isPR:false }) };
+    ensureSe(se);
+    if(!cardio && !timed) se.sets.forEach((s,n)=>{ const p = se.prevSets[n] || se.prevSets[se.prevSets.length-1]; s.weight = p ? num(p.weight,0) : se.gear === "barra" ? barKg() : 0; if(p && p.reps) s.reps = p.reps; });
+    session.exercises[i] = se;
   }
+  session.restFrom = i; saveState(); renderSessionView(); restBarbell(); closeRestSheet();
 }
 
 function toggleSetDone(exIdx, setIdx, quiet){
@@ -6589,7 +6706,7 @@ function fireRestNotify(){
   try{ if(navigator.vibrate) navigator.vibrate([220,90,220,90,320]); }catch(e){}
   if(!restNotifySupported() || Notification.permission !== "granted") return;
   const body = restTimer.label ? `Siguiente: ${restTimer.label}` : "Vuelve a la siguiente serie.";
-  const opts = { body, tag:"apulso-rest", renotify:true, vibrate:[220,90,220,90,320], icon:"mark.webp", silent:false };
+  const opts = { body, tag:"apulso-rest", renotify:true, vibrate:[220,90,220,90,320], icon:"icon-192.png?v=5", silent:false };
   const show = () => { try{ new Notification("Descanso terminado 💪", opts); }catch(e){} };
   if(navigator.serviceWorker && navigator.serviceWorker.controller){
     navigator.serviceWorker.ready.then(r=>r.showNotification("Descanso terminado 💪", opts)).catch(show);
@@ -6611,7 +6728,6 @@ function startRestTimer(nextLabel, secs){
   restTimer.label = nextLabel || "";
   persistRest();
   document.getElementById("restMiniPill").classList.add("hidden");
-  document.getElementById("restExName").textContent = nextLabel ? "Siguiente: "+nextLabel : "";
   document.getElementById("restOverlay").classList.add("open");
   updateRestDisplays();
   scheduleRestNotify(); restNotifyRefresh(); restBarbell();
@@ -6652,7 +6768,7 @@ function tickRest(){
     restTimer.running = false;
     persistRest();
     if(!tarde){ if(document.visibilityState === "hidden"){ restTimer.running = true; fireRestNotify(); restTimer.running = false; } else { playBeep(); try{ if(navigator.vibrate) navigator.vibrate([220,90,220]); }catch(e){} } }
-    endRestTimer();
+    endRestTimer(visto);
     if(visto){ document.getElementById("restOverlay").classList.add("open"); restGo(); }
   }
 }
@@ -6667,6 +6783,7 @@ function updateRestDisplays(){
   ov.dataset.ph = warn ? "warn" : "";
   document.getElementById("restKicker").textContent = warn ? "Prepárate" : "Descanso";
   document.getElementById("restMiniTime").textContent = timeStr;
+  const st = document.getElementById("restSheetTime"); if(st) st.textContent = restTimer.running ? timeStr : "terminado";
   document.getElementById("restMiniRing").style.setProperty("--f", restFrac().toFixed(3));
   if(!restRaf && restTimer.running && ov.classList.contains("open")){ restShown = 0; restRaf = requestAnimationFrame(paintRest); }
 }
@@ -6696,14 +6813,17 @@ function restGo(){
   ov.dataset.ph = "go"; t.classList.remove("tick"); t.textContent = "¡Vamos!";
   document.getElementById("restKicker").textContent = "Descanso listo";
   drawRing("restRing", 1);
-  setTimeout(()=>{ if(!restTimer.running) ov.classList.remove("open"); }, 1100);
+  const st = document.getElementById("restSheetTime"); if(st) st.textContent = "terminado";
+  /* Con la hoja abierta no se le cierra en la cara: se cierra al elegir. */
+  setTimeout(()=>{ if(!restTimer.running && !document.getElementById("restSheet").classList.contains("open")){ ov.classList.remove("open"); restPicOff(); } }, 1100);
 }
-function endRestTimer(){
+function endRestTimer(solo){
   clearTimeout(restNotifyTimer);
   restTimer.running = false;
   persistRest();
   document.getElementById("restOverlay").classList.remove("open");
   document.getElementById("restMiniPill").classList.add("hidden");
+  if(!solo){ closeRestSheet(); restPicOff(); }
 }
 function minimizeRest(){
   if(!restTimer.running) return;
@@ -6711,7 +6831,7 @@ function minimizeRest(){
   persistRest();
   document.getElementById("restOverlay").classList.remove("open");
   document.getElementById("restMiniPill").classList.remove("hidden");
-  updateRestDisplays();
+  updateRestDisplays(); restPicPlay();
 }
 function expandRest(){
   if(!restTimer.running) return;
@@ -6719,7 +6839,7 @@ function expandRest(){
   persistRest();
   document.getElementById("restMiniPill").classList.add("hidden");
   document.getElementById("restOverlay").classList.add("open");
-  updateRestDisplays();
+  updateRestDisplays(); restBarbell();   /* pudo cambiar pesos u orden mientras tanto */
 }
 function adjustRestTime(delta){
   if(!restTimer.running) return;
@@ -6747,7 +6867,6 @@ function restoreRestTimer(){
   restTimer.minimized = !!session.restMinimized;
   restTimer.label = session.restLabel || "";
   restTimer.running = true;
-  document.getElementById("restExName").textContent = restTimer.label ? "Siguiente: "+restTimer.label : "";
   if(restTimer.minimized){
     document.getElementById("restMiniPill").classList.remove("hidden");
   } else {
@@ -7478,20 +7597,119 @@ let obDraft = null;
 
 const SPLASH_MS = 3900;   /* lo que dura la animación completa */
 
+/* El bíceps se aprieta. flex.webp trae cuatro láminas: letras, brazo con el
+   bíceps, antebrazo con el puño, y el halo (rojo: fijo; verde: antebrazo).
+   El antebrazo es rígido y gira en el codo; solo el bíceps cambia de forma.
+   draw(a, b): a = radianes que está abierto el codo; b = -1 suelto, 0 la marca
+   tal cual, más de 0 apretado. Sin WebGL devuelve null y queda la imagen fija. */
+function flexMark(cv, img){
+  const gl = cv.getContext("webgl", {alpha:true, premultipliedAlpha:true, antialias:false});
+  if(!gl) return null;
+  const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, `precision highp float;
+    varying vec2 v; uniform sampler2D t; uniform float a, b;
+    /* unidades del dibujo original: 1000x760 px a 1.2606 px por unidad */
+    const float K = 1.2606; const vec2 O = vec2(57.6,72.5), S = vec2(1000.,760.);
+    vec4 tx(vec2 q, vec2 cell, vec4 off){
+      vec2 u = (q+O)*K/S;
+      if(u.x<.002 || u.x>.998 || u.y<.002 || u.y>.998) return off;
+      return texture2D(t, (cell+u)*.5);
+    }
+    vec3 ramp(vec2 p){
+      float k = dot(p-vec2(10.,350.), vec2(662.,-180.))/470644.;
+      vec3 c = mix(vec3(.08,.33,1.), vec3(.05,.71,1.), smoothstep(0.,.3,k));
+      c = mix(c, vec3(.07,.9,.88), smoothstep(.3,.5,k));
+      c = mix(c, vec3(.13,.94,.55), smoothstep(.5,.74,k));
+      return mix(c, vec3(.71,1.,.27), smoothstep(.74,1.,k));
+    }
+    void main(){
+      vec2 p = v*S/K - O;
+      vec2 E = vec2(636.,318.), r = p-E;
+      float s = sin(-a), k = cos(a);
+      vec2 f = E + vec2(k*r.x-s*r.y, s*r.x+k*r.y);
+      vec2 m = (p-vec2(538.,248.))/vec2(80.,74.);
+      float g = exp(-.5*dot(m,m));
+      vec2 q = p - (p-vec2(545.,340.))*(b<0. ? vec2(-.05,.34) : vec2(.16,.42))*b*g;
+      vec4 off = vec4(0.);
+      vec4 up = tx(q, vec2(1.,0.), off), fo = tx(f, vec2(0.,1.), off);
+      vec4 mp = tx(q, vec2(1.), vec4(0.,0.,0.,1.)), mf = tx(f, vec2(1.), vec4(0.,0.,0.,1.));
+      float crease = clamp(mp.a*2.-1., 0., 1.);   /* alfa del mapa: 1 sin pliegue, 0.5 pliegue */
+      up.rgb *= 1. + (b>0. ? .3 : .14)*b*g;
+      vec4 arm = up + fo*(1.-up.a);
+      arm = mix(vec4(.016,.125,.169,1.), arm, crease);
+      vec4 le = tx(p, vec2(0.), off);
+      vec4 c = le + arm*(1.-le.a);
+      float h1 = tx(p, vec2(1.), vec4(0.,0.,0.,1.)).r, h2 = mf.g/mf.a, h;
+      h1 = p.x<455. ? h1 : mix(h1, mp.r/mp.a, smoothstep(455., 485., p.x)); h = min(1., h1+h2)*.61;
+      gl_FragColor = c + vec4(ramp(mix(p, f, h2/(h1+h2+.001)))*h, h)*(1.-c.a);
+    }`));
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a");
+  gl.vertexAttribPointer(gl.getAttribLocation(pr,"a"), 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]
+    .forEach(([a,b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+  const ua = gl.getUniformLocation(pr, "a"), ub = gl.getUniformLocation(pr, "b");
+  return {
+    draw(a, b){ gl.uniform1f(ua, a); gl.uniform1f(ub, b); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    free(){ const x = gl.getExtension("WEBGL_lose_context"); if(x) x.loseContext(); }
+  };
+}
+
+/* El gesto en el tiempo (segundos desde que arranca la entrada): el codo se
+   cierra, el bíceps sube un pelo después, aprieta al final y suelta hasta quedar
+   en la marca. Devuelve [apertura del codo, bíceps]. */
+function flexAt(t){
+  const e = (a, b) => { const x = Math.min(1, Math.max(0, (t-a)/(b-a))); return x*x*x*(x*(x*6-15)+10); };
+  const back = e(2.72, 3.2);
+  return [
+    .58*(1-e(1.35, 2.2)) - .05*e(2.05, 2.4)*(1-back),
+    -1 + e(1.5, 2.25) + .5*e(2.1, 2.45)*(1-back)
+  ];
+}
+
 /* La cuenta no empieza hasta que la marca está decodificada: si arrancara con
    la página, en un móvil lento la animación se vería a medias o nada. */
 function startSplash(){
   const el = document.getElementById("splash");
   if(!el) return;
   const img = el.querySelector(".splash-mark img");
+  const cv = el.querySelector(".splash-mark canvas");
+  let fx = null;
   const go = () => {
     if(el.classList.contains("ready")) return;
+    if(fx){
+      const t0 = performance.now();
+      const step = now => {
+        if(el.classList.contains("gone")){ setTimeout(()=>fx.free(), 800); return; }
+        const t = (now - t0)/1000;
+        fx.draw(...flexAt(t));
+        if(t < 3.25) requestAnimationFrame(step);
+      };
+      el.classList.add("flex");
+      fx.draw(...flexAt(0));
+      requestAnimationFrame(step);
+    }
     el.classList.add("ready");
     splashTimer = setTimeout(endSplash, SPLASH_MS);
   };
-  if(img && img.decode) img.decode().then(go).catch(go);
-  else if(img && !img.complete) img.addEventListener("load", go, {once:true});
-  else go();
+  const ready = im => im.decode ? im.decode() : new Promise((ok,no)=>{ im.onload = ok; im.onerror = no; });
+  const still = img ? ready(img).catch(()=>{}) : Promise.resolve();
+  let layers = Promise.resolve();
+  if(cv && !matchMedia("(prefers-reduced-motion:reduce)").matches){
+    const im = new Image();
+    im.src = "flex.webp?v=5";
+    layers = ready(im).then(()=>{ if(!el.classList.contains("ready")) fx = flexMark(cv, im); }).catch(()=>{ fx = null; });
+  }
+  Promise.all([still, layers]).then(go);
   setTimeout(go, 1200);   /* red lenta o imagen que no carga: no dejar la app trabada */
 }
 
@@ -7535,7 +7753,7 @@ function renderOnboarding(){
 
   if(obStep === 0){
     body.innerHTML = `
-      <img class="ob-logo" src="mark.webp" alt="">
+      <img class="ob-logo" src="mark.webp?v=5" alt="">
       <div class="ob-eyebrow">Bienvenido</div>
       <h2 class="ob-title">¿Cómo te llamamos?</h2>
       <p class="ob-sub">${obDraft.planOn
@@ -9528,6 +9746,11 @@ document.addEventListener("click", function(e){
     case "toggle-set-done": toggleSetDone(parseInt(actionEl.dataset.ex,10), parseInt(actionEl.dataset.set,10)); break;
     case "skip-rest": skipRest(); break;
     case "minimize-rest": minimizeRest(); break;
+    case "rest-change": openRestSheet(); break;
+    case "rest-change-close": closeRestSheet(); break;
+    case "rest-pick": pickRest(parseInt(actionEl.dataset.id,10)); break;
+    case "rest-swap": swapRest(actionEl.dataset.id); break;
+    case "rest-swap-back": swapRest("", true); break;
     case "expand-rest": expandRest(); break;
     case "rest-adjust": adjustRestTime(parseInt(actionEl.dataset.delta,10)); break;
     case "session-move-up":   { const i = parseInt(actionEl.dataset.ex,10); moveSessionExercise(i, i-1); break; }

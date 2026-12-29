@@ -9971,6 +9971,8 @@ function coachAct(idx, n){
   toggleCoach(false);
   if(a.k === "front") pickRest(k); else swapRest(a.id);
   if(!document.getElementById("restOverlay").classList.contains("open")) restPicOff();
+  const box = document.querySelectorAll("#sessionRoot .session-ex")[coachNowEx()], bar = document.querySelector(".topbar");
+  if(box) window.scrollTo({ top: window.scrollY + box.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 12, behavior:"smooth" });
   showToast(ICONS.check, "Listo", `Ahora sigue ${session.exercises[coachNowEx()].name}.`);
 }
 

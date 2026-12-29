@@ -2217,11 +2217,8 @@ body{font-feature-settings:"tnum" 1,"cv11" 1;}
   .bottom-nav.lens .bn-item.active .k{stroke:currentColor;}
   .bottom-nav.lens .bn-item.active .c{stroke:none;}
   /* Círculos de pendiente */
-  .bn-badge{position:absolute;left:calc(50% + 8px);top:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-    align-items:center;justify-content:center;background:var(--green);color:#04130f;font-size:11px;font-weight:800;line-height:1;
-    font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--bg);}
-  .bn-badge.on{display:flex;animation:bnPop .38s cubic-bezier(.3,1.6,.5,1);}
-  .bn-badge.dot{min-width:0;width:11px;height:11px;padding:0;left:calc(50% + 9px);top:7px;}
+  .bn-badge{position:absolute;left:calc(50% + 9px);top:7px;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--bg);}
+  .bn-badge.on{display:block;animation:bnPop .38s cubic-bezier(.3,1.6,.5,1);}
   .coach-bubble{bottom:calc(var(--bn-gap) + var(--bottomnav-h) + 12px)!important;}
 }
 :root{--bn-gap:max(10px,calc(env(safe-area-inset-bottom) - 10px));}
@@ -4642,22 +4639,24 @@ function renderCurrentView(view){
 }
 
 /* ============================= PENDIENTES ============================= */
-/* Los círculos de la barra. Cada uno sale de algo real y se apaga solo:
-     Inicio     punto   cancelaste un entreno con series hechas y aún se recupera
-     Rutinas    número  series que faltan del entreno en curso
-     Progreso   número  ejercicios con récord nuevo desde tu última visita
-     Logros     número  logros conseguidos desde tu última visita
-     Perfil     punto   toca pesarse, o hay un aviso de recuperación de datos  */
+/* Los círculos de la barra: solo el círculo, sin número (lo pidió Matías). La
+   cantidad va en la etiqueta para lectores de pantalla. Cada uno sale de algo
+   real y se apaga solo:
+     Inicio     cancelaste un entreno con series hechas y aún se recupera
+     Rutinas    hay un entreno en curso
+     Progreso   ejercicios con récord nuevo desde tu última visita
+     Logros     logros conseguidos desde tu última visita
+     Perfil     toca pesarse, o hay un aviso de recuperación de datos  */
 function pendingInfo(){
   const v = state.ui.currentView, out = {}, pl = (n,a,b)=>`${n} ${n===1?a:b}`;
-  if(!session && discardedSession()) out.dashboard = { dot:true, say:"entreno por recuperar" };
+  if(!session && discardedSession()) out.dashboard = { say:"entreno por recuperar" };
   if(session && v !== "workout"){
     const n = session.exercises.reduce((a,e)=>a+e.sets.length,0) - sessionDone(session);
-    out.routines = n > 0 ? { n, say:pl(n,"serie por hacer","series por hacer") } : { dot:true, say:"entreno por finalizar" };
+    out.routines = { say: n > 0 ? pl(n,"serie por hacer","series por hacer") : "entreno por finalizar" };
   }
   const pr = num(state.ui.newPr,0), ac = num(state.ui.newAch,0);
-  if(pr > 0) out.progress = { n:pr, say:pl(pr,"récord nuevo","récords nuevos") };
-  if(ac > 0) out.achievements = { n:ac, say:pl(ac,"logro nuevo","logros nuevos") };
+  if(pr > 0) out.progress = { say:pl(pr,"récord nuevo","récords nuevos") };
+  if(ac > 0) out.achievements = { say:pl(ac,"logro nuevo","logros nuevos") };
   return out;
 }
 function renderPending(){
@@ -4670,8 +4669,6 @@ function renderPending(){
   document.querySelectorAll("#bottomNav .bn-item").forEach(b=>{
     const p = info[b.dataset.nav], el = b.querySelector(".bn-badge"), name = b.querySelector(".bn-l").textContent;
     el.classList.toggle("on", !!p);
-    el.classList.toggle("dot", !!(p && p.dot));
-    el.textContent = p && p.n ? (p.n > 99 ? "99+" : p.n) : "";
     if(p) b.setAttribute("aria-label", `${name}, ${p.say}`); else b.removeAttribute("aria-label");
   });
   const due = weighInStatus().due || !!recoveryNotice, av = document.getElementById("topAvatarBtn");
@@ -4808,11 +4805,6 @@ const navLens = (function(){
         const pillOf = (o)=>{ const r = h/2+o; g.beginPath(); g.arc(l+h/2, t+h/2, r, Math.PI/2, Math.PI*1.5); g.arc(l+w-h/2, t+h/2, r, -Math.PI/2, Math.PI/2); g.closePath(); g.fill(); };
         g.fillStyle = colors.bg.css; pillOf(2);
         g.fillStyle = colors.green.css; pillOf(0);
-        if(el.textContent){
-          const s = getComputedStyle(el); g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; g.fillStyle = s.color;
-          const k = g.measureText(el.textContent);
-          g.fillText(el.textContent, l+w/2, t+h/2+(k.actualBoundingBoxAscent-k.actualBoundingBoxDescent)/2);
-        }
       });
       if(cv.width !== art.width || cv.height !== art.height){ cv.width = art.width; cv.height = art.height; }
       cv.style.cssText = `left:${-PAD-nav.clientLeft}px;top:${-PAD-nav.clientTop}px;width:${W+PAD*2}px;height:${H+PAD*2}px`;

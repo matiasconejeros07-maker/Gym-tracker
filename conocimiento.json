@@ -1,0 +1,1087 @@
+{
+ "version": 1,
+ "actualizado": "2026-12-29",
+ "temas": {
+  "suplementos": "Suplementos",
+  "comida": "Proteína y comida",
+  "recuperacion": "Recuperación",
+  "entreno": "Técnica y rutina"
+ },
+ "entradas": [
+  {
+   "id": "creatina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la creatina?",
+   "claves": [
+    "creatina"
+   ],
+   "extra": [
+    "sirve",
+    "funciona",
+    "para que",
+    "musculo",
+    "fuerza",
+    "vale la pena"
+   ],
+   "corta": "Sí, es de lo que mejor funciona.",
+   "texto": "Al sumarla a las pesas, los menores de 50 años ganaron en promedio 4,4 kg más de fuerza en el tren superior y 11,4 kg más en el inferior que con placebo. La mayoría de los estudios se hizo en hombres; en mujeres hay pocos y aún no muestran una diferencia clara.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Creatina y fuerza en menores de 50 años",
+     "tipo": "Metaanálisis, 23 estudios",
+     "revista": "Nutrients",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435/"
+    },
+    {
+     "titulo": "Preguntas y mitos sobre la creatina",
+     "tipo": "Revisión de 11 investigadores",
+     "revista": "JISSN",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "creatina-dosis",
+   "tema": "suplementos",
+   "pregunta": "¿Cuánta creatina tomo?",
+   "claves": [
+    "creatina"
+   ],
+   "extra": [
+    "cuanta",
+    "cuanto",
+    "dosis",
+    "gramos",
+    "tomo",
+    "tomar",
+    "carga",
+    "cuando",
+    "hora",
+    "antes",
+    "despues",
+    "diario"
+   ],
+   "corta": "De 3 a 5 gramos al día, todos los días.",
+   "texto": "No hace falta una fase de carga: con 3 a 5 g diarios el músculo se llena igual, solo que en unas 4 semanas. Lo que importa es no saltártela.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Preguntas y mitos sobre la creatina",
+     "tipo": "Revisión de 11 investigadores",
+     "revista": "JISSN",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "creatina-pelo",
+   "tema": "suplementos",
+   "pregunta": "¿La creatina bota el pelo?",
+   "claves": [
+    "creatina"
+   ],
+   "extra": [
+    "pelo",
+    "calvicie",
+    "calvo",
+    "caida",
+    "cabello",
+    "alopecia"
+   ],
+   "corta": "Lo más probable es que no.",
+   "texto": "El temor viene de un solo estudio, que vio subir una hormona ligada a la calvicie y no se ha repetido. La mayor parte de la evidencia no muestra relación con la caída del pelo.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Preguntas y mitos sobre la creatina",
+     "tipo": "Revisión de 11 investigadores",
+     "revista": "JISSN",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "creatina-segura",
+   "tema": "suplementos",
+   "pregunta": "¿La creatina daña los riñones?",
+   "claves": [
+    "creatina"
+   ],
+   "extra": [
+    "rinon",
+    "rinones",
+    "renal",
+    "dano",
+    "dana",
+    "mala",
+    "malo",
+    "segura",
+    "riesgo",
+    "efectos",
+    "secundarios",
+    "agua",
+    "retiene",
+    "retencion",
+    "hincha"
+   ],
+   "corta": "En personas sanas y en dosis normales, no.",
+   "texto": "No se ha visto daño a los riñones en gente sana que toma la dosis recomendada. Puede subir un poco el agua corporal los primeros días, pero no siempre pasa. Si tienes una enfermedad renal o tomas medicamentos, pregúntale antes a tu médico.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Preguntas y mitos sobre la creatina",
+     "tipo": "Revisión de 11 investigadores",
+     "revista": "JISSN",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "glutamina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la glutamina?",
+   "claves": [
+    "glutamina"
+   ],
+   "extra": [
+    "sirve",
+    "musculo",
+    "recuperar",
+    "defensas"
+   ],
+   "corta": "Para ganar músculo, no.",
+   "texto": "Al reunir 25 ensayos, la glutamina no cambió la masa muscular ni el rendimiento aeróbico. Si vas a gastar en un suplemento, la creatina tiene mucho mejor respaldo.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Glutamina, rendimiento y composición corporal",
+     "tipo": "Metaanálisis, 25 ensayos",
+     "revista": "Clinical Nutrition",
+     "anio": 2019,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/29784526/"
+    },
+    {
+     "titulo": "Creatina y fuerza en menores de 50 años",
+     "tipo": "Metaanálisis, 23 estudios",
+     "revista": "Nutrients",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "bcaa",
+   "tema": "suplementos",
+   "pregunta": "¿Sirven los BCAA?",
+   "claves": [
+    "bcaa",
+    "ramificados",
+    "ramificado"
+   ],
+   "extra": [
+    "sirve",
+    "dolor",
+    "musculo",
+    "agujetas"
+   ],
+   "corta": "Pueden bajar el dolor muscular, poco más.",
+   "texto": "Varios ensayos ven menos dolor en los días siguientes al entreno, aunque en hombres ya entrenados la mejora solo se notó en las primeras 24 horas. Eso no significa más músculo: si ya cubres tu proteína del día, esos aminoácidos ya vienen incluidos.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "BCAA, daño y dolor muscular",
+     "tipo": "Metaanálisis, 18 estudios",
+     "revista": "Sports Medicine Open",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11021390/"
+    },
+    {
+     "titulo": "BCAA en hombres entrenados",
+     "tipo": "Metaanálisis, 9 ensayos",
+     "revista": "Nutrients",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8230327/"
+    },
+    {
+     "titulo": "Proteína y ganancia de músculo",
+     "tipo": "Metaanálisis, 49 estudios",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "eaa",
+   "tema": "suplementos",
+   "pregunta": "¿Sirven los aminoácidos esenciales?",
+   "claves": [
+    "eaa",
+    "aminoacido",
+    "aminoacidos",
+    "esenciales"
+   ],
+   "extra": [
+    "sirve",
+    "musculo",
+    "cual",
+    "mejor"
+   ],
+   "corta": "Solo si te cuesta llegar a tu proteína.",
+   "texto": "Los esenciales son los que tu cuerpo no fabrica, y la leucina es la que más activa la construcción de músculo. Las mejoras más constantes se han visto en adultos mayores. Si comes suficiente proteína completa, ya los recibes todos.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Aminoácidos, músculo y fuerza",
+     "tipo": "Revisión narrativa",
+     "revista": "Physical Activity and Nutrition",
+     "anio": 2025,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12530991/"
+    },
+    {
+     "titulo": "Proteína y ganancia de músculo",
+     "tipo": "Metaanálisis, 49 estudios",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "leucina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la leucina sola?",
+   "claves": [
+    "leucina"
+   ],
+   "extra": [
+    "sola",
+    "sirve",
+    "musculo"
+   ],
+   "corta": "Sola, no.",
+   "texto": "En 17 ensayos con adultos mayores, la leucina por separado no aumentó la masa magra ni la fuerza. Funciona como parte de una proteína completa, no como reemplazo.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Leucina en adultos mayores",
+     "tipo": "Metaanálisis, 17 ensayos",
+     "revista": "Frontiers in Nutrition",
+     "anio": 2022,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9284268/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "hmb",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve el HMB?",
+   "claves": [
+    "hmb"
+   ],
+   "extra": [
+    "sirve",
+    "fuerza",
+    "musculo"
+   ],
+   "corta": "En gente joven que entrena, no.",
+   "texto": "Reuniendo 11 ensayos en adultos de 18 a 45 años, no mejoró la fuerza ni la masa libre de grasa frente a placebo.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "HMB en adultos jóvenes",
+     "tipo": "Metaanálisis, 11 ensayos",
+     "revista": "Nutrients",
+     "anio": 2020,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7285233/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "cafeina",
+   "tema": "suplementos",
+   "pregunta": "¿La cafeína ayuda a entrenar?",
+   "claves": [
+    "cafeina",
+    "cafe",
+    "preentreno",
+    "pre entreno",
+    "pre-entreno",
+    "pre workout",
+    "energetica",
+    "energeticas"
+   ],
+   "extra": [
+    "fuerza",
+    "antes",
+    "cuanto",
+    "sirve",
+    "dosis"
+   ],
+   "corta": "Sí, un poco.",
+   "texto": "Sube levemente la fuerza y el salto. Los estudios usaron en promedio cerca de 5 mg por kilo, y la respuesta cambia mucho entre personas. Parte con poco y evítala en la tarde si te quita el sueño. Si tienes problemas al corazón, presión alta o estás embarazada, consúltalo antes.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Cafeína, fuerza y potencia",
+     "tipo": "Metaanálisis, 20 estudios",
+     "revista": "JISSN",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5839013/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "beta-alanina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la beta-alanina?",
+   "claves": [
+    "beta alanina",
+    "beta-alanina",
+    "alanina"
+   ],
+   "extra": [
+    "sirve",
+    "hormigueo",
+    "dosis"
+   ],
+   "corta": "Para verte con más músculo, no.",
+   "texto": "No cambió el peso, la grasa ni la masa magra en 20 estudios. Podría ayudar algo a la fuerza y la potencia con 4 a 6,4 g al día repartidos en dosis chicas durante 5 a 8 semanas, pero son pocos estudios.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Beta-alanina y composición corporal",
+     "tipo": "Metaanálisis, 20 estudios",
+     "revista": "JISSN",
+     "anio": 2022,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9261744/"
+    },
+    {
+     "titulo": "Beta-alanina, fuerza y potencia",
+     "tipo": "Revisión sistemática, 9 estudios",
+     "revista": "JISSN",
+     "anio": 2025,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40995761/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "citrulina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la citrulina?",
+   "claves": [
+    "citrulina"
+   ],
+   "extra": [
+    "sirve",
+    "bombeo",
+    "malato",
+    "dosis",
+    "repeticiones"
+   ],
+   "corta": "Puede darte alguna repetición más, no más fuerza.",
+   "texto": "Un metaanálisis vio menos sensación de esfuerzo y menos dolor a las 24 horas. En un ensayo de seis semanas, mejoró las repeticiones del tren superior, pero la fuerza no subió más que con placebo. Lo más usado son 8 g de citrulina malato.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Citrulina, esfuerzo y dolor muscular",
+     "tipo": "Metaanálisis, 13 estudios",
+     "revista": "Journal of Sport and Health Science",
+     "anio": 2020,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/33308806/"
+    },
+    {
+     "titulo": "Seis semanas de citrulina",
+     "tipo": "Ensayo, 33 hombres entrenados",
+     "revista": "JISSN",
+     "anio": 2025,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12143003/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "ashwagandha",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la ashwagandha?",
+   "claves": [
+    "ashwagandha",
+    "aswaganda",
+    "ashwaganda"
+   ],
+   "extra": [
+    "sirve",
+    "fuerza",
+    "estres",
+    "testosterona"
+   ],
+   "corta": "Es prometedora, pero falta evidencia.",
+   "texto": "En 12 estudios mejoró fuerza y recuperación frente a placebo. Son pocos, y los autores piden más pruebas en gente entrenada. Si tomas medicamentos, tienes problemas de tiroides o hígado, o estás embarazada, consulta antes de usarla.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Ashwagandha y rendimiento",
+     "tipo": "Metaanálisis, 12 estudios",
+     "revista": "J. Functional Morphology and Kinesiology",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8006238/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "omega3",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve el omega-3 para recuperarse?",
+   "claves": [
+    "omega",
+    "omega3",
+    "aceite de pescado"
+   ],
+   "extra": [
+    "dolor",
+    "sirve",
+    "recuperar",
+    "inflamacion"
+   ],
+   "corta": "Para el dolor muscular, casi no se nota.",
+   "texto": "El dolor bajó a los dos días, pero menos de lo que una persona alcanza a sentir, y la fuerza no cambió. Podría ayudar a la inflamación, con evidencia todavía débil.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Omega-3 y dolor muscular",
+     "tipo": "Metaanálisis, 12 ensayos",
+     "revista": "BioMed Research International",
+     "anio": 2020,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7195643/"
+    },
+    {
+     "titulo": "Omega-3 después del ejercicio",
+     "tipo": "Revisión sistemática, 13 estudios",
+     "revista": "Nutrients",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11243702/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "magnesio",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve el magnesio?",
+   "claves": [
+    "magnesio"
+   ],
+   "extra": [
+    "dolor",
+    "calambres",
+    "dormir",
+    "sirve"
+   ],
+   "corta": "Puede bajar el dolor muscular, con poca evidencia.",
+   "texto": "Solo hay 4 estudios con 73 personas. En ellos hubo menos dolor o menos daño muscular. Es una pista, no una certeza.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Magnesio y dolor muscular",
+     "tipo": "Revisión sistemática, 4 estudios",
+     "revista": "J. Translational Medicine",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11227245/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "proteina",
+   "tema": "comida",
+   "pregunta": "¿Cuánta proteína necesito?",
+   "claves": [
+    "proteina",
+    "proteinas",
+    "whey",
+    "suero",
+    "batido"
+   ],
+   "extra": [
+    "cuanta",
+    "cuanto",
+    "dia",
+    "diaria",
+    "gramos",
+    "necesito",
+    "musculo"
+   ],
+   "corta": "Unos 1,6 g por kilo de peso al día.",
+   "texto": "Pasado ese punto, más proteína no dio más músculo en 49 estudios. Hay personas que se benefician de llegar a 2,2 g por kilo. El batido es solo una forma cómoda de completar lo que no comes. {PROT}",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Proteína y ganancia de músculo",
+     "tipo": "Metaanálisis, 49 estudios",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"
+    },
+    {
+     "titulo": "Cuánta proteína se aprovecha por comida",
+     "tipo": "Revisión",
+     "revista": "JISSN",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5828430/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "proteina-comida",
+   "tema": "comida",
+   "pregunta": "¿Cuánta proteína por comida?",
+   "claves": [
+    "proteina",
+    "proteinas"
+   ],
+   "extra": [
+    "comida",
+    "comidas",
+    "reparto",
+    "repartir",
+    "absorbe",
+    "absorber",
+    "aprovecha",
+    "maximo",
+    "plato"
+   ],
+   "corta": "Cerca de 0,4 g por kilo en cada comida.",
+   "texto": "Repartida en al menos cuatro comidas llegas a 1,6 g por kilo al día. No hay un tope exacto por comida: si un día comes más de una vez, no se pierde. {PROTC}",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Cuánta proteína se aprovecha por comida",
+     "tipo": "Revisión",
+     "revista": "JISSN",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5828430/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "ventana",
+   "tema": "comida",
+   "pregunta": "¿Tengo que comer justo después de entrenar?",
+   "claves": [
+    "ventana",
+    "anabolica",
+    "despues de entrenar",
+    "post entreno",
+    "post-entreno",
+    "antes de entrenar",
+    "antes de dormir",
+    "caseina"
+   ],
+   "extra": [
+    "proteina",
+    "comer",
+    "como",
+    "hora"
+   ],
+   "corta": "No hay apuro: manda el total del día.",
+   "texto": "Comer proteína cerca del entreno es práctico, pero pesa menos si tu total diario está cubierto. Sirve repartir de 20 a 40 g cada 3 o 4 horas. Antes de dormir, 30 a 40 g de caseína pueden aumentar la construcción de músculo en la noche.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Postura oficial sobre cuándo comer",
+     "tipo": "Postura de la ISSN",
+     "revista": "JISSN",
+     "anio": 2017,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "proteina-vegetal",
+   "tema": "comida",
+   "pregunta": "¿Sirve la proteína vegetal?",
+   "claves": [
+    "vegetal",
+    "vegano",
+    "vegana",
+    "vegetariano",
+    "vegetariana",
+    "soya",
+    "soja",
+    "legumbres"
+   ],
+   "extra": [
+    "proteina",
+    "musculo",
+    "fuerza"
+   ],
+   "corta": "Sí. Para la fuerza da lo mismo.",
+   "texto": "La fuente no cambió la fuerza. En menores de 50, la animal dio una ventaja chica en masa magra, cerca de 0,4 kg. Con vegetal conviene comer suficiente cantidad y variar las fuentes.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Proteína animal y vegetal",
+     "tipo": "Metaanálisis, 16 ensayos",
+     "revista": "Nutrients",
+     "anio": 2021,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7926405/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "bajar-grasa",
+   "tema": "comida",
+   "pregunta": "¿Cómo bajo grasa sin perder músculo?",
+   "claves": [
+    "grasa",
+    "deficit",
+    "definir",
+    "definicion",
+    "adelgazar",
+    "bajar de peso",
+    "perder peso",
+    "calorias",
+    "volumen limpio"
+   ],
+   "extra": [
+    "musculo",
+    "cuanto",
+    "como",
+    "perder"
+   ],
+   "corta": "Con un déficit de menos de 500 kcal al día, proteína y pesas.",
+   "texto": "Con cerca de 500 kcal menos al día se dejó de ganar masa magra, aunque la fuerza siguió subiendo igual. Baja de a poco, mantén los pesos altos y cuida la proteína. {PROT}",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Déficit de calorías y masa magra",
+     "tipo": "Metaanálisis",
+     "revista": "Scand. J. of Medicine & Science in Sports",
+     "anio": 2022,
+     "url": "https://portal.fis.tum.de/en/publications/energy-deficiency-impairs-resistance-training-gains-in-lean-mass-/"
+    },
+    {
+     "titulo": "Proteína y ganancia de músculo",
+     "tipo": "Metaanálisis, 49 estudios",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "dormir",
+   "tema": "recuperacion",
+   "pregunta": "¿Cuánto afecta dormir mal?",
+   "claves": [
+    "dormir",
+    "sueno",
+    "insomnio",
+    "trasnoch",
+    "desvel",
+    "duermo",
+    "dormi"
+   ],
+   "extra": [
+    "mal",
+    "poco",
+    "horas",
+    "rendimiento",
+    "recuperar",
+    "entrenar"
+   ],
+   "corta": "Bastante: el rendimiento cae cerca de 7,6 % en promedio.",
+   "texto": "La fuerza es lo que mejor aguanta: baja cerca de 3 %, sobre todo en piernas. Si dormiste mal, entrena igual con menos volumen y no busques récords ese día.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Perder sueño y rendimiento físico",
+     "tipo": "Metaanálisis, 69 publicaciones",
+     "revista": "Sports Medicine",
+     "anio": 2022,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "recuperarse",
+   "tema": "recuperacion",
+   "pregunta": "¿Cómo me recupero mejor?",
+   "claves": [
+    "recuper",
+    "agujeta",
+    "agujetas",
+    "adolorid",
+    "dolor muscular",
+    "masaje",
+    "descanso activo"
+   ],
+   "extra": [
+    "mejor",
+    "rapido",
+    "dolor",
+    "musculo",
+    "que hago"
+   ],
+   "corta": "Duerme, come tu proteína y suma un masaje si puedes.",
+   "texto": "De las técnicas comparadas en 99 estudios, el masaje fue la que más bajó el dolor y el cansancio. Moverse suave, la ropa de compresión y el agua fría también alivian. Si el dolor es agudo, está en una articulación o no se va, detente y consulta a un profesional.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Técnicas de recuperación",
+     "tipo": "Metaanálisis, 99 estudios",
+     "revista": "Frontiers in Physiology",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411/"
+    },
+    {
+     "titulo": "Perder sueño y rendimiento físico",
+     "tipo": "Metaanálisis, 69 publicaciones",
+     "revista": "Sports Medicine",
+     "anio": 2022,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "agua-fria",
+   "tema": "recuperacion",
+   "pregunta": "¿Sirven los baños de hielo?",
+   "claves": [
+    "hielo",
+    "agua fria",
+    "bano frio",
+    "crioterapia",
+    "inmersion"
+   ],
+   "extra": [
+    "musculo",
+    "recuperar",
+    "despues",
+    "sirve"
+   ],
+   "corta": "Alivian, pero justo después de las pesas pueden frenar el músculo.",
+   "texto": "El frío baja el dolor. Usado enseguida después de entrenar, el crecimiento tendió a ser menor, con estudios de calidad regular a baja. Si buscas músculo, guárdalo para otros momentos.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Agua fría y crecimiento muscular",
+     "tipo": "Metaanálisis, 8 estudios",
+     "revista": "European Journal of Sport Science",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11235606/"
+    },
+    {
+     "titulo": "Técnicas de recuperación",
+     "tipo": "Metaanálisis, 99 estudios",
+     "revista": "Frontiers in Physiology",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "alcohol",
+   "tema": "recuperacion",
+   "pregunta": "¿Cuánto afecta el alcohol?",
+   "claves": [
+    "alcohol",
+    "copete",
+    "cerveza",
+    "carrete",
+    "trago",
+    "vino",
+    "pisco",
+    "resaca"
+   ],
+   "extra": [
+    "musculo",
+    "tomar",
+    "despues",
+    "recuperar",
+    "creatina"
+   ],
+   "corta": "Un día puntual poco; seguido, puede frenar tu avance.",
+   "texto": "Beber después de las pesas casi no cambió la fuerza ni el dolor, pero bajó la testosterona y la construcción de músculo, y subió el cortisol. Hecho costumbre, puede costarte progreso.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Alcohol después de las pesas",
+     "tipo": "Revisión sistemática, 12 estudios",
+     "revista": "J. Functional Morphology and Kinesiology",
+     "anio": 2019,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7739274/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "series",
+   "tema": "entreno",
+   "pregunta": "¿Cuántas series por músculo?",
+   "claves": [
+    "series por",
+    "cuantas series",
+    "volumen",
+    "series semanales"
+   ],
+   "extra": [
+    "semana",
+    "musculo",
+    "hacer",
+    "crecer"
+   ],
+   "corta": "Desde 10 series por músculo a la semana es un buen punto.",
+   "texto": "Más series semanales dieron más músculo, de forma gradual. Sube de a poco y mira si te recuperas: si tus marcas caen, ya es demasiado.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Series por semana y músculo",
+     "tipo": "Metaanálisis, 15 estudios",
+     "revista": "Journal of Sports Sciences",
+     "anio": 2017,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/27433992/"
+    },
+    {
+     "titulo": "Cómo entrenar para fuerza y músculo",
+     "tipo": "Metaanálisis en red, 178 estudios de fuerza",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "frecuencia",
+   "tema": "entreno",
+   "pregunta": "¿Cuántos días entreno cada músculo?",
+   "claves": [
+    "frecuencia",
+    "cuantas veces",
+    "cuantos dias",
+    "dias a la semana",
+    "veces por semana"
+   ],
+   "extra": [
+    "musculo",
+    "semana",
+    "entrenar"
+   ],
+   "corta": "Dos veces por semana por músculo funciona muy bien.",
+   "texto": "Para crecer, la mejor combinación fue peso alto, varias series y dos veces por semana. Si el total de series es el mismo, repartirlo en más días casi no cambia la fuerza, así que elige los días que puedas cumplir.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Cómo entrenar para fuerza y músculo",
+     "tipo": "Metaanálisis en red, 178 estudios de fuerza",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/"
+    },
+    {
+     "titulo": "Frecuencia semanal y fuerza",
+     "tipo": "Metaanálisis, 12 estudios",
+     "revista": "Sports Medicine Open",
+     "anio": 2018,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6081873/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "peso-reps",
+   "tema": "entreno",
+   "pregunta": "¿Mucho peso o muchas repeticiones?",
+   "claves": [
+    "repeticiones",
+    "muchas reps",
+    "cuantas reps",
+    "mucho peso",
+    "hipertrofia",
+    "ganar musculo",
+    "ganar fuerza",
+    "crecer"
+   ],
+   "extra": [
+    "peso",
+    "fuerza",
+    "musculo",
+    "mejor"
+   ],
+   "corta": "Para fuerza, pesado. Para músculo, sirven los dos.",
+   "texto": "Sobre el 80 % de tu máximo ganas más fuerza. Para crecer pesa más hacer varias series que el peso exacto, y todas las formas de entrenar pesas le ganaron a no hacer nada.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Cómo entrenar para fuerza y músculo",
+     "tipo": "Metaanálisis en red, 178 estudios de fuerza",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "fallo",
+   "tema": "entreno",
+   "pregunta": "¿Tengo que llegar al fallo?",
+   "claves": [
+    "fallo",
+    "al limite",
+    "rir",
+    "reserva"
+   ],
+   "extra": [
+    "muscular",
+    "llegar",
+    "series",
+    "crecer"
+   ],
+   "corta": "No hace falta.",
+   "texto": "Llegar al fallo dio una ventaja mínima o ninguna. Quédate a una o dos repeticiones en la mayoría de las series: te cansas menos y puedes hacer más trabajo.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Llegar al fallo y crecer",
+     "tipo": "Metaanálisis, 15 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "descanso-series",
+   "tema": "entreno",
+   "pregunta": "¿Cuánto descanso entre series?",
+   "claves": [
+    "entre series",
+    "descansar entre",
+    "cuanto descanso",
+    "descanso entre"
+   ],
+   "extra": [
+    "minutos",
+    "segundos",
+    "series"
+   ],
+   "corta": "Más de 60 segundos; 90 es un buen punto.",
+   "texto": "Para ganar músculo, descansar más de un minuto dio un beneficio chico, y pasar de 90 segundos no sumó más. En ejercicios muy pesados puedes tomarte más para mantener las repeticiones.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Descanso entre series y músculo",
+     "tipo": "Metaanálisis, 9 estudios",
+     "revista": "Frontiers in Sports and Active Living",
+     "anio": 2024,
+     "url": "https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "cardio",
+   "tema": "entreno",
+   "pregunta": "¿El cardio me quita músculo?",
+   "claves": [
+    "cardio",
+    "correr",
+    "trotar",
+    "bicicleta",
+    "aerobico",
+    "hiit"
+   ],
+   "extra": [
+    "musculo",
+    "quita",
+    "pesas",
+    "antes",
+    "despues"
+   ],
+   "corta": "Muy poco.",
+   "texto": "Combinar cardio y pesas puede frenar apenas el crecimiento de las fibras, y eso no siempre se nota en el músculo completo. Al parecer correr interfiere más que la bici. Si tu meta es músculo, haz las pesas primero o en otro día.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Cardio y pesas juntos",
+     "tipo": "Metaanálisis, 15 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2022,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  },
+  {
+   "id": "estirar",
+   "tema": "entreno",
+   "pregunta": "¿Estiro antes de entrenar?",
+   "claves": [
+    "estirar",
+    "estiramiento",
+    "estiramientos",
+    "elongar",
+    "elongacion",
+    "flexibilidad",
+    "estiro",
+    "calentar",
+    "calentamiento",
+    "caliento"
+   ],
+   "extra": [
+    "antes",
+    "entrenar",
+    "pesas"
+   ],
+   "corta": "No como único calentamiento.",
+   "texto": "Estirar en quieto justo antes bajó la fuerza cerca de 5 %, menos si dura hasta 45 segundos. Mejor calienta con series livianas del mismo ejercicio. Entrenar con recorrido completo y carga también mejora la flexibilidad.",
+   "nivel": "fuerte",
+   "fuentes": [
+    {
+     "titulo": "Estirar antes de entrenar",
+     "tipo": "Metaanálisis, 104 estudios",
+     "revista": "Scand. J. of Medicine & Science in Sports",
+     "anio": 2013,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/22316148/"
+    },
+    {
+     "titulo": "Pesas y flexibilidad",
+     "tipo": "Metaanálisis, 55 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664/"
+    }
+   ],
+   "revisado": "2026-12-29"
+  }
+ ]
+}

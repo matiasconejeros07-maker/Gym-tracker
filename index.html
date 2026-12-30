@@ -450,6 +450,11 @@ body.zoomed .coach-bubble::after{animation:none;}
 .anat-m{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .anat-m:hover > g:first-child{stroke:rgba(255,255,255,.55);stroke-width:3;}
 .anat-m.is-sel > g:first-child{stroke:#fff;stroke-width:5;}
+.anat-over .anat-m.is-sel > g:first-child{stroke:none;}
+.anat-lit .is-sel{stroke:#fff;stroke-width:5;}
+.anat-box{position:relative;}
+.anat-lit,.anat-over{position:absolute;inset:0;pointer-events:none;}
+.anat-over .anat-m{pointer-events:visiblePainted;}
 .anat-lit{animation:anatPulse 3.2s ease-in-out infinite;}
 @keyframes anatPulse{50%{opacity:.82;}}
 @media (prefers-reduced-motion:reduce){.anat-lit{animation:none;}}
@@ -3391,7 +3396,10 @@ function anatomySVG(side, level, opts={}){
   const sex = opts.sex || anatSex();
   const fig = ANAT_DATA[sex][side];
   const [vx,vy,vw,vh] = fig.vb.split(" ").map(Number);
-  let base = "", muscles = "";
+  /* El latido va en una lámina aparte que el teléfono solo funde. Animar los
+     trazos dentro del dibujo obligaba a repintarlo entero en cada cuadro: en el
+     motor de Safari dejaba Inicio y Rutinas a 15-25 cuadros por segundo. */
+  let base = "", muscles = "", lit = "", over = "";
   for(const [slug, paths] of Object.entries(fig.p)){
     const d = paths.map(x=>`<path d="${x}"/>`).join("");
     const key = ANAT_SLUG[slug];
@@ -3402,10 +3410,16 @@ function anatomySVG(side, level, opts={}){
     const v = Math.max(0, Math.min(1, (level && level[key]) || 0));
     const fill = v > 0 ? anatHeat(v, c) : "#223f4b";
     const tap = opts.tap ? ` data-action="anat-pick" data-id="${key}" class="anat-m${opts.sel===key?' is-sel':''}"` : "";
-    muscles += `<g${tap}><g fill="${fill}" class="${v>0?'anat-lit':''}">${d}</g><g fill="url(#${id}v)">${d}</g></g>`;
+    const shade = `<g fill="url(#${id}v)">${d}</g></g>`;
+    if(v > 0){
+      lit += `<g fill="${fill}"${opts.sel===key?' class="is-sel"':''}>${d}</g>`;
+      over += `<g${tap}><g fill="none">${d}</g>${shade}`;
+    } else muscles += `<g${tap}><g fill="${fill}">${d}</g>${shade}`;
   }
   const rim = fig.b.map(x=>`<path d="${x}"/>`).join("");
-  return `<svg class="anat" viewBox="${fig.vb}" role="img" aria-label="${side==='front'?'Vista frontal':'Vista posterior'}">
+  const edge = `<g fill="none" stroke="rgba(170,240,255,.35)" stroke-width="2" stroke-linejoin="round">${rim}</g>`;
+  const layers = lit ? `<svg class="anat anat-lit" viewBox="${fig.vb}" aria-hidden="true">${lit}</svg><svg class="anat anat-over" viewBox="${fig.vb}" aria-hidden="true">${over}${edge}</svg>` : "";
+  return `<div class="anat-box"><svg class="anat" viewBox="${fig.vb}" role="img" aria-label="${side==='front'?'Vista frontal':'Vista posterior'}">
     <defs>
       <linearGradient id="${id}sk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#1f3f4c"/><stop offset="1" stop-color="#112630"/></linearGradient>
       <linearGradient id="${id}hr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a6d7e"/><stop offset="1" stop-color="#0d2530"/></linearGradient>
@@ -3413,9 +3427,8 @@ function anatomySVG(side, level, opts={}){
       <radialGradient id="${id}h" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".2"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
     </defs>
     <ellipse cx="${vx+vw/2}" cy="${vy+vh/2}" rx="${vw*.46}" ry="${vh*.5}" fill="url(#${id}h)"/>
-    ${base}${muscles}
-    <g fill="none" stroke="rgba(170,240,255,.35)" stroke-width="2" stroke-linejoin="round">${rim}</g>
-  </svg>`;
+    ${base}${muscles}${lit ? "" : edge}
+  </svg>${layers}</div>`;
 }
 
 /* Busto anatómico para la chapa del avatar: la misma figura del mapa muscular
@@ -4708,6 +4721,27 @@ const paintedKeys = {}, KEEP_VIEWS = ["dashboard","routines","exercises","progre
 let routeStats = null, routing = false, routeStatsKey = null, viewW = innerWidth;
 /* Leer el ancho en medio de un cambio obliga a maquetar: se anota cuando cambia. */
 window.addEventListener("resize", ()=>{ viewW = innerWidth; });
+function paintKey(view, key){
+  const clock = (session || state.discarded) && (view === "dashboard" || view === "routines");
+  return KEEP_VIEWS.includes(view) && !clock ? [key || stateKey(), todayISO(), viewW, document.body.dataset.theme].join("|") : null;
+}
+/* Con la app quieta se dejan listas las secciones que aún no se han pintado, de
+   a una, para que el primer toque también sea inmediato. Si hay un dedo en la
+   pantalla, espera; con un entreno en curso no trabaja. */
+const VIEW_PAINT = { dashboard:renderDashboard, routines:renderRoutinesView, exercises:renderExercisesView, progress:renderProgressView, achievements:renderAchievementsView };
+let prepareTimer = 0, lastTouch = 0;
+["pointerdown","pointerup","touchmove","scroll","keydown"].forEach(t=>window.addEventListener(t, ()=>{ lastTouch = performance.now(); }, { passive:true, capture:true }));
+function prepareSoon(ms){ clearTimeout(prepareTimer); prepareTimer = setTimeout(prepareNext, ms || 900); }
+function prepareNext(){
+  if(session || document.hidden || !state.profile.onboarded) return;
+  if(performance.now() - lastTouch < 700 || celebrationsBlocked()){ prepareSoon(); return; }
+  const key = stateKey();
+  const v = KEEP_VIEWS.find(x=>x !== state.ui.currentView && paintKey(x, key) !== null && paintedKeys[x] !== paintKey(x, key));
+  if(!v) return;
+  VIEW_PAINT[v]();
+  paintedKeys[v] = paintKey(v, key);
+  prepareSoon(150);
+}
 function renderRoute(key){
   try{ renderCoachBubble(); }catch(e){}
   let view = state.ui.currentView;
@@ -4724,8 +4758,7 @@ function renderRoute(key){
   document.getElementById("pageSub").textContent = meta.sub;
   closeSidebarMobile();
   document.body.dataset.view = view;
-  const clock = (session || state.discarded) && (view === "dashboard" || view === "routines");
-  const full = KEEP_VIEWS.includes(view) && !clock ? [key || stateKey(), todayISO(), viewW, document.body.dataset.theme].join("|") : null;
+  const full = paintKey(view, key);
   const same = !!key && full !== null && paintedKeys[view] === full;
   /* Mientras se pinta la ruta nadie cambia los datos: las estadísticas se calculan una vez. */
   const statsKey = (key || stateKey()) + todayISO();
@@ -4734,6 +4767,7 @@ function renderRoute(key){
   try{ if(same) renderTopBar(); else renderCurrentView(view); }
   finally{ routing = false; }
   paintedKeys[view] = full;
+  prepareSoon();
 }
 
 function renderCurrentView(view){

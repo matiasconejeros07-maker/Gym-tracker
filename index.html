@@ -172,18 +172,22 @@ a{color:inherit;}
 
 /* ---------- background fx ---------- */
 .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+/* La cuadrícula se desplaza con transform, que mueve la capa ya pintada. Con
+   background-position se repintaba la pantalla entera 60 veces por segundo,
+   todo el rato y con la app quieta. Sobran 42px arriba y a la izquierda, una
+   casilla justa, para que el borde no asome al moverse. */
 .bg-grid{
-  position:absolute;inset:-10% -10% -10% -10%;
+  position:absolute;inset:calc(-10% - 42px) -10% -10% calc(-10% - 42px);
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size:42px 42px;
-  transform:perspective(600px) rotateX(58deg) translateY(0);
-  transform-origin:center bottom;
+  transform:perspective(600px) rotateX(58deg) translate(0,0);
+  transform-origin:calc(50% + 21px) 100%;
   opacity:.55;
   animation:gridDrift 14s linear infinite;
 }
-@keyframes gridDrift{from{background-position:0 0,0 0;}to{background-position:0 42px,42px 0;}}
+@keyframes gridDrift{from{transform:perspective(600px) rotateX(58deg) translate(0,0);}to{transform:perspective(600px) rotateX(58deg) translate(42px,42px);}}
 /* Los tres resplandores son UNA capa del tamaño de la pantalla pintada con tres
    degradados, no tres círculos desenfocados. Un filter:blur(70px) obliga a
    WebKit a reservar una textura del círculo MÁS el radio del desenfoque por los
@@ -296,6 +300,11 @@ a{color:inherit;}
 .main-col{flex:1;min-width:0;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh;}
 .content{flex:1;padding:24px 26px 100px;max-width:1240px;width:100%;margin:0 auto;}
 .view{display:none;animation:fadeUp .35s ease;}
+/* En el teléfono la sección aparece al instante: el movimiento lo pone la barra, y
+   animar una vista entera obliga a crear una capa de toda su altura. */
+@media (max-width:900px){.view{animation:none;}}
+/* Lo que está fuera de la pantalla no se maqueta ni se pinta hasta acercarse. */
+@media (max-width:900px){.ex-card{content-visibility:auto;contain-intrinsic-size:auto 83px;}}
 .view.active{display:block;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
@@ -441,6 +450,11 @@ body.zoomed .coach-bubble::after{animation:none;}
 .anat-m{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .anat-m:hover > g:first-child{stroke:rgba(255,255,255,.55);stroke-width:3;}
 .anat-m.is-sel > g:first-child{stroke:#fff;stroke-width:5;}
+.anat-over .anat-m.is-sel > g:first-child{stroke:none;}
+.anat-lit .is-sel{stroke:#fff;stroke-width:5;}
+.anat-box{position:relative;}
+.anat-lit,.anat-over{position:absolute;inset:0;pointer-events:none;}
+.anat-over .anat-m{pointer-events:visiblePainted;}
 .anat-lit{animation:anatPulse 3.2s ease-in-out infinite;}
 @keyframes anatPulse{50%{opacity:.82;}}
 @media (prefers-reduced-motion:reduce){.anat-lit{animation:none;}}
@@ -3382,7 +3396,10 @@ function anatomySVG(side, level, opts={}){
   const sex = opts.sex || anatSex();
   const fig = ANAT_DATA[sex][side];
   const [vx,vy,vw,vh] = fig.vb.split(" ").map(Number);
-  let base = "", muscles = "";
+  /* El latido va en una lámina aparte que el teléfono solo funde. Animar los
+     trazos dentro del dibujo obligaba a repintarlo entero en cada cuadro: en el
+     motor de Safari dejaba Inicio y Rutinas a 15-25 cuadros por segundo. */
+  let base = "", muscles = "", lit = "", over = "";
   for(const [slug, paths] of Object.entries(fig.p)){
     const d = paths.map(x=>`<path d="${x}"/>`).join("");
     const key = ANAT_SLUG[slug];
@@ -3393,10 +3410,16 @@ function anatomySVG(side, level, opts={}){
     const v = Math.max(0, Math.min(1, (level && level[key]) || 0));
     const fill = v > 0 ? anatHeat(v, c) : "#223f4b";
     const tap = opts.tap ? ` data-action="anat-pick" data-id="${key}" class="anat-m${opts.sel===key?' is-sel':''}"` : "";
-    muscles += `<g${tap}><g fill="${fill}" class="${v>0?'anat-lit':''}">${d}</g><g fill="url(#${id}v)">${d}</g></g>`;
+    const shade = `<g fill="url(#${id}v)">${d}</g></g>`;
+    if(v > 0){
+      lit += `<g fill="${fill}"${opts.sel===key?' class="is-sel"':''}>${d}</g>`;
+      over += `<g${tap}><g fill="none">${d}</g>${shade}`;
+    } else muscles += `<g${tap}><g fill="${fill}">${d}</g>${shade}`;
   }
   const rim = fig.b.map(x=>`<path d="${x}"/>`).join("");
-  return `<svg class="anat" viewBox="${fig.vb}" role="img" aria-label="${side==='front'?'Vista frontal':'Vista posterior'}">
+  const edge = `<g fill="none" stroke="rgba(170,240,255,.35)" stroke-width="2" stroke-linejoin="round">${rim}</g>`;
+  const layers = lit ? `<svg class="anat anat-lit" viewBox="${fig.vb}" aria-hidden="true">${lit}</svg><svg class="anat anat-over" viewBox="${fig.vb}" aria-hidden="true">${over}${edge}</svg>` : "";
+  return `<div class="anat-box"><svg class="anat" viewBox="${fig.vb}" role="img" aria-label="${side==='front'?'Vista frontal':'Vista posterior'}">
     <defs>
       <linearGradient id="${id}sk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#1f3f4c"/><stop offset="1" stop-color="#112630"/></linearGradient>
       <linearGradient id="${id}hr" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3a6d7e"/><stop offset="1" stop-color="#0d2530"/></linearGradient>
@@ -3404,9 +3427,8 @@ function anatomySVG(side, level, opts={}){
       <radialGradient id="${id}h" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".2"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
     </defs>
     <ellipse cx="${vx+vw/2}" cy="${vy+vh/2}" rx="${vw*.46}" ry="${vh*.5}" fill="url(#${id}h)"/>
-    ${base}${muscles}
-    <g fill="none" stroke="rgba(170,240,255,.35)" stroke-width="2" stroke-linejoin="round">${rim}</g>
-  </svg>`;
+    ${base}${muscles}${lit ? "" : edge}
+  </svg>${layers}</div>`;
 }
 
 /* Busto anatómico para la chapa del avatar: la misma figura del mapa muscular
@@ -3656,10 +3678,14 @@ function hexToHsl(hex){
 const GLASS_ANCLAS = [["coral",-170],["ambar",-128],["green",-40],["teal",-20],["cyan",0],
   ["blue",35],["violeta",70],["orquidea",135],["rosa",150]];
 let glassAnclas = null;
+const glassVars = {};   /* colores del tema ya leídos: preguntarlos obliga a recalcular estilos */
 function glassFilter(color){
   if(!color) return "";
   let hex = String(color).trim();
-  if(hex.startsWith("var(")) hex = getComputedStyle(document.body).getPropertyValue(hex.slice(4,-1)).trim();
+  if(hex.startsWith("var(")){
+    const k = document.body.dataset.theme + document.body.style.cssText + hex;
+    hex = glassVars[k] || (glassVars[k] = getComputedStyle(document.body).getPropertyValue(hex.slice(4,-1)).trim());
+  }
   if(!/^#?[0-9a-f]{3,8}$/i.test(hex)) return "";
   const [h,sa,l] = hexToHsl(hex);
   if(sa < .22) return "filter:saturate(.25) brightness(1.02);";
@@ -3896,8 +3922,10 @@ function addDaysISO(iso, days){ const d = parseISO(iso); d.setDate(d.getDate()+d
 function daysBetweenISO(from, to){
   return Math.round((parseISO(to) - parseISO(from)) / 86400000);
 }
-function fmtDate(d){ return parseISO(d).toLocaleDateString('es-CL',{day:'2-digit',month:'short'}); }
-function fmtDateLong(d){ return parseISO(d).toLocaleDateString('es-CL',{weekday:'long', day:'numeric', month:'long'}); }
+/* Un formateador por estilo: crearlo es lo caro, usarlo no. */
+const DF_SHORT = new Intl.DateTimeFormat('es-CL',{day:'2-digit',month:'short'}), DF_LONG = new Intl.DateTimeFormat('es-CL',{weekday:'long', day:'numeric', month:'long'});
+function fmtDate(d){ return DF_SHORT.format(parseISO(d)); }
+function fmtDateLong(d){ return DF_LONG.format(parseISO(d)); }
 function escapeHtml(str){
   return String(str==null?"":str).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -4360,6 +4388,19 @@ function migrateState(st){
   return growLibrary(st);
 }
 
+/* El contenido del estado sin lo que cambia solo por moverse entre secciones.
+   Dice si hay algo nuevo que guardar o que volver a pintar. */
+let savedKey = null, navSaveTimer = 0;
+function stateKey(json){
+  return (json || JSON.stringify(state)).replace(/"currentView":"[^"]*"/, "").replace(/"new(Pr|Ach)":\d+/g, "");
+}
+/* Cambiar de sección no toca los datos: qué sección quedó abierta se guarda un
+   poco después, para no frenar el movimiento, y siempre antes de salir. */
+function saveSoon(){ clearTimeout(navSaveTimer); navSaveTimer = setTimeout(saveState, 1200); }
+function saveNow(){ if(navSaveTimer) saveState(); }
+window.addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveNow(); });
+
 function saveState(){
   let json;
   try{
@@ -4378,6 +4419,7 @@ function saveState(){
     return;
   }
   writeBackups(previous, json);
+  savedKey = stateKey(json); clearTimeout(navSaveTimer); navSaveTimer = 0;
   if(typeof session !== "undefined" && session && document.getElementById("view-workout")?.classList.contains("active")) flashSaved();
 }
 
@@ -4434,8 +4476,15 @@ function holdSeconds(s){ return num(s.seconds,0) > 0 ? num(s.seconds,0) : num(s.
 function secText(n){ n = Math.max(0, Math.round(n)); return n < 60 ? `${n} s` : `${Math.floor(n/60)}:${String(n%60).padStart(2,"0")} min`; }
 
 function computeStats(){
+  if(routing && routeStats) return routeStats;
+  const out = computeStatsNow();
+  if(routing) routeStats = out;
+  return out;
+}
+function computeStatsNow(){
   const workouts = state.workouts;
   let totalVolume = 0, totalSets = 0, prCount = 0;
+  const byId = new Map(state.exercises.map(e=>[e.id,e]));
   const bestByExercise = {}, bestByGear = {}, bestSecs = {};
   const muscleSets = {};
   let totalKcal = 0, totalCardioSeconds = 0;
@@ -4445,15 +4494,15 @@ function computeStats(){
         totalKcal += num(we.kcal,0);
         totalCardioSeconds += num(we.seconds,0);
         totalSets += we.sets.length;
-        const exC = state.exercises.find(e=>e.id===we.exerciseId);
+        const exC = byId.get(we.exerciseId);
         const mC = exC ? exC.muscle : "Cardio";
         muscleSets[mC] = (muscleSets[mC]||0) + we.sets.length;
         return;
       }
+      const ex = byId.get(we.exerciseId);
       we.sets.forEach(s=>{
         if(!s.done) return;
         totalSets++;
-        const ex = state.exercises.find(e=>e.id===we.exerciseId);
         const kgT = setKg(s, ex);
         totalVolume += kgT * num(s.reps,0);
         if(num(s.seconds,0) > (bestSecs[we.exerciseId]||0)) bestSecs[we.exerciseId] = num(s.seconds,0);
@@ -4658,12 +4707,42 @@ const VIEW_META = {
 
 function navigate(view){
   state.ui.currentView = view;
-  saveState();
-  renderRoute();
+  const key = stateKey();
+  if(key !== savedKey) saveState(); else saveSoon();
+  renderRoute(key);
   if(view === "admin" && syncEnabled() && adminKey() && !adminRows) loadAdminRows();
 }
 
-function renderRoute(){
+/* Una sección ya pintada se vuelve a mostrar tal cual si nada de lo que enseña
+   cambió: ni los datos, ni el día, ni el color, ni el ancho. Solo vale al
+   navegar (key); cualquier otra llamada pinta de nuevo. Con un entreno en curso
+   o por recuperar, Inicio y Rutinas dependen del reloj y se pintan siempre. */
+const paintedKeys = {}, KEEP_VIEWS = ["dashboard","routines","exercises","progress","achievements"];
+let routeStats = null, routing = false, routeStatsKey = null, viewW = innerWidth;
+/* Leer el ancho en medio de un cambio obliga a maquetar: se anota cuando cambia. */
+window.addEventListener("resize", ()=>{ viewW = innerWidth; });
+function paintKey(view, key){
+  const clock = (session || state.discarded) && (view === "dashboard" || view === "routines");
+  return KEEP_VIEWS.includes(view) && !clock ? [key || stateKey(), todayISO(), viewW, document.body.dataset.theme].join("|") : null;
+}
+/* Con la app quieta se dejan listas las secciones que aún no se han pintado, de
+   a una, para que el primer toque también sea inmediato. Si hay un dedo en la
+   pantalla, espera; con un entreno en curso no trabaja. */
+const VIEW_PAINT = { dashboard:renderDashboard, routines:renderRoutinesView, exercises:renderExercisesView, progress:renderProgressView, achievements:renderAchievementsView };
+let prepareTimer = 0, lastTouch = 0;
+["pointerdown","pointerup","touchmove","scroll","keydown"].forEach(t=>window.addEventListener(t, ()=>{ lastTouch = performance.now(); }, { passive:true, capture:true }));
+function prepareSoon(ms){ clearTimeout(prepareTimer); prepareTimer = setTimeout(prepareNext, ms || 900); }
+function prepareNext(){
+  if(session || document.hidden || !state.profile.onboarded) return;
+  if(performance.now() - lastTouch < 700 || celebrationsBlocked()){ prepareSoon(); return; }
+  const key = stateKey();
+  const v = KEEP_VIEWS.find(x=>x !== state.ui.currentView && paintKey(x, key) !== null && paintedKeys[x] !== paintKey(x, key));
+  if(!v) return;
+  VIEW_PAINT[v]();
+  paintedKeys[v] = paintKey(v, key);
+  prepareSoon(150);
+}
+function renderRoute(key){
   try{ renderCoachBubble(); }catch(e){}
   let view = state.ui.currentView;
   if(view === "workout" && !session) view = "dashboard";
@@ -4679,7 +4758,16 @@ function renderRoute(){
   document.getElementById("pageSub").textContent = meta.sub;
   closeSidebarMobile();
   document.body.dataset.view = view;
-  renderCurrentView(view);
+  const full = paintKey(view, key);
+  const same = !!key && full !== null && paintedKeys[view] === full;
+  /* Mientras se pinta la ruta nadie cambia los datos: las estadísticas se calculan una vez. */
+  const statsKey = (key || stateKey()) + todayISO();
+  if(statsKey !== routeStatsKey){ routeStats = null; routeStatsKey = statsKey; }
+  routing = true;
+  try{ if(same) renderTopBar(); else renderCurrentView(view); }
+  finally{ routing = false; }
+  paintedKeys[view] = full;
+  prepareSoon();
 }
 
 function renderCurrentView(view){
@@ -4721,7 +4809,7 @@ function renderPending(){
   const v = state.ui.currentView;
   if((v === "progress" && state.ui.newPr) || (v === "achievements" && state.ui.newAch)){
     if(v === "progress") state.ui.newPr = 0; else state.ui.newAch = 0;
-    saveState();
+    saveSoon();
   }
   const info = pendingInfo();
   document.querySelectorAll("#bottomNav .bn-item").forEach(b=>{
@@ -4822,6 +4910,11 @@ const navLens = (function(){
   /* Textura con todo lo de la barra en su versión elegida. */
   function make(){
     if(!gl || gl.isContextLost() || !nav.offsetWidth) return;
+    /* Si nada de lo que se ve cambió, la textura de antes sirve. */
+    const now = [nav.offsetWidth, nav.offsetHeight, devicePixelRatio, fontsIn, document.body.dataset.theme, document.body.style.cssText,
+      items.map(b=>b.querySelector(".bn-badge").classList.contains("on") ? 1 : 0).join("")].join("|");
+    if(artOk && now === seen) return;
+    seen = now;
     const id = ++making;
     W = nav.offsetWidth; H = nav.offsetHeight; dpr = Math.min(3, window.devicePixelRatio || 1);
     colors = { bg:rgb("var(--bg)"), pill:rgb("var(--bn-pill)"), cyan:rgb("var(--cyan)"), green:rgb("var(--green)"), line:rgb("var(--border-strong)") };
@@ -4874,7 +4967,7 @@ const navLens = (function(){
       if(raf) draw();
     });
   }
-  let queued = 0;
+  let queued = 0, seen = "", fontsIn = 0;
   function dirty(){ clearTimeout(queued); queued = setTimeout(make, 60); }
 
   const slot = ()=>(W-12)/5;
@@ -4978,7 +5071,7 @@ const navLens = (function(){
       nav.addEventListener("click", e=>{ if(e.detail && performance.now()-handled < 700){ e.stopPropagation(); e.preventDefault(); } }, true);
       nav.addEventListener("contextmenu", e=>e.preventDefault());
       window.addEventListener("resize", ()=>{ if(raf && W !== nav.offsetWidth) finish(); else dirty(); });
-      if(document.fonts && document.fonts.ready) document.fonts.ready.then(dirty);
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fontsIn = 1; dirty(); });
       dirty();
     }
   };

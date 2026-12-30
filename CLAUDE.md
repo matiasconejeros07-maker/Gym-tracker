@@ -68,6 +68,10 @@ los dedos multiplica ese coste por el cuadrado del zoom. Por eso:
   en pantalla, el navegador sigue con las mismas 12 capas que sin ellas.
 - **`backdrop-filter` solo donde se note**, y con radio corto. La barra inferior
   no lo lleva: su fondo es casi opaco para que no se lea el contenido detrás.
+- **Nada de animaciones infinitas dentro de un SVG** (opacidad, trazo o color de un
+  `<g>` o `<path>`): Safari repinta el dibujo entero en cada cuadro. Lo que late va en
+  una lámina aparte y se anima la lámina (ver `.anat-lit` en `anatomySVG`). Chromium
+  no lo delata: se mide con WebKit (`webkit2gtk-driver` en Ubuntu).
 - Al ampliar, `visualViewport.scale > 1` pone la clase `zoomed` en el `body` y el CSS
   apaga fondos animados y desenfoques hasta que se suelte el pellizco.
 

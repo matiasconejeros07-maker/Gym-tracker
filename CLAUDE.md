@@ -72,6 +72,11 @@ los dedos multiplica ese coste por el cuadrado del zoom. Por eso:
   `<g>` o `<path>`): Safari repinta el dibujo entero en cada cuadro. Lo que late va en
   una lámina aparte y se anima la lámina (ver `.anat-lit` en `anatomySVG`). Chromium
   no lo delata: se mide con WebKit (`webkit2gtk-driver` en Ubuntu).
+- **Nada de mandar sobre un `<video>` en cada cuadro** (`playbackRate`, `currentTime`,
+  `play`): en iPhone se queda pegado. La figura de la serie guiada la dibuja `tpFilm`
+  en un lienzo, con los cuadros del mp4 y el reloj; el `<video>` es solo respaldo.
+- Las cinco secciones de la barra quedan maquetadas al salir (`content-visibility:
+  hidden`), no en `display:none`: no asumir que una sección oculta no tiene medidas.
 - Al ampliar, `visualViewport.scale > 1` pone la clase `zoomed` en el `body` y el CSS
   apaga fondos animados y desenfoques hasta que se suelte el pellizco.
 

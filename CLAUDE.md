@@ -94,3 +94,9 @@ En el directorio de trabajo de la sesión hay scripts de Playwright (`auditoria.
 `extras.js`, `fondo.js`, `intensity.js`, `respaldo.js`, `symmetry.js`…). Se lanzan con
 `node <script>.js` y recorren la app de verdad. Antes de subir nada: pasarlos y
 comprobar que no hay errores de consola.
+
+## Publicar
+
+Al fusionar en `main`, GitHub Pages publica solo, en cerca de un minuto. Fusionado no es
+publicado: comprobar que existe un despliegue `success` del commit nuevo antes de decir
+que ya está.

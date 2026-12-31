@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-29",
+ "actualizado": "2026-12-31",
  "temas": {
   "suplementos": "Suplementos",
   "comida": "Proteína y comida",
@@ -432,10 +432,17 @@
     "estres",
     "testosterona"
    ],
-   "corta": "Es prometedora, pero falta evidencia.",
-   "texto": "En 12 estudios mejoró fuerza y recuperación frente a placebo. Son pocos, y los autores piden más pruebas en gente entrenada. Si tomas medicamentos, tienes problemas de tiroides o hígado, o estás embarazada, consulta antes de usarla.",
+   "corta": "Podría ayudar un poco, pero no está comprobado.",
+   "texto": "Una revisión de 2026 juntó los ensayos que la probaron con pesas: hubo algo más de fuerza que con placebo, pero son pocos estudios y el resultado es frágil. No mostró un efecto claro en la grasa. Si tomas medicamentos, tienes problemas de tiroides o hígado, o estás embarazada, consulta antes de usarla.",
    "nivel": "baja",
    "fuentes": [
+    {
+     "titulo": "Ashwagandha con pesas",
+     "tipo": "Metaanálisis, 4 ensayos",
+     "revista": "Nutrients",
+     "anio": 2026,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13567585/"
+    },
     {
      "titulo": "Ashwagandha y rendimiento",
      "tipo": "Metaanálisis, 12 estudios",
@@ -444,7 +451,7 @@
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8006238/"
     }
    ],
-   "revisado": "2026-12-29"
+   "revisado": "2026-12-31"
   },
   {
    "id": "omega3",
@@ -1082,6 +1089,126 @@
     }
    ],
    "revisado": "2026-12-29"
+  },
+  {
+   "id": "vitamina-d",
+   "tema": "suplementos",
+   "pregunta": "¿La vitamina D da más fuerza o músculo?",
+   "claves": [
+    "vitamina d"
+   ],
+   "extra": [
+    "fuerza",
+    "musculo",
+    "sirve",
+    "sol",
+    "tomar"
+   ],
+   "corta": "Para ganar músculo, no. En fuerza, casi nada.",
+   "texto": "Sumarla al entrenamiento no dio más músculo ni menos grasa que entrenar solo. En la fuerza apenas hubo mejoras en algunas pruebas, sobre todo en personas mayores, y en deportistas no se vio un efecto claro. Si crees que te falta, pide un examen y consulta a un profesional antes de tomarla.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Vitamina D y ejercicio",
+     "tipo": "Metaanálisis, 28 ensayos",
+     "revista": "Nutrition Reviews",
+     "anio": 2026,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/41475020/"
+    },
+    {
+     "titulo": "Vitamina D en deportistas",
+     "tipo": "Metaanálisis, 11 ensayos",
+     "revista": "Frontiers in Nutrition",
+     "anio": 2023,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10570740/"
+    }
+   ],
+   "revisado": "2026-12-31"
+  },
+  {
+   "id": "orden-ejercicios",
+   "tema": "entreno",
+   "pregunta": "¿En qué orden hago los ejercicios?",
+   "claves": [
+    "que orden",
+    "orden de",
+    "orden los ejercicios",
+    "ejercicio primero",
+    "ejercicios primero",
+    "ejercicio va primero",
+    "empezar por",
+    "empiezo por",
+    "parto por"
+   ],
+   "extra": [
+    "ejercicio",
+    "ejercicios",
+    "primero",
+    "rutina",
+    "aislado",
+    "aislados",
+    "compuesto",
+    "compuestos"
+   ],
+   "corta": "Primero el ejercicio en que más quieres mejorar.",
+   "texto": "La fuerza sube más en lo que haces al comienzo de la sesión. Para ganar músculo, dio resultados parecidos partir por ejercicios grandes, como la sentadilla, o por los que trabajan una sola articulación, como el curl.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Orden de los ejercicios",
+     "tipo": "Metaanálisis, 11 estudios",
+     "revista": "European Journal of Sport Science",
+     "anio": 2021,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/32077380/"
+    }
+   ],
+   "revisado": "2026-12-31"
+  },
+  {
+   "id": "rango-movimiento",
+   "tema": "entreno",
+   "pregunta": "¿Hago el recorrido completo o medias repeticiones?",
+   "claves": [
+    "recorrido",
+    "rango de movimiento",
+    "rango completo",
+    "medias repeticiones",
+    "medias rep",
+    "media repeticion",
+    "repeticiones parciales",
+    "parciales",
+    "repeticion completa",
+    "repeticiones completas"
+   ],
+   "extra": [
+    "completo",
+    "completa",
+    "completas",
+    "medias",
+    "bajar",
+    "profunda",
+    "sentadilla"
+   ],
+   "corta": "Completo, como regla general.",
+   "texto": "El recorrido completo dio más fuerza y más músculo en las piernas que el parcial. Si haces repeticiones parciales, conviene la parte en que el músculo está estirado: en varios músculos funcionó mejor que quedarse solo en el tramo final. Aún hay pocos estudios por músculo.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Recorrido completo o parcial",
+     "tipo": "Metaanálisis, 16 estudios",
+     "revista": "Scand. J. of Medicine & Science in Sports",
+     "anio": 2021,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/34170576/"
+    },
+    {
+     "titulo": "Recorrido y crecimiento muscular",
+     "tipo": "Revisión, 11 estudios",
+     "revista": "J. of Strength and Conditioning Research",
+     "anio": 2023,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/36662126/"
+    }
+   ],
+   "revisado": "2026-12-31"
   }
  ]
 }

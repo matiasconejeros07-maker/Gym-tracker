@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-31",
+ "actualizado": "2027-01-01",
  "temas": {
   "suplementos": "Suplementos",
   "comida": "Proteína y comida",
@@ -643,10 +643,17 @@
     "musculo",
     "fuerza"
    ],
-   "corta": "Sí. Para la fuerza da lo mismo.",
-   "texto": "La fuente no cambió la fuerza. En menores de 50, la animal dio una ventaja chica en masa magra, cerca de 0,4 kg. Con vegetal conviene comer suficiente cantidad y variar las fuentes.",
+   "corta": "Sí, da resultados muy parecidos a la animal.",
+   "texto": "En 18 ensayos de 6 meses o más, en su mayoría con soya, no hubo diferencias claras en fuerza, masa magra ni grasa. Un análisis anterior sí vio una ventaja chica de la animal en menores de 50, cerca de 0,4 kg de masa magra. Con vegetal conviene comer suficiente cantidad y variar las fuentes.",
    "nivel": "media",
    "fuentes": [
+    {
+     "titulo": "Proteína vegetal o animal a largo plazo",
+     "tipo": "Metaanálisis, 18 ensayos",
+     "revista": "Frontiers in Nutrition",
+     "anio": 2026,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13078973/"
+    },
     {
      "titulo": "Proteína animal y vegetal",
      "tipo": "Metaanálisis, 16 ensayos",
@@ -655,7 +662,7 @@
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7926405/"
     }
    ],
-   "revisado": "2026-12-29"
+   "revisado": "2027-01-01"
   },
   {
    "id": "bajar-grasa",
@@ -792,10 +799,17 @@
     "despues",
     "sirve"
    ],
-   "corta": "Alivian, pero justo después de las pesas pueden frenar el músculo.",
-   "texto": "El frío baja el dolor. Usado enseguida después de entrenar, el crecimiento tendió a ser menor, con estudios de calidad regular a baja. Si buscas músculo, guárdalo para otros momentos.",
+   "corta": "Alivian, pero usados seguido después de las pesas pueden frenar fuerza y músculo.",
+   "texto": "El frío baja el dolor muscular hasta por 4 días. Pero una revisión de 15 metaanálisis encontró que frena lo que ganas en fuerza y en músculo con las pesas, aunque la calidad de esos estudios es baja. Si buscas músculo, guárdalo para cuando necesites recuperarte rápido, no para después de cada sesión.",
    "nivel": "media",
    "fuentes": [
+    {
+     "titulo": "Agua fría, recuperación y adaptación",
+     "tipo": "Revisión de 15 metaanálisis",
+     "revista": "Sports Medicine - Open",
+     "anio": 2026,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13627639/"
+    },
     {
      "titulo": "Agua fría y crecimiento muscular",
      "tipo": "Metaanálisis, 8 estudios",
@@ -811,7 +825,7 @@
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5932411/"
     }
    ],
-   "revisado": "2026-12-29"
+   "revisado": "2027-01-01"
   },
   {
    "id": "alcohol",
@@ -1209,6 +1223,125 @@
     }
    ],
    "revisado": "2026-12-31"
+  },
+  {
+   "id": "siesta",
+   "tema": "recuperacion",
+   "pregunta": "¿Sirve una siesta antes de entrenar?",
+   "claves": [
+    "siesta",
+    "dormir siesta",
+    "dormir una siesta",
+    "dormir la siesta"
+   ],
+   "extra": [
+    "antes",
+    "entrenar",
+    "cuanto",
+    "minutos",
+    "sirve",
+    "dormir",
+    "cansado",
+    "cansada",
+    "dormi",
+    "mal"
+   ],
+   "corta": "Sí, sobre todo para la resistencia y el cansancio.",
+   "texto": "Una siesta después de almuerzo mejoró el rendimiento físico y bajó el cansancio, incluso tras una noche normal. Funcionó mejor de 30 a 60 minutos y dejando más de una hora antes de entrenar. En la fuerza no se vio un efecto claro, y el análisis más grande se hizo solo en hombres jóvenes.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Siesta, rendimiento y cansancio",
+     "tipo": "Metaanálisis, 22 ensayos",
+     "revista": "British Journal of Sports Medicine",
+     "anio": 2023,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/36690376/"
+    },
+    {
+     "titulo": "Siesta tras una noche normal",
+     "tipo": "Metaanálisis, 18 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10933197/"
+    }
+   ],
+   "revisado": "2027-01-01"
+  },
+  {
+   "id": "colageno",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve el colágeno?",
+   "claves": [
+    "colageno"
+   ],
+   "extra": [
+    "sirve",
+    "musculo",
+    "tendon",
+    "tendones",
+    "articulacion",
+    "articulaciones",
+    "rodilla",
+    "proteina",
+    "dosis",
+    "tomar"
+   ],
+   "corta": "Puede ayudar un poco, pero no reemplaza a tu proteína.",
+   "texto": "Tomado a diario junto con ejercicio, dio una mejora muy chica en fuerza y algo más de masa magra, que no es solo músculo. También se vieron cambios en los tendones, pero con evidencia muy débil. Lo más usado fue 15 g al día. Para ganar músculo, la proteína de suero funcionó mejor en el estudio que las comparó. Si te duele una articulación, consulta a un profesional.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Colágeno y entrenamiento",
+     "tipo": "Metaanálisis, 19 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2024,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11561013/"
+    }
+   ],
+   "revisado": "2027-01-01"
+  },
+  {
+   "id": "rodillo",
+   "tema": "recuperacion",
+   "pregunta": "¿Sirve el rodillo de espuma?",
+   "claves": [
+    "rodillo",
+    "foam roller",
+    "foam rolling",
+    "foam",
+    "automasaje",
+    "masaje con rodillo"
+   ],
+   "extra": [
+    "sirve",
+    "dolor",
+    "muscular",
+    "recuperar",
+    "despues",
+    "masaje",
+    "agujetas",
+    "espuma"
+   ],
+   "corta": "Puede aliviar algo el dolor, pero no es seguro que funcione.",
+   "texto": "Un análisis de 16 estudios vio menos dolor muscular al usarlo después de entrenar, sobre todo pasadas 24 horas. Otro más chico, de 5 estudios, no encontró diferencias con no hacer nada, ni en el dolor ni en recuperar la fuerza. Si te alivia, úsalo, pero no esperes que te recupere por sí solo.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Rodillo y dolor muscular",
+     "tipo": "Metaanálisis, 16 estudios",
+     "revista": "J. of Bodywork and Movement Therapies",
+     "anio": 2024,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/39593540/"
+    },
+    {
+     "titulo": "Rodillo y daño muscular",
+     "tipo": "Metaanálisis, 5 estudios",
+     "revista": "J. of Bodywork and Movement Therapies",
+     "anio": 2023,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/37330781/"
+    }
+   ],
+   "revisado": "2027-01-01"
   }
  ]
 }

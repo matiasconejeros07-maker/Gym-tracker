@@ -306,6 +306,11 @@ a{color:inherit;}
 /* Lo que está fuera de la pantalla no se maqueta ni se pinta hasta acercarse. */
 @media (max-width:900px){.ex-card{content-visibility:auto;contain-intrinsic-size:auto 83px;}}
 .view.active{display:block;}
+/* Las secciones de la barra no se desarman al salir: quedan maquetadas y sin
+   pintar, y volver a ellas cuesta la mitad. Donde no exista, siguen en none. */
+@supports (content-visibility:hidden){@media (max-width:900px){
+  :is(#view-dashboard,#view-routines,#view-exercises,#view-progress,#view-achievements):not(.active){display:block;content-visibility:hidden;}
+}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
 .bottom-nav{display:none;}
@@ -1761,7 +1766,7 @@ body.zoomed .anat-lit{animation:none;}
 .tp-stage{position:relative;flex:1;min-height:0;margin-top:-8px;display:flex;justify-content:center;}
 .tp-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 17% at 50% 82%, color-mix(in srgb, var(--tone) 22%, transparent), transparent);}
 .tp-film{position:relative;height:100%;aspect-ratio:5/6;max-width:100%;}
-.tp-film video{width:100%;height:100%;object-fit:cover;display:block;}
+.tp-film video,.tp-film canvas{width:100%;height:100%;object-fit:cover;display:block;}
 /* funde los bordes del video con el fondo, sin marco ni desenfoque */
 .tp-film::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(#040b12,transparent 20%,transparent 76%,#040b12),linear-gradient(90deg,#040b12,transparent 20%,transparent 80%,#040b12);}
 .tp-stage.nonet .tp-film{visibility:hidden;}
@@ -4739,6 +4744,8 @@ function prepareNext(){
   const v = KEEP_VIEWS.find(x=>x !== state.ui.currentView && paintKey(x, key) !== null && paintedKeys[x] !== paintKey(x, key));
   if(!v) return;
   VIEW_PAINT[v]();
+  /* Preguntar una medida la deja también maquetada, aunque no se vea. */
+  const box = document.getElementById("view-"+v).firstElementChild; if(box) box.getBoundingClientRect();
   paintedKeys[v] = paintKey(v, key);
   prepareSoon(150);
 }
@@ -4965,9 +4972,11 @@ const navLens = (function(){
       gl.uniform3fv(U.bg, colors.bg.f); gl.uniform3fv(U.pill, colors.pill.f); gl.uniform3fv(U.line, colors.line.f); gl.uniform3fv(U.tint, colors.cyan.f);
       artOk = true;
       if(raf) draw();
+      /* El primer dibujo compila el sombreador: se hace aquí, no en el primer toque. */
+      else if(!drawn){ drawn = true; x = mid(Math.max(0, current())); draw(); nav.style.transform = ""; }
     });
   }
-  let queued = 0, seen = "", fontsIn = 0;
+  let queued = 0, seen = "", fontsIn = 0, drawn = false;
   function dirty(){ clearTimeout(queued); queued = setTimeout(make, 60); }
 
   const slot = ()=>(W-12)/5;
@@ -5062,7 +5071,7 @@ const navLens = (function(){
       this.sync();
       setup();
       cv.addEventListener("webglcontextlost", e=>{ e.preventDefault(); artOk = false; if(raf) finish(); });
-      cv.addEventListener("webglcontextrestored", ()=>{ if(setup()) dirty(); });
+      cv.addEventListener("webglcontextrestored", ()=>{ if(setup()){ seen = ""; drawn = false; dirty(); } });
       nav.addEventListener("pointerdown", down);
       nav.addEventListener("pointermove", move);
       nav.addEventListener("pointerup", up);
@@ -9310,9 +9319,9 @@ function tecToggle(){ const v = document.getElementById("tecVideo"); if(!v) retu
 function tecSlow(b){ const v = document.getElementById("tecVideo"), on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); v.defaultPlaybackRate = v.playbackRate = on ? .5 : 1; }
 /* ---- Serie guiada: el video 3D baja y sube al tempo elegido ----
    Cada video tiene dos tramos: el del esfuerzo (`fast`) y el de la vuelta
-   (`slow`). El reloj manda: la fase sale de los instantes guardados y el video
-   se ajusta a ella con la velocidad; así no se desfasan aunque el teléfono se
-   trabe. Si la app pasa a segundo plano, la serie queda en pausa. */
+   (`slow`). El reloj manda: la fase sale de los instantes guardados y la figura
+   se dibuja en el punto que toca (tpFilm); así no se desfasan aunque el teléfono
+   se trabe. Si la app pasa a segundo plano, la serie queda en pausa. */
 const TEMPOS = { natural:{ name:"Natural", slow:2, hold:0, fast:1 }, control:{ name:"Controlado", slow:3, hold:1, fast:1 }, lento:{ name:"Lento", slow:4, hold:1, fast:2 } };
 const TP_UP = [["fast",.167,1.292],["hold",1.4,1.4],["slow",1.54,3.68]], TP_DOWN = [["slow",.167,2.375],["hold",2.46,2.46],["fast",2.54,3.6]];
 const TP_LUNGE = [["slow",0,1.7],["hold",1.85,1.85],["fast",2,3.9]];
@@ -9360,7 +9369,7 @@ function openTempo(exIdx){
     <div class="tp-top"><button type="button" class="tp-x" data-action="tp-close" aria-label="Salir sin registrar">${TP_ICO.x}</button><div><b>${escapeHtml(se.name)}</b><small>Serie ${set+1} de ${se.sets.length}</small></div><span></span></div>
     <div class="tp-segs" id="tpSegs" aria-hidden="true">${"<i></i>".repeat(reps <= 20 ? reps : 1)}</div>
     <div class="tp-stage" id="tpStage">
-      <div class="tp-film"><video id="tpVideo" src="tecnica/${slug}.mp4" poster="tecnica/${slug}.webp" muted playsinline preload="auto" aria-hidden="true"></video></div>
+      <div class="tp-film"><canvas id="tpCanvas" width="720" height="864" style="background:url(tecnica/${slug}.webp) center/cover" aria-hidden="true"></canvas></div>
       <div class="tp-off">Sin conexión no se ve el video, pero el ritmo funciona igual.</div>
       <div class="tp-rep${reps > 9 ? " two" : ""}" id="tpRep"><b></b><span></span></div>${kg > 0 ? `<div class="tp-rep tp-kg"><b>${isBody(se) ? "+" : ""}${fmtNum(kg)}<small>kg</small></b><span>${seEach(se) ? "cada una" : ""}</span></div>` : ""}<div class="tp-beat" id="tpBeat"></div><div class="tp-count" id="tpCount"></div>
     </div>
@@ -9368,8 +9377,7 @@ function openTempo(exIdx){
     <div class="tp-wave" id="tpWave" aria-hidden="true"></div>
     <div class="tp-next" id="tpNext"></div>
     <div id="tpFoot"></div></div>`;
-  const v = document.getElementById("tpVideo"); v.muted = true;
-  v.onerror = ()=>document.getElementById("tpStage").classList.add("nonet");
+  tp.film = tpFilm(slug, document.getElementById("tpCanvas"));
   ov.classList.add("open"); tpWave(); tpFoot(); cancelAnimationFrame(tpRaf); tickTempo();
 }
 /* Forma de una repetición: tramos con su nivel (0 abajo, 1 arriba). */
@@ -9423,13 +9431,130 @@ function pauseTempo(){
   tp.run = tp.st === "run" ? Math.floor((Date.now()-tp.t0)/one)*one : tp.run;
   tp.st = "pause"; tp.shown = ""; tpFoot();
 }
-function tpVideoAt(p, f){
-  const v = document.getElementById("tpVideo"); if(!v || v.readyState < 2) return;
-  const want = p.a + (p.b-p.a)*f, off = want - v.currentTime;
-  if(p.b === p.a || f < 0){ if(!v.paused) v.pause(); if(Math.abs(off) > .12 && !v.seeking) v.currentTime = want; return; }
-  if(Math.abs(off) > .3){ if(!v.seeking) v.currentTime = want; }
-  v.playbackRate = clamp((p.b-p.a)/p.d*(1 + clamp(off*2, -.35, .35)), .25, 3);
-  if(v.paused) v.play().catch(()=>{});
+/* ---- La figura de la serie guiada ----
+   La dibuja la app cuadro a cuadro según el reloj; no hay un reproductor al que
+   perseguir. Antes se le cambiaba la velocidad a un <video> en cada cuadro y, en
+   iPhone, podía quedarse pegado a media repetición con el ritmo andando.
+   Se descarga el mp4, se separan sus cuadros y se decodifican unos pocos por
+   delante. Si el decodificador falla o se atrasa, se rehace solo en el punto que
+   toca. Sin WebCodecs (iOS anterior a 16.4) queda el <video>, corregido con calma. */
+function mp4Samples(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), box = {};
+  const walk = (o, end)=>{
+    while(o + 8 <= end){
+      let n = dv.getUint32(o), h = 8; const t = String.fromCharCode(...u8.subarray(o+4, o+8));
+      if(n === 1){ n = Number(dv.getBigUint64(o+8)); h = 16; } else if(!n) n = end-o;
+      if(n < h) return;
+      if(["moov","trak","mdia","minf","stbl"].includes(t)) walk(o+h, Math.min(end, o+n));
+      else if(t === "stsd") walk(o+h+8, o+n);
+      else if(t === "avc1") walk(o+h+78, o+n);
+      else if(!box[t]) box[t] = { o:o+h, end:o+n };
+      o += n;
+    }
+  };
+  walk(0, buf.byteLength);
+  const u = (b, i)=>dv.getUint32(box[b].o + i), scale = dv.getUint32(box.mdhd.o + (u8[box.mdhd.o] ? 20 : 12));
+  const size = [], fixed = u("stsz",4); for(let i=0, n=u("stsz",8); i<n; i++) size.push(fixed || u("stsz",12+i*4));
+  const N = size.length, runs = (b, val)=>{ const out = []; if(box[b]) for(let i=0, n=u(b,4); i<n; i++) for(let k=u(b,8+i*8); k>0; k--) out.push(val(box[b].o+12+i*8)); return out; };
+  const dur = runs("stts", o=>dv.getUint32(o)), shift = runs("ctts", o=>dv.getInt32(o));
+  const keys = box.stss ? new Set(Array.from({ length:u("stss",4) }, (_,i)=>u("stss",8+i*4)-1)) : null;
+  const wide = !box.stco, cb = wide ? "co64" : "stco", chunks = u(cb,4), at = i=>wide ? Number(dv.getBigUint64(box[cb].o+8+i*8)) : u(cb,8+i*4);
+  const list = []; let i = 0, dts = 0;
+  for(let c=0, r=0, nr=u("stsc",4); c<chunks; c++){
+    while(r+1 < nr && u("stsc",8+(r+1)*12) <= c+1) r++;
+    let o = at(c);
+    for(let k=u("stsc",12+r*12); k>0 && i<N; k--, i++){
+      list.push({ data:u8.subarray(o, o+size[i]), t:(dts+(shift[i]||0))/scale, key:!keys || keys.has(i) });
+      o += size[i]; dts += dur[i];
+    }
+  }
+  if(!list.length || !list[0].key) throw new Error("mp4");
+  const t0 = Math.min(...list.map(x=>x.t)); list.forEach(x=>{ x.t -= t0; });
+  const desc = u8.slice(box.avcC.o, box.avcC.end), hex = n=>n.toString(16).padStart(2,"0");
+  return { list, dur:dts/scale, desc, codec:"avc1."+hex(desc[1])+hex(desc[2])+hex(desc[3]) };
+}
+function tpFilm(slug, cv){
+  const g = cv.getContext("2d"), url = `tecnica/${slug}.mp4`;
+  let mp4 = null, dec = null, gen = 0, next = 0, out = 0, q = [], last = -1, shown = -1, okAt = 0, born = 0, bad = 0, video = null, dead = false;
+  const drop = ()=>{ q.forEach(x=>x.close()); q = []; };
+  const stop = ()=>{ gen++; if(dec && dec.state !== "closed"){ try{ dec.close(); }catch(e){} } dec = null; drop(); };
+  /* Reproductor de respaldo: el camino de los teléfonos sin WebCodecs. */
+  function useVideo(){
+    if(dead || video) return;
+    stop(); mp4 = null;
+    video = document.createElement("video");
+    video.muted = true; video.playsInline = true; video.preload = "auto"; video.poster = `tecnica/${slug}.webp`; video.setAttribute("aria-hidden","true");
+    video.onerror = ()=>{ const st = document.getElementById("tpStage"); if(st && !dead) st.classList.add("nonet"); };
+    video.src = url; cv.replaceWith(video);
+  }
+  /* Vuelve a empezar en la vuelta `loop` del video, que siempre abre con cuadro completo. */
+  function start(loop){
+    stop(); const me = gen;
+    next = loop*mp4.list.length; out = 0; shown = -1; okAt = born = performance.now();
+    dec = new VideoDecoder({
+      output:fr=>{ if(me !== gen){ fr.close(); return; } out++; q.push(fr); },
+      error:()=>{ if(me === gen) dec = null; }
+    });
+    dec.configure({ codec:mp4.codec, description:mp4.desc, codedWidth:720, codedHeight:864 });
+    dec.from = next;
+  }
+  function draw(T){
+    const now = performance.now(), n = mp4.list.length, loop = Math.floor(T/mp4.dur + 1e-6);
+    /* Atrasado de verdad: el decodificador murió o lleva casi un segundo sin alcanzar al reloj. */
+    if(!dec || now-okAt > 900){
+      if(dec || last >= 0) bad++;
+      if(bad > 4){ useVideo(); return; }
+      start(loop);
+    } else if(T < last-.05 || T > last+1.5) start(loop);
+    last = T;
+    /* Pocos cuadros vivos a la vez: el decodificador del teléfono tiene un cupo corto. */
+    for(let wait = next-dec.from-out; q.length+wait < 10 || (!q.length && wait < 18); wait++){
+      const s = mp4.list[next%n];
+      dec.decode(new EncodedVideoChunk({ type:s.key ? "key" : "delta", timestamp:Math.round((Math.floor(next/n)*mp4.dur+s.t)*1e6), data:s.data }));
+      next++;
+    }
+    let fr = null;
+    while(q.length && q[0].timestamp <= T*1e6+500){ if(fr) fr.close(); fr = q.shift(); }
+    if(fr){ g.drawImage(fr, 0, 0, cv.width, cv.height); shown = fr.timestamp/1e6; fr.close(); }
+    /* Hay un cuadro próximo esperando su turno, o el mostrado ya es el que toca. */
+    if(q.length || (shown >= 0 && T-shown < .15)){ okAt = now; if(bad && now-born > 8000) bad = 0; }
+  }
+  /* El video de respaldo se ajusta al empezar cada fase y, si hace falta, dos
+     veces por segundo: mandarle órdenes en cada cuadro es lo que lo trababa. */
+  let phase = "", tuned = 0, seen = -1, moved = 0;
+  function follow(p, f, id){
+    const v = video, now = performance.now(); if(v.readyState < 2) return;
+    const want = p.a + (p.b-p.a)*f, off = want - v.currentTime;
+    if(p.b === p.a || f < 0){ if(!v.paused) v.pause(); if(Math.abs(off) > .12 && !v.seeking) v.currentTime = want; phase = ""; return; }
+    if(v.currentTime !== seen){ seen = v.currentTime; moved = now; }
+    if(id !== phase){ phase = id; tuned = 0; moved = now; }
+    if(now-moved > 900){ moved = now; tuned = now; v.load(); v.currentTime = want; v.play().catch(()=>{}); return; }
+    if(now-tuned < 500) return;
+    tuned = now;
+    if(Math.abs(off) > .3 && !v.seeking) v.currentTime = want;
+    const rate = Math.round(clamp((p.b-p.a)/p.d*(1 + clamp(off, -.25, .25)), .25, 3)*20)/20;
+    if(v.playbackRate !== rate) v.playbackRate = rate;
+    if(v.paused) v.play().catch(()=>{});
+  }
+  (async ()=>{
+    if(typeof VideoDecoder !== "function") return useVideo();
+    const r = await fetch(url); if(!r.ok) throw new Error(r.status);
+    const m = mp4Samples(await r.arrayBuffer());
+    const can = await VideoDecoder.isConfigSupported({ codec:m.codec, description:m.desc, codedWidth:720, codedHeight:864 });
+    if(!can.supported) return useVideo();
+    if(!dead) mp4 = m;
+  })().catch(useVideo);
+  return {
+    at(p, f, rep){
+      if(dead) return;
+      if(video){ follow(p, f, rep+p.k); return; }
+      if(!mp4) return;
+      const per = slug === "zancadas" ? 2 : 1;
+      try{ draw(Math.floor(rep/per)*mp4.dur + p.a + (p.b-p.a)*Math.max(0, f)); }catch(e){ dec = null; }
+    },
+    close(){ dead = true; stop(); if(video){ video.onerror = null; video.pause(); video.removeAttribute("src"); video.load(); } },
+    info:()=>({ mode:video ? "video" : mp4 ? "cuadros" : "cargando", shown, last, bad, wait:q.length })
+  };
 }
 function tickTempo(){
   if(!tp) return;
@@ -9443,7 +9568,7 @@ function tickTempo(){
   let t = (el - rep*one)/1000, ps = tpPhases(rep), i = 0;
   while(i < ps.length-1 && t >= ps[i].d){ t -= ps[i].d; i++; }
   const p = ps[i], f = clamp(t/p.d, 0, 1);
-  tpVideoAt(p, live ? f : -.001);
+  tp.film.at(p, live ? f : -.001, rep);
   tpDraw(el, rep, i, f, one);
   const left = tp.st === "prep" ? Math.ceil((tp.t0 + tp.run - now)/1000) : Math.max(1, Math.ceil(p.d - t));
   const key = [tp.st, rep, i, left].join();
@@ -9481,7 +9606,7 @@ function tpDraw(el, rep, i, f, one){
 }
 function finishTempo(reps){
   const me = tp, ses = session; tp.st = "end"; tp.done = reps;
-  const $ = id=>document.getElementById(id), v = $("tpVideo"); if(v) v.pause();
+  const $ = id=>document.getElementById(id), v = document.querySelector("#tpStage video"); if(v) v.pause();
   $("tpOverlay").dataset.ph = "";
   $("tpWord").textContent = "¡Serie lista!"; $("tpSec").textContent = ""; $("tpNext").textContent = "";
   $("tpCount").innerHTML = tpBurst()+TP_ICO.ok; tpFoot();
@@ -9503,9 +9628,9 @@ function stopTempo(){
 function closeTempo(){
   cancelAnimationFrame(tpRaf);
   if(tp && tp.lock){ try{ tp.lock.release(); }catch(e){} }
+  if(tp && tp.film) tp.film.close();
   tp = null;
-  const v = document.getElementById("tpVideo"), ov = document.getElementById("tpOverlay");
-  if(v){ v.onerror = null; v.pause(); v.removeAttribute("src"); v.load(); }
+  const ov = document.getElementById("tpOverlay");
   ov.classList.remove("open"); ov.innerHTML = "";
 }
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "hidden" && tp && (tp.st === "run" || tp.st === "prep")) pauseTempo(); });

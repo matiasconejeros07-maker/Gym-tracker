@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2027-01-01",
+ "actualizado": "2027-01-02",
  "temas": {
   "suplementos": "Suplementos",
   "comida": "Proteína y comida",
@@ -24,7 +24,7 @@
     "vale la pena"
    ],
    "corta": "Sí, es de lo que mejor funciona.",
-   "texto": "Al sumarla a las pesas, los menores de 50 años ganaron en promedio 4,4 kg más de fuerza en el tren superior y 11,4 kg más en el inferior que con placebo. La mayoría de los estudios se hizo en hombres; en mujeres hay pocos y aún no muestran una diferencia clara.",
+   "texto": "Al sumarla a las pesas, los menores de 50 años ganaron en promedio 4,4 kg más de fuerza en el tren superior y 11,4 kg más en el inferior que con placebo. La mayoría de los estudios se hizo en hombres. En mujeres, una revisión de 34 estudios vio mejoras chicas en el rendimiento, pero todavía con poca certeza.",
    "nivel": "fuerte",
    "fuentes": [
     {
@@ -40,9 +40,16 @@
      "revista": "JISSN",
      "anio": 2021,
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7871530/"
+    },
+    {
+     "titulo": "Creatina en mujeres que entrenan",
+     "tipo": "Revisión, 34 estudios",
+     "revista": "Frontiers in Nutrition",
+     "anio": 2026,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13585749/"
     }
    ],
-   "revisado": "2026-12-29"
+   "revisado": "2027-01-02"
   },
   {
    "id": "creatina-dosis",
@@ -1342,6 +1349,128 @@
     }
    ],
    "revisado": "2027-01-01"
+  },
+  {
+   "id": "taurina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la taurina?",
+   "claves": [
+    "taurina"
+   ],
+   "extra": [
+    "sirve",
+    "energia",
+    "resistencia",
+    "rendimiento",
+    "fuerza",
+    "dosis",
+    "tomar"
+   ],
+   "corta": "Puede dar una ayuda chica, pero no es seguro.",
+   "texto": "Una sola toma antes de entrenar se asoció a una mejora chica del rendimiento, sobre todo en hombres. En resistencia también hubo mejoras, con 1 a 6 g, y tomar más no dio más resultado. Los mismos autores advierten que la evidencia es débil y que puede que no le funcione a todos. También puede bajar un poco la presión: si tomas medicamentos, tienes alguna enfermedad o estás embarazada, consulta antes a un profesional.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Una toma de taurina y rendimiento",
+     "tipo": "Metaanálisis, 23 ensayos",
+     "revista": "Scand. J. of Medicine & Science in Sports",
+     "anio": 2025,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40852891/"
+    },
+    {
+     "titulo": "Taurina y resistencia",
+     "tipo": "Metaanálisis, 10 estudios",
+     "revista": "Sports Medicine",
+     "anio": 2018,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/29546641/"
+    },
+    {
+     "titulo": "Taurina, corazón y presión",
+     "tipo": "Metaanálisis, 20 ensayos",
+     "revista": "Nutrition Journal",
+     "anio": 2024,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/39148075/"
+    }
+   ],
+   "revisado": "2027-01-02"
+  },
+  {
+   "id": "carnitina",
+   "tema": "suplementos",
+   "pregunta": "¿La carnitina ayuda a bajar grasa?",
+   "claves": [
+    "carnitina",
+    "l carnitina"
+   ],
+   "extra": [
+    "sirve",
+    "grasa",
+    "quema",
+    "quemador",
+    "bajar",
+    "peso",
+    "adelgazar",
+    "dolor",
+    "tomar"
+   ],
+   "corta": "Muy poco: cerca de 1 kilo menos en promedio.",
+   "texto": "En los estudios se bajó cerca de 1,1 kg de peso más que sin ella, y solo se notó en personas con sobrepeso u obesidad. El porcentaje de grasa y la cintura no cambiaron. También podría bajar el dolor muscular, sobre todo en quienes recién empiezan, pero son solo siete ensayos. Si tienes alguna enfermedad, tomas medicamentos o estás embarazada, consulta antes a un profesional.",
+   "nivel": "media",
+   "fuentes": [
+    {
+     "titulo": "Carnitina y peso corporal",
+     "tipo": "Metaanálisis, 43 ensayos",
+     "revista": "Pharmacological Research",
+     "anio": 2020,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/31743774/"
+    },
+    {
+     "titulo": "Carnitina y dolor muscular",
+     "tipo": "Metaanálisis, 7 ensayos",
+     "revista": "Journal of the American College of Nutrition",
+     "anio": 2020,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/32154768/"
+    }
+   ],
+   "revisado": "2027-01-02"
+  },
+  {
+   "id": "arginina",
+   "tema": "suplementos",
+   "pregunta": "¿Sirve la arginina?",
+   "claves": [
+    "arginina"
+   ],
+   "extra": [
+    "sirve",
+    "bombeo",
+    "citrulina",
+    "mejor",
+    "rendimiento",
+    "resistencia",
+    "dosis",
+    "tomar"
+   ],
+   "corta": "Podría ayudar un poco, pero la citrulina tiene mejor respaldo.",
+   "texto": "Un metaanálisis vio una mejora chica en esfuerzos cortos e intensos. En resistencia la mejora fue mayor, pero los resultados cambiaron mucho de un estudio a otro. Otra revisión, de 38 estudios, concluyó que la citrulina funciona mejor que la arginina. Si tomas medicamentos, tienes alguna enfermedad o estás embarazada, consulta antes a un profesional.",
+   "nivel": "baja",
+   "fuentes": [
+    {
+     "titulo": "Arginina y rendimiento",
+     "tipo": "Metaanálisis, 15 estudios",
+     "revista": "Nutrients",
+     "anio": 2020,
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7282262/"
+    },
+    {
+     "titulo": "Arginina y citrulina comparadas",
+     "tipo": "Revisión, 38 estudios",
+     "revista": "Nutrición Hospitalaria",
+     "anio": 2019,
+     "url": "https://pubmed.ncbi.nlm.nih.gov/31682459/"
+    }
+   ],
+   "revisado": "2027-01-02"
   }
  ]
 }
